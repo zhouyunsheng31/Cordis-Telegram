@@ -1,0 +1,482 @@
+# tweb 插件化架构蓝图（DSH 式细粒度、一切皆插件）
+
+> 仓库：`zhouyunsheng31/tweb`（fork 自 `morethanwords/tweb`，GPL-3.0）
+> 分支：`plugin-kernel`
+> 阶段：P0 已落地（Cordis 4 内核脚手架 + 20 个 app 服务桥 + 消息渲染扩展点 + Markdown/LaTeX/A2UI 三个示例插件 + 单元测试）
+> 参考：DeepSeek Harness（DSH，`deepseek-harness`，Cordis 4，约 440 个 package）、opencode（约 33 个 package，仅 transform/runtime hooks）
+
+---
+
+## 0. 结论与 P0 交付一览
+
+tweb 目前是「TypeScript + Vite + pnpm + SolidJS 混合」的 4600+ ts/tsx 文件单体：全局 `rootScope` 事件总线、`appManagers` 273 个文件单例、1745 个组件文件，消息渲染硬编码在 `components/chat/bubbles.ts` / `bubbleParts/` / `solidMessageText/`，没有运行期插件系统。直接一次性拆成 300 个插件不现实；本阶段先做「可运行、可测试、可合入上游」的**绞杀者内核**，并给出完整拆分蓝图。
+
+P0 新增/修改（全部可逆、对老代码零语义破坏）：
+
+| 路径 | 作用 |
+|---|---|
+| `src/plugin/host.ts` | `TwebPluginHost`：Cordis 4 宿主、manifest 校验/注册、config tree 启动、运行时 enable/disable/reload、日志、调试 API |
+| `src/plugin/types.ts` / `events.ts` | Manifest、Config、MessageRenderer、AppService、Cordis 事件类型声明 |
+| `src/plugin/config.ts` / `flags.ts` | 配置树（默认 bundle → window → localStorage → overrides → `?plugins=` 过滤）；`?plugins=0` 关闭内核 |
+| `src/plugin/runtime.ts` / `hostLike.ts` | 不引入 Cordis 的轻量运行时桥（热路径只 import 这里） |
+| `src/plugin/services/messageRenderers.ts` | 消息渲染器注册表（priority / match / render / 可撤销） |
+| `src/plugin/services/appBridge.ts` | 把 `rootScope`、`managers` 和 常用 manager/能力以 `app.*` / `tg.*` Cordis 服务懒代理暴露（20 个 `app.*` + 4 个 `tg.*` 别名） |
+| `src/plugin/plugins/markdown/` | Markdown 渲染插件（纯 DOM、无 innerHTML、安全链接白名单） |
+| `src/plugin/plugins/latex/` | LaTeX 渲染插件（`$...$` / `$$...$$` / `\(...\)` / `\[...\]` / ```latex```，复用 tweb `loadTemml` 及其宏/节点预算） |
+| `src/plugin/plugins/a2ui/` | A2UI v1.0 核心结构交互卡片插件（复用 Loom Lab 的 protocol/catalog/surface 思路；按钮动作发事件并回传消息） |
+| `src/plugin/plugins/index.ts` | 内置插件清单（`app-bridge`、`markdown`、`latex`、`a2ui`） |
+| `src/plugin/boot.ts` | 浏览器启动入口：创建宿主、加载内置清单、挂 `window.__twebPlugins`、`?plugins=0` 开关 |
+| `src/plugin/pluginStyles.ts` | 插件样式注入（`ctx.effect` 可逆：卸载插件即移除 `<style>`） |
+| `src/plugin/tweb/PluginMessageMount.tsx` | Solid 侧挂载组件 + 候选渲染器选择 |
+| `src/components/chat/bubbleParts/solidMessageText/index.tsx` | **消息文本渲染接入点**：`final` 文本先走插件 renderer 链，未匹配/失败/卸载时回落原 `SolidInlineText`（默认行为不变） |
+| `src/components/chat/bubbleParts/solidMessageBody.tsx` | 把 `message` 传进 `SolidMessageTextBody`，供插件读取 `peerId`/`mid` |
+| `src/index.ts` | 启动早期动态 import 插件内核（独立 chunk；`?plugins=0` 连 chunk 都不加载） |
+| `src/tests/pluginKernel.test.tsx` | 24 个单元/集成测试 |
+| `docs/plugin-architecture.md` | 本文档 |
+
+验证结果（2026-12-18）：
+
+- `pnpm install --frozen-lockfile`：成功（约 1 分钟，400 MB `node_modules`）。
+- `pnpm add cordis@4.0.0-rc.15`：成功（新增依赖 + lockfile 变更）。
+- `vitest run src/tests/pluginKernel.test.tsx`：**24/24 通过**（内核 provide/inject/effect 清理、事件 emit/bail/serial/waterfall、启停插件、配置树、调试 API、Markdown XSS、LaTeX 分段/Temml、A2UI 解析/按钮回传、app 服务桥、Solid 文本组件接入与回落）。
+- `vitest run src/tests/solidMessageText.test.tsx src/tests/solidMessageBody.test.tsx`：**53/53 通过**（接入点未破坏既有消息文本/气泡行为）。
+- 改动文件隔离类型检查（临时 tsconfig 仅包含 `src/plugin/**`、测试与全局 d.ts，`lib` 使用 ES2022）：**0 error**。
+- 全量 `tsc --noEmit`：本机 TS 7.0.2 native preview 运行 >240s 未完成（已放弃，未作为阻塞项）；未跑完整 `vite build`（tweb build 依赖全量测试/typecheck 与 API 凭据，本阶段用 vitest + 隔离 tsc 验证）。
+
+---
+
+## 1. 设计原则
+
+1. **内核极小、无特权**：内核只提供插件宿主 + 服务注册 + 事件 + 可逆 effect + 配置树；`app-bridge`、消息文本、Markdown/LaTeX/A2UI 都是插件。
+2. **依赖单向**：`core ← services ← renderers/UI`，禁止 UI 反向 import 领域实现；跨层只通过 `ctx.inject` 的服务与类型化事件。
+3. **褐地改造（绞杀者）**：老代码不改，先用懒代理把 `rootScope` / `managers` 暴露成服务；新扩展点先走插件链，默认回落旧实现。
+4. **一切可撤**：插件的服务注册（`ctx.provide`）、事件监听（`ctx.on`）、样式、定时器、渲染器、副作用都挂在 Cordis fiber 上，`fiber.dispose()` 一次性撤销。
+5. **配置即装配**：内置插件也通过配置树（bundle + profile + patch + URL 过滤）启停，而不是改代码。
+6. **可测试、可回滚**：`?plugins=0` 一键回到原版启动路径；插件异常只影响自身，不拖垮 app。
+
+---
+
+## 2. 插件内核（已实现）
+
+### 2.1 Cordis 4
+
+- 依赖：`cordis@4.0.0-rc.15`（MIT，从 npm 安装；`cosmokit` 自动带入）。`@standard-schema/spec` 已是 tweb 既有依赖图的一部分。
+- `src/plugin/host.ts` 使用真实 Cordis `Context`：
+  - `ctx.provide(name, value)`：注册服务，fiber 卸载时撤销并通知依赖者。
+  - `ctx.inject(deps, cb)` / 组件 `inject`：声明依赖；依赖缺失时 fiber 处于 `PENDING`，服务出现后自动激活。
+  - `ctx.effect(setup)`：注册可逆副作用（样式注入、renderer 注册、清理回调）。
+  - `ctx.on` / `ctx.emit` / `ctx.bail` / `ctx.serial` / `ctx.waterfall`：Cordis 事件语义（见 2.4）。
+  - `ctx.use(component, config)`：挂载插件，返回可 `await` 的 `Fiber`；`fiber.dispose()` 是唯一卸载路径。
+- 注意：npm 发布的 `cordis@4.0.0-rc.15` API 与仓库内某些研究用 vendored 构建略有差异（例如本版本用 `ctx.reflect` 服务表、事件别名是 `waterfall`/`serial`，没有 `cascade` 别名；同时保留 `internal/status` 事件）。内核只依赖两者共有的稳定 API，`host.listServices()` 对 `root.reflect` / `root[Context.services]` 做了兼容探测。
+
+### 2.2 Manifest 与加载器
+
+```ts
+export type BuiltinPlugin = {
+  manifest: {
+    id: string;                 // 唯一 id，如 'markdown' | 'a2ui'
+    name: string;
+    version?: string;
+    description?: string;
+    inject?: string[];          // Cordis 依赖的服务名
+    order?: number;             // 装载顺序
+    tags?: string[];
+    defaultConfig?: Record<string, any>;
+    required?: boolean;         // 配置树不可关闭（app-bridge）
+  };
+  component: { apply(ctx, config): void } | ((ctx, config) => void);
+  defaultConfig?: Record<string, any>;
+};
+```
+
+`host.registerPlugin(plugin)` 校验 id 格式、去重、归一化组件；`host.boot()` 按 `order` 排序并读取配置树。
+
+### 2.3 配置树 / Profile / Patch
+
+`src/plugin/config.ts`：一个配置行 `{id, enabled?, disabled?, config?}`，按以下顺序叠加（后者覆盖前者）：
+
+1. `DEFAULT_PLUGIN_CONFIG`（内置 bundle：`app-bridge`、`markdown`、`latex`、`a2ui`）
+2. `window.__TWEB_PLUGIN_CONFIG__`（宿主页/部署 profile 注入）
+3. `localStorage['tweb.plugins.config']`（用户 patch，可运行时改）
+4. `host` 构造参数 `config`（测试/嵌入）
+5. URL `?plugins=`：`0/off/false/no` 全关；`markdown,a2ui` 白名单；`1/all/on` 全开
+
+每个插件的最终配置 = `manifest.defaultConfig` ← 配置行 `config`；`app-bridge` 会额外注入宿主的 `getRootScope`（测试可注入 fake rootScope）。
+
+对应 DSH 的 profile/bundle/patch：默认配置 ≈ profile；内置行 ≈ bundle；`window` / localStorage 覆盖 ≈ `cordis.patch.yml`；`?plugins=` ≈ 命令行/环境覆盖。P0 是 JSON 行级合并；P1 可扩展成 DSH 的表达式/补丁层（见 §5）。
+
+### 2.4 事件（按 Cordis 语义）
+
+| API | 语义 | 测试覆盖 |
+|---|---|---|
+| `ctx.emit(name, ...args)` | 同步广播全部监听者；错误聚合成 `AggregateError` | ✅ |
+| `ctx.bail(name, ...args)` | 顺序监听，首个返回非 nullish 的值短路 | ✅ |
+| `ctx.serial(name, ...args)` | 异步版 bail（顺序 await 直到非 nullish） | ✅ |
+| `ctx.waterfall(name, ...args, inner)` | 洋葱模型：监听者收到 `(...args, next)`，`next()` 进入下一个，返回值可包裹/转换 | ✅ |
+
+内核声明的类型化事件（`src/plugin/events.ts`）：
+
+- `tweb/plugin-loaded` / `tweb/plugin-unloaded` / `tweb/plugin-error`
+- `tweb/a2ui-action`（A2UI 按钮/程序触发）
+- `tweb/message-action`（插件请求回发聊天文本）
+
+后续 P1 可扩展为 DSH 的三域：session 事实事件、agent/live 拦截事件、capability 事件（见 §3.4）。
+
+### 2.5 服务桥（`appBridgePlugin`，20 个 `app.*` + 4 个 `tg.*` 别名）
+
+安装后 `ctx.get('app.messages')` 等立即可用；每个 facade 都是**懒 Proxy**，调用时才解析 `rootScope.managers.<manager>`，因此在 `rootScope` 尚未挂载（启动早期）也不炸；manager 方法保持 tweb 原生异步 Proxy 语义（返回 Promise）。
+
+| 服务名 | 背后对象 / 说明 |
+|---|---|
+| `app.rootScope` | `rootScope` 转发代理（`getMyId`、`getPremium`、`getConnectionStatus`、事件…） |
+| `app.managers` | `rootScope.managers`（完整 TabManagers 代理） |
+| `app.messages` | `appMessagesManager` |
+| `app.chats` | `appChatsManager` |
+| `app.users` | `appUsersManager` |
+| `app.peers` | `appPeersManager` |
+| `app.files` | `apiFileManager`（上传/下载） |
+| `app.storage` | `localStorage` / `sessionStorage` 包装：`get/set/remove/getJSON/setJSON` |
+| `app.network` | `getConnectionStatus()`、`isOnline()`、`invokeApi(...)`（经 `apiManager`） |
+| `app.settings` | `appStateManager` + `getAll()` / `getSettings()` |
+| `app.state` | `appStateManager` |
+| `app.events` | `rootScope` 事件桥：`on` 返回 disposer、`once`、`emit`/`dispatchEvent` |
+| `app.lang` | 当前语言、`format(key, ...args)`（懒 import `@lib/langPack`）、`getManager()` |
+| `app.stickers` | `appStickersManager` |
+| `app.notifications` | `appNotificationsManager` |
+| `app.calls` | `appCallsManager` |
+| `app.stories` | `appStoriesManager` |
+| `app.theme` | `appThemesManager` |
+| `app.account` | `appAccountManager` |
+| `app.drafts` | `appDraftsManager` |
+| `tg.rootScope` / `tg.managers` / `tg.events` / `tg.lang` | 上述 4 个的短命名别名 |
+
+插件通过 `inject: ['app.messages']`（Cordis 支持带点的服务名，`ctx.get('app.messages')` 读取）即可消费；`app-bridge` 被禁用时依赖它的插件自动进入 `PENDING`，重新启用后自动恢复。P1 每个 `app.*` 会进一步拆成 Service Definition + 可替换 Provider（见 §3）。
+
+### 2.6 消息渲染扩展点（核心扩展点）
+
+注册 API：
+
+```ts
+// 在插件 apply(ctx, config) 内
+const renderers = ctx.get('messageRenderers');
+ctx.effect(() => renderers.register({
+  id: 'my-renderer',
+  pluginId: 'my-plugin',
+  priority: 80,                         // 越高越先选；默认 0
+  match: (rctx) => /.../.test(rctx.text), // 返回 truthy
+  render: (rctx) => {
+    // 返回 Node | string | {node, dispose} | Promise<...> | undefined（decline）
+    return document.createElement('div');
+  }
+}), 'my-plugin:renderer');
+```
+
+- `MessageRenderContext`：`{text, message?, peerId?, mid?, messageId?, actions?}`。
+- `actions.sendText(text, meta?)`：经 `app.messages.sendText({peerId, text})` 回发当前会话；同时发 `tweb/message-action` 事件；无 `peerId` 时只发事件。
+- `renderer.render` 返回 `undefined/null` 会继续尝试下一个渲染器，最终回落 tweb 默认文本渲染。
+- 渲染器选择顺序：`priority` 降序，同优先级按注册顺序。
+- 生产接入点：`solidMessageText/index.tsx` 的 `SolidMessageTextBody`。仅当：
+  1. 文本处于 `final`（流式阶段不抢跑，保留 reveal 动画/增量更新）；
+  2. 插件内核已启动且存在候选 renderer；
+  3. 渲染成功（异步 render 也支持，带 generation token 丢弃过期结果）；
+  才用 `.tweb-plugin-message[data-plugin-renderer=...]` 容器替代 `SolidInlineText`。否则走原 `SolidInlineText`，默认行为与性能路径不变。
+- 插件运行时启停会触发 `subscribePluginHost` → Solid 重新选择 → 已渲染消息自动切换回默认渲染或新插件渲染。
+- 渲染输出由 `PluginMessageMount` 管理生命周期：文本变化重渲染、旧输出 `dispose()`、组件卸载清理、异步结果过期丢弃。
+- 注意：插件渲染拿到的只有纯文本（`TextWithEntities.text`），**不包含 Telegram entities**；因此 Markdown/LaTeX/A2UI 只在匹配对应语法时接管消息，其他消息仍由 tweb 默认富文本渲染器处理。
+
+P0 三个插件：
+
+| 插件 id | priority | 匹配 | 实现要点 |
+|---|---|---|---|
+| `a2ui` | 100 | ```a2ui 围栏或 `{...a2ui...}` JSON | 解析 `createSurface/updateComponents/updateDataModel/deleteSurface`；组件子集 `Column/Row/Card/Heading/Text/Badge/Button/TextField/Divider/Progress`；JSON Pointer 数据绑定；按钮发 `tweb/a2ui-action` 并 `actions.sendText` 回传 `[A2UI:<surfaceId>] <name> <json>`；`a2ui` 服务（`listSurfaces/getSurface/updateSurfaceData/triggerSurfaceAction`）；上限 90 组件、深度 14；纯 DOM API，无 innerHTML |
+| `latex` | 80 | `$...$`、`$$...$$`、`\(...\)`、`\[...\]`、```latex/tex``` | 自定义分段器；用 tweb 既有 `loadTemml`（`window.temml` 或动态 import），传入 `throwOnError:false`、`maxExpandTokens:100000`、`maxNodes:4000`；加载前/失败保留源码显示 |
+| `markdown` | 60 | 常见 Markdown 块/行内语法 | 自研行解析 + 行内扫描，全部 `createTextNode`/DOM API；原始 HTML 当文本；链接只允许 `http/https/mailto/tg`，外链 `target=_blank rel="noopener noreferrer nofollow"`；图片不加载远程资源；支持标题/粗斜体/删除线/代码/代码块/引用/列表/表格/分隔线/自动链接 |
+
+三个插件都通过 manifest + 配置树注册；均可单独 `disable/enable`，并同步清理 `<style>`、renderer 注册与 `a2ui` 服务。
+
+### 2.7 调试 API（`window.__twebPlugins`）
+
+```js
+__twebPlugins.list()                 // 插件列表（id/name/state/enabled/inject/error/missing/config…）
+__twebPlugins.inspect('markdown')    // 单插件状态
+__twebPlugins.enable('latex')        // 运行时装载
+__twebPlugins.disable('markdown')    // 运行时卸载（验证可拆卸）
+__twebPlugins.toggle('a2ui')
+__twebPlugins.reload('markdown')     // 重新读取配置并重启 fiber
+__twebPlugins.renderers()            // 按优先级列出 message renderer
+__twebPlugins.services()             // 内核当前服务名列表
+__twebPlugins.services('app.messages')
+__twebPlugins.config()               // 配置树行
+__twebPlugins.setConfig('markdown', {breaks: false}) // 合并配置并 reload
+__twebPlugins.logs(50)               // 最近日志（环形缓冲 300 条）
+__twebPlugins.emit('tweb/plugin-loaded', ...) // 手动发 Cordis 事件
+__twebPlugins.help()
+```
+
+日志前缀 `[tweb-plugins]`；`?plugins=0` 时内核不加载、`window.__twebPlugins` 不存在。
+
+---
+
+## 3. 模块 → 插件完整拆分蓝图
+
+### 3.1 拆分粒度与命名约定
+
+- **Service Definition / Provider / Consumer** 三角色：
+  - `def.*`：纯接口/类型包（如 `def.messages`），不含实现；
+  - `svc.*`：服务实现/provider（如 `svc.messages.core`），`ctx.provide('msg.messages', impl)`；
+  - `ui.*`：消费者/UI 插件（如 `ui.chat.bubble`），通过 `inject: ['msg.messages', 'chat.list', ...]` 接入。
+- 领域服务对外暴露短服务名（如 `msg.messages`、`chat.chats`、`file.files`），P0 的 `app.*` 桥作为兼容适配器保留，最终等价于旧 manager 的服务名映射。
+- 事件三域（对齐 DSH）：
+  - `session/*`：持久事实（如 `message/sent`、`dialog/update`、`story/updated`）——日志/复盘/索引可订阅；
+  - `live/*`：实时拦截/策略（如 `message/before-send`、`render/message`、`permission/check`）——bail/waterfall；
+  - `cap/*`：能力（如 `fs/*`、`network/*`、`clipboard/*`、`audio/*`）——Provider 可替换、测试可 mock。
+- 估算（细拆到 service/provider/consumer + UI slot 级）：**约 300 个插件**（内核 16 + 领域服务 114 + UI 170），与 DSH 的约 440 个 package 同一量级；其中 P0 实现 1 个桥插件 + 3 个渲染插件 + 内核内建能力。
+
+### 3.2 内核 / 基础插件（16）
+
+| 插件 | 职责 / 服务 / 事件 | 现状 |
+|---|---|---|
+| `core.plugin-host` | Cordis Context、fiber 生命周期、插件注册 | P0 ✅（宿主内建，非独立插件） |
+| `core.services` | `provide/inject/get/set`、服务依赖重算 | ✅ 内建（Cordis） |
+| `core.events` | `emit/bail/serial/waterfall`、类型化事件表 | ✅ 内建（Cordis） |
+| `core.config` | 配置树/profile/patch 解析、行合并、URL 过滤 | ✅（`config.ts`） |
+| `core.flags` | `?plugins=0` 等功能开关、实验性 flag 统一入口 | ✅（`flags.ts`，P1 并入 `Modes`） |
+| `core.plugin-loader` | manifest 校验/注册、内置/外部插件装载 | ✅（`host.ts`） |
+| `core.debug-api` | `window.__twebPlugins`、日志环形缓冲、help | ✅（`host.ts`） |
+| `core.message-renderers` | 消息渲染器注册表/选择/回退 | ✅（`messageRenderers.ts`） |
+| `core.app-bridge` | 旧全局到 `app.*` / `tg.*` 服务桥（兼容适配层） | ✅（`appBridge.ts`） |
+| `core.i18n` | I18n 语言包、`lang/*` 服务、动态文案事件 | P1（`app.lang` 已桥接） |
+| `core.theme-tokens` | 主题 token/CSS 变量、`theme/*` 服务 | P1（`app.theme` 已桥接） |
+| `core.storage` | localStorage/sessionStorage/IndexedDB/cache 抽象 | P1（`app.storage` 已桥接） |
+| `core.worker-bridge` | mainWorker / SharedWorker / cryptoWorker / serviceWorker 消息端口 | P1 |
+| `core.telemetry-logging` | 结构化日志、性能埋点、崩溃上报开关 | P1 |
+| `core.hot-reload-devtools` | 开发模式 HMR、插件重载、slot 检查器 | P1–P2 |
+| `core.permissions-sandbox` | 第三方插件 manifest 权限/沙箱（QuickJS/Worker） | P4 |
+
+### 3.3 领域服务插件（按 `src/lib/appManagers` 273 文件归组，约 114 个）
+
+top-level 60 个 manager + `utils/` 213 个文件（messages 46、chats 18、dialogs 15、peers 15、reactions 11、docs 11、gifts 8、richMessage 7、stories 7、stickers 6、photos 6、communities 7、privacy 3、payments 3、calls/rtmp 等）。按职责拆：
+
+| 领域组 | 来源（manager / utils / lib） | 拆出插件（示例） | 数量 | 服务名（示例） |
+|---|---|---|---|---|
+| API / MTProto / apiUpdates | `apiManager`、`apiManagerMethods`、`apiUpdatesManager`、`networkerFactory`、`apiFileManager`、`lib/mtproto/*`、`lib/crypto/*`、`mainWorker` | `svc.api.core`、`svc.api.methods`、`svc.api.updates`、`svc.net.transport`（ws/http）、`svc.net.dc-config`、`svc.net.time`、`svc.auth.authorizer`、`svc.crypto.password`、`svc.crypto.worker`、`svc.files.transfer`、`svc.worker.port` | 11 | `api.*`、`net.*`、`crypto.*` |
+| 账号 / 认证 / 验证码 / 状态 | `appAccountManager`、`appSeamlessLoginManager`、`appManagersManager`、`appStoragesManager`、`passwordManager`、`lib/accounts/*`、`lib/passcode/*`、`lib/storages/*` | `svc.account.core`、`svc.account.slots`、`svc.auth.login`、`svc.auth.seamless`、`svc.passcode`、`svc.state.app`、`svc.tabs`、`svc.storages`、`svc.managers.factory` | 9 | `acct.*`、`state.*` |
+| 消息核心 / IDs / 草稿 / 反应 / 投票 / 翻译 / 流式 / 搜索 / 定时 / 回复 | `appMessagesManager`、`appMessagesIdsManager`、`appDraftsManager`、`appReactionsManager`、`appPollsManager`、`appTranslationsManager`、`utils/messages`（46）、`utils/messageId`（5）、`utils/richMessage`（7） | `svc.messages.core`、`svc.messages.ids`、`svc.messages.drafts`、`svc.messages.reactions`、`svc.messages.polls`、`svc.messages.translations`、`svc.messages.streaming`、`svc.messages.scheduled`、`svc.messages.replies`、`svc.messages.search`、`svc.messages.pins`、`svc.messages.media`、`svc.messages.forwards`、`svc.messages.edit`、`svc.messages.rich-model`、`svc.messages.rich-render` | 16 | `msg.*` |
+| 聊天 / 社群 / 频道 / 邀请 / 用户名 | `appChatsManager`、`appCommunitiesManager`、`appChatInvitesManager`、`appUsernamesManager`、`utils/chats`（18）、`utils/communities`（7） | `svc.chats.core`、`svc.chats.permissions`、`svc.chats.participants`、`svc.communities`、`svc.chats.invites`、`svc.usernames`、`svc.channels` | 7 | `chat.*` |
+| 用户 / 联系人 / Peers / 资料 / 机器人 / 商业 / 附件菜单 / Widget | `appUsersManager`、`appPeersManager`、`appProfileManager`、`appBotsManager`、`appBusinessManager`、`appAttachMenuBotsManager`、`appWidgetsManager`、`utils/users`（3）、`utils/peers`（15） | `svc.users`、`svc.peers`、`svc.profiles`、`svc.contacts`、`svc.bots`、`svc.inline-bots`、`svc.attach-menu`、`svc.business`、`svc.widgets`、`svc.peer-settings` | 10 | `user.*`、`peer.*` |
+| 故事 / 新闻 | `appStoriesManager`、`appNewsManager`、`utils/stories`（7）、`lib/stories` 辅助 | `svc.stories.core`、`svc.stories.viewer-state`、`svc.stories.albums`、`svc.stories.stealth`、`svc.news` | 5 | `stories.*`、`news.*` |
+| 文件 / 文档 / 图片 / WebDocs / 网页 / 上传下载 / 音乐 / 转写 | `appDocsManager`、`appPhotosManager`、`appWebDocsManager`、`appWebPagesManager`、`appAvatarsManager`、`appSavedMusicManager`、`appTranscriptionModelsManager`、`utils/docs`（11）、`utils/photos`（6）、`utils/download`（2）、`utils/webFiles`（2）、`lib/files/*` | `svc.files.core`、`svc.files.docs`、`svc.files.photos`、`svc.files.webdocs`、`svc.files.webpages`、`svc.files.avatars`、`svc.files.uploads`、`svc.files.downloads`、`svc.files.audio`、`svc.files.transcription`、`svc.files.music`、`svc.files.ref-cache` | 12 | `file.*` |
+| 贴纸 / Emoji / GIF / 自定义 Emoji | `appStickersManager`（+utils 6）、`appEmojiManager`、`appGifsManager`、`lib/customEmoji/*`、`lib/lottie/*` | `svc.stickers.sets`、`svc.stickers.search`、`svc.stickers.favorites`、`svc.emoji`、`svc.custom-emoji`、`svc.gifs` | 6 | `sticker.*`、`emoji.*` |
+| 通话 / 群通话 / RTMP / 会议 | `appCallsManager`、`appGroupCallsManager`、`utils/calls`、`lib/calls/*`、`lib/rtmp/*`、`components/conferenceCall`（服务侧） | `svc.calls.core`、`svc.calls.media`、`svc.calls.connections`、`svc.group-calls.core`、`svc.group-calls.participants`、`svc.rtmp`、`svc.conference` | 7 | `call.*` |
+| 通知 / 推送 | `appNotificationsManager`、`pushSingleManager`、`lib/notifications/*` | `svc.notifications`、`svc.notifications.push`、`svc.notifications.settings` | 3 | `notify.*` |
+| 设置 / AppConfig / 主题 / 语言包 / 推广 / 统计 | `appStateManager`（+utils state 2）、`appLangPackManager`、`appThemesManager`、`appPromoManager`、`appStatisticsManager` | `svc.settings`、`svc.config.app`、`svc.langpack`、`svc.themes`、`svc.promo`、`svc.statistics` | 6 | `settings.*`、`theme.*` |
+| 支付 / Premium / 礼物 / Stars / 钱包 / Boost | `appPaymentsManager`（+utils payments 3）、`appGiftsManager`（+utils gifts 8）、`appWalletManager`、`appBoostsManager`、`lib/wallet/*`、`lib/tchart/*` | `svc.payments`、`svc.premium`、`svc.gifts.saved`、`svc.gifts.saved-star`、`svc.gifts.collectible`、`svc.stars.balance`、`svc.wallet.ton`、`svc.boosts` | 8 | `pay.*`、`gift.*`、`wallet.*` |
+| AI / 语音 / 听写 | `aiTonesManager`（+utils 2）、`lib/dictation/*`、`appTranscriptionModelsManager` | `svc.ai.tones`、`svc.dictation`、`svc.ai.transcription` | 3 | `ai.*` |
+| 对话框存储 / 过滤器 / 隐私 / 杂项 | `appPrivacyManager`、`utils/dialogs`（15）、`utils/privacy`（3）、`lib/storages/*`、`lib/tinyld/*` | `svc.dialogs`、`svc.filters`、`svc.privacy`、`svc.storages.indexeddb`、`svc.storages.cache`、`svc.storages.runtime` | 6 | `dialog.*`、`storage.*` |
+| **合计** | 60 top-level managers + 213 utils 文件 | 114 个服务插件（含 def/provider 细分后可达 ~140） | **114** | |
+
+每个服务的拆分模板（DSH Service Definition/Provider/Consumer）：
+
+```ts
+// def: 只声明接口（无运行时代码）
+// svc: 提供默认 provider，可被另一个 provider 替换
+export const inject = ['api.core', 'state.settings', 'net.transport'];
+export function apply(ctx, config) {
+  ctx.provide('msg.messages', createMessagesService(ctx));
+}
+// ui: 只 inject 服务，不直接 import appManagers
+export const inject = ['msg.messages', 'chat.chats'];
+```
+
+### 3.4 UI 插件（按 `src/components` 1745 文件归组，约 170 个）
+
+| UI 组 | 来源目录 / 文件 | 拆出插件（示例） | 数量 | 主要扩展点/依赖 |
+|---|---|---|---|---|
+| App shell / 路由 / 启动 | `config/app.ts`、`index.ts`、`pages/*`、`appNavigationController`、`singleInstance`、`lib/accounts/*` UI 入口 | `ui.shell.boot`、`ui.shell.router`、`ui.shell.single-instance`、`ui.shell.deactivated`、`ui.shell.auth-flow`、`ui.shell.im-bootstrap`、`ui.shell.passcode-lock`、`ui.shell.pdf-tab` | 8 | `ui.slots.root`、`shell.navigate`；依赖 `core.*` |
+| 聊天视图 / 气泡 / bubbleParts | `components/chat/bubbles.ts`、`bubbleParts/*`、`solidMessageText/*`、`richMessage.tsx`、`bubbles/*` | `ui.chat.view`、`ui.chat.bubble-shell`、`ui.chat.bubble-text`（P0 接入点）、`ui.chat.bubble-media`、`ui.chat.bubble-service`、`ui.chat.bubble-reply-markup`、`ui.chat.bubble-poll`、`ui.chat.bubble-dice`、`ui.chat.bubble-gift`、`ui.chat.bubble-reactions`、`ui.chat.bubble-webpage`、`ui.chat.bubble-voice`、`ui.chat.bubble-round-video`、`ui.chat.date-separator`、`ui.chat.selection`、`ui.chat.context-menu`、`ui.chat.actions`、`ui.chat.background`、`ui.chat.theme`、`ui.chat.topic-thread`、`ui.chat.scheduled`、`ui.chat.pinned`、`ui.chat.comments`、`ui.chat.ai-send` | 24 | `render/message` 渲染器链、`ui.chat.bubbleSlot`；依赖 `msg.*`、`chat.*`、`file.*` |
+| 消息内容渲染器（renderer 插件） | `solidMessageText` 接入点 + `helpers/math` + `instantViewMath` + 媒体/网页/投票等现有渲染 | `renderer.text`（默认 tweb 富文本）、`renderer.markdown`、`renderer.latex`、`renderer.a2ui`、`renderer.code-highlight`、`renderer.instant-view`、`renderer.webpage`、`renderer.poll`、`renderer.media`、`renderer.sticker`、`renderer.reaction`、`renderer.location` | 12 | `messageRenderers` 注册表；依赖 `def.messages`、`file.files`（P0 已实现 markdown/latex/a2ui） |
+| 输入 / Composer / richMessageInput | `components/richMessageInput/*`、`components/chat/input.ts`、`inputEditor/*`、`attachMenuButton`、`autocomplete*`、`commandsHelper`、`aiEditor*` | `ui.composer.root`、`ui.composer.editor`、`ui.composer.markdown-toolbar`、`ui.composer.commands`、`ui.composer.autocomplete`、`ui.composer.attach-menu`、`ui.composer.emoji-button`、`ui.composer.voice-recorder`、`ui.composer.record-video`、`ui.composer.ai-editor`、`ui.composer.ai-send-flight`、`ui.composer.draft-sync`、`ui.composer.send-queue`、`ui.composer.shortcuts` | 14 | `ui.composer.toolbarSlot`、`composer/send`；依赖 `msg.messages`、`msg.drafts`、`chat.chats`、`file.*` |
+| 左侧栏 SidebarLeft | `components/sidebarLeft/*`、`autonomousDialogList`、`folderTags` 部分 | `ui.sidebar-left.root`、`ui.sidebar-left.folders`、`ui.sidebar-left.dialog-list`、`ui.sidebar-left.dialog-item`、`ui.sidebar-left.search`、`ui.sidebar-left.archived`、`ui.sidebar-left.stories-bar`、`ui.sidebar-left.edit-folders`、`ui.sidebar-left.menu`、`ui.sidebar-left.profile-badge`、`ui.sidebar-left.contacts`、`ui.sidebar-left.animation-list` | 12 | `dialog.*`、`chat.*`、`stories.*`；`ui.sidebar.leftSlot` |
+| 右侧栏 SidebarRight | `components/sidebarRight/*`、`forumTab`、`communities` 部分 | `ui.sidebar-right.root`、`ui.sidebar-right.profile`、`ui.sidebar-right.members`、`ui.sidebar-right.shared-media`、`ui.sidebar-right.stories`、`ui.sidebar-right.gifts`、`ui.sidebar-right.boosts`、`ui.sidebar-right.discussion`、`ui.sidebar-right.forum-tab`、`ui.sidebar-right.community`、`ui.sidebar-right.members-list`、`ui.sidebar-right.user-info` | 12 | `chat.*`、`user.*`、`stories.*`、`gift.*`；`ui.sidebar.rightSlot` |
+| 弹窗 / 对话框体系 | `components/popups/*`（234 文件） | `ui.popups.manager`、`ui.popups.base`、`ui.popups.confirm`、`ui.popups.prompt`、`ui.popups.menu`、`ui.popups.edit-message`、`ui.popups.forward`、`ui.popups.delete`、`ui.popups.report`、`ui.popups.share`、`ui.popups.invite`、`ui.popups.qr`、`ui.popups.two-factor`、`ui.popups.passcode`、`ui.popups.settings`、`ui.popups.privacy`、`ui.popups.notifications`、`ui.popups.stickers`、`ui.popups.attach-menu-bot`、`ui.popups.bot-command`、`ui.popups.payment`、`ui.popups.gift`、`ui.popups.stars`、`ui.popups.wallet` | 24 | `popup.open/close`、`popup.slot`；依赖各领域服务；popup 插件按需懒加载 |
+| 媒体查看 / 编辑 / PDF / 预览 | `components/mediaViewer/*`、`mediaEditor/*`、`pdfViewer/*`、`mediaPeek/*`、`stories` 预览 | `ui.media.viewer`、`ui.media.editor`、`ui.media.pdf`、`ui.media.peek`、`ui.media.cropper`、`ui.media.photo-editor`、`ui.media.video-editor`、`ui.media.audio-player`、`ui.media.voice-message`、`ui.media.gif-viewer` | 10 | `mediaViewer.open`；依赖 `file.*` |
+| 故事 / Story viewer | `components/stories/*`、`stories` 相关 | `ui.stories.viewer`、`ui.stories.ring`、`ui.stories.editor`、`ui.stories.albums`、`ui.stories.reactions`、`ui.stories.privacy` | 6 | `stories.*`；`ui.stories.slot` |
+| 通话 / 群通话 / 会议 UI | `components/call/*`、`groupCall/*`、`conferenceCall/*`、`rtmp/*` | `ui.calls.panel`、`ui.calls.group`、`ui.calls.conference`、`ui.calls.rtmp`、`ui.calls.devices`、`ui.calls.records` | 6 | `call.*`、`group-calls.*` |
+| 设置分区 | `components/popups` 中 settings 分区、`components/passcodeLock`、`premium` 部分 | `ui.settings.root`、`ui.settings.general`、`ui.settings.privacy`、`ui.settings.notifications`、`ui.settings.data-storage`、`ui.settings.language`、`ui.settings.experimental`、`ui.settings.devices`、`ui.settings.about` | 9 | `settings.sectionSlot`；P0 可由 popup 插件承接 |
+| 表情 / 贴纸 / GIF 下拉 | `components/emoticonsDropdown/*`、`lib/customEmoji` UI、`stargifts` 表情部分 | `ui.emoticons.dropdown`、`ui.emoticons.emoji-panel`、`ui.emoticons.sticker-panel`、`ui.emoticons.gif-panel`、`ui.emoticons.search` | 5 | `sticker.*`、`emoji.*`、`gif.*` |
+| 文件夹 / 论坛 / 社群 / 提示 / 标签 | `folderTags/*`、`forumTab/*`、`communities/*`、`news/*`、`chatTips/*`、`memberTag/*` | `ui.folder-tags`、`ui.folder-picker`、`ui.forum-tabs`、`ui.communities`、`ui.news`、`ui.chat-tips` | 6 | `dialog.filters`、`chat.*` |
+| 主题 / 壁纸 / 令牌 | `components/chat/bubbles/chatTheme.ts`、`chatBackground.tsx`、`helpers/themeController`、`scss/*` | `ui.theme.switcher`、`ui.theme.wallpaper`、`ui.theme.chat-bubbles`、`ui.theme.emojis` | 4 | `core.theme-tokens`、`theme.*` |
+| 钱包 / Stars / 礼物 / Premium UI | `components/wallet/*`、`stars/*`、`stargifts/*`、`premium/*`、`components/star3D/*` | `ui.wallet`、`ui.stars.balance`、`ui.stars.topup`、`ui.gifts.saved`、`ui.gifts.collectible`、`ui.stargifts.viewer`、`ui.premium`、`ui.payments.form` | 8 | `pay.*`、`gift.*`、`wallet.*` |
+| Widget / RTMP / 游戏 / AI 辅助 UI | `components/widgets`、`rtmp/*`、`star3D`、`components/chat/ai*`、`richMessageInput` AI | `ui.widget.viewer`、`ui.widget.sandbox`、`ui.rtmp.stream`、`ui.games`、`ui.ai.tones`、`ui.ai.compose` | 6 | `app.widgets`、`call.rtmp`、`games`、`ai.*` |
+| 沙箱 / 开发工具 | `components/popupSandbox/*`、`bubbleSandbox/*`、`widgetSandbox/*`、`components/popups` dev | `ui.dev.popup-sandbox`、`ui.dev.bubble-sandbox`、`ui.dev.widget-sandbox`、`ui.dev.popup-gallery` | 4 | 仅 dev/preview 构建；依赖 `popups.manager`、fixtures |
+| **合计** | 1745 个组件文件 | 约 170 个 UI 插件 | **170** | `ui.slots.*` + 领域服务 |
+
+**UI 总计 170 + 领域服务 114 + 内核 16 ≈ 300 个插件。**
+
+依赖方向（硬约束）：
+
+```
+core.* (host/config/events/i18n/theme/storage/flags/debug)
+   ▲
+services (svc.* / def.* : api, account, messages, chats, users, files, stickers, calls, ...)
+   ▲
+renderers / ui.* (ui.chat.*, ui.composer.*, ui.sidebar.*, ui.popups.*, ...)
+```
+
+- 禁止 `services` import `ui.*`；禁止 `ui.*` 直接 import `appManagers`/`rootScope`（只能用 `app.*` 过渡服务或新服务；P1 用 oxlint 自定义规则 + Cordis inject 检查）。
+- 领域服务之间只通过服务名和事件通信；循环依赖在 P1 用依赖图脚本（tweb 已有 `scripts/graph.mjs` 的 SCC 检测思路）在 CI 拦截。
+
+---
+
+## 4. 与 DSH 的对照
+
+| 维度 | DSH | tweb P0 现状 | 后续（P1–P4） |
+|---|---|---|---|
+| 内核 | Cordis 4（Context/Service/Events/Fiber/effect） | Cordis 4 npm 包 + `TwebPluginHost` 封装 | 保持；补 HMR/热重载 dev 插件 |
+| 装配配置 | profile → bundles → `cordis.patch.yml`，可按行替换/禁用 | 配置树行 + window/localStorage/URL 五层合并；支持运行时 `setConfig`/`reload` | P1 加 YAML/TS 配置树与深合并/表达式；按 profile 选择 bundle（web/mobile/popup） |
+| Service Definition / Provider / Consumer | 三责拆分，可换 Provider（fs/shell/llm/sandbox 等） | `app-bridge` 将旧全局懒代理为 `app.*`/`tg.*`；`messageRenderers` 已是 def+registry+consumer | 逐领域抽 `def.*`/`svc.*`，旧 manager 变成 adapter provider；核心域（api/messages/files/storage/settings）先拆 |
+| 事件 | session（持久事实）/ agent（live 拦截）/ capability 三域；emit/waterfall/serial/bail | emit/bail/serial/waterfall + 5 个 `tweb/*` 事件 | 按 `session/*`、`live/*`、`cap/*` 三域命名并类型化；消息渲染选择走 `live/render` waterfall 辅助 |
+| 可逆 effect | `ctx.effect`/fiber 卸载自动撤销 | ✅ `ctx.effect`、`ctx.provide`、`ctx.on`、样式注入、renderer 注册均可撤 | UI 插件生命周期统一走 fiber（含 Solid root dispose） |
+| 插件管理器 / 运行时装卸 | `dsh plugin add`、扩展插件查看/装卸、运行时 mount/unmount | ✅ `window.__twebPlugins.enable/disable/toggle/reload/list`，测试覆盖运行时装卸与回落 | P2 做面板 UI/命令面板；P4 外部插件安装 |
+| UI 扩展 | client 插件挂 slots，ui-* 插件即界面 | 已有 `messageRenderers` 渲染器链（文本/卡片）；组件层尚未 slot 化 | P1-P3 建立 `ui.slots`（sidebar/composer/settings/popup/message action） |
+| 第三方扩展 | 内部/第三方同机制、manifest/权限/sandbox | 目前仅内置插件；manifest 校验已就绪 | P4 外部 manifest、权限声明、Worker/QuickJS 沙箱、签名/来源校验 |
+| 包规模 | 约 440 package | 4 个内置插件 + 内核（1 个新依赖 cordis） | 目标 ~300 插件（本文 §3） |
+
+---
+
+## 5. 分阶段迁移顺序
+
+### P0（本分支已完成）— 内核 + 消息渲染验证
+- [x] `src/plugin/` Cordis 4 宿主、manifest/loader、配置树、flags、日志、调试 API
+- [x] `app-bridge` 20 个 `app.*` + 4 个 `tg.*` 服务懒代理
+- [x] `messageRenderers` 扩展点 + `solidMessageText` 最小接入（final 文本、默认回落、运行时切换）
+- [x] Markdown / LaTeX / A2UI 三个内置插件，可独立启停
+- [x] 24 个 vitest + 既有 53 个消息测试回归
+- [x] 拆分蓝图（本文）
+
+### P1 — 核心服务抽取 + UI slots 雏形
+- 抽出 `def.*` 服务接口与 `svc.*` provider：`api.*`、`account.*`、`state.*`、`settings.*`、`lang.*`、`storage.*`、`messages.*`、`chats.*`、`users.*`、`files.*`；`app.*` 变成 adapter（旧代码不动）。
+- `rootScope` 事件桥按三域拆分（`session/*`、`live/*`、`cap/*`）；新增 `live/before-send`、`live/render-message` 等 waterfall 事件。
+- UI slots：`ui.slots.sidebarLeft`、`sidebarRight`、`composer.toolbar`、`settings.section`、`popup.provider`；先把一个低风险面板（如设置→实验性/插件面板）改成 slot 插件。
+- 用 oxlint 自定义规则禁止新代码直接 import `rootScope`/`appManagers`；CI 依赖图 SCC 检查。
+- 插件配置升级：`cordis.yml`/JSON 配置树 + profile bundle 文件；`plugin` 面板展示 `__twebPlugins`。
+
+### P2 — Composer / Sidebar / Settings / Popups 插件化
+- `ui.composer.*`（编辑器、工具栏、附件、命令/自动补全、语音、AI 编辑）按服务 + slot 拆。
+- `ui.sidebar-left.*`（文件夹、会话列表、搜索）、`ui.sidebar-right.*`、`ui.settings.*`、`ui.popups.manager` 与弹窗按需懒加载插件。
+- 完成 `messages` 子域拆分（ids/drafts/reactions/polls/translations/streaming/search/scheduled/replies/rich）。
+- 性能：渲染器候选缓存（按 `text+pluginRevision`）、owner-scoped 选择、避免首屏 match 扫描；插件懒加载 chunk 预算。
+
+### P3 — 其余领域 / 媒体 / 通话 / Stories / 商业化
+- 拆 `stories.*`、`news.*`、`files.docs/photos/webdocs`、`stickers/emoji/customEmoji`、`bots/inline-bots/attach-menu`、`calls/group-calls/rtmp/conference`、`notifications`、`payments/gifts/stars/wallet/boosts`、`games`、`ai.*`、`dialogs/filters`。
+- UI：`mediaViewer/mediaEditor/pdfViewer/mediaPeek`、`stories` viewer、`calls` UI、`emoticonsDropdown`、`folderTags/forumTab/communities/news`、`wallet/stars/gifts/premium`、`widgetSandbox`。
+- 每个 UI 插件提供 Solid root 生命周期挂点（`createRoot`/`dispose` 由 fiber 驱动）。
+
+### P4 — 第三方插件生态（沙箱 / 权限 / manifest / market）
+- 外部插件 manifest（id/version/来源/inject/permissions/contributes slots/renderers/commands）；`dsh plugin add` 式安装与版本/完整性校验。
+- 权限模型：网络域白名单、消息发送/读取权限、storage 命名空间、UI slot 权限；敏感动作（发消息、支付、删除）需用户确认或显式授权。
+- 运行隔离：Worker/QuickJS 沙箱（复用 tweb 已有 `widget-sandbox-quickjs` 经验）或 iframe；禁止直接 DOM 访问第三方 UI 插件，改 slot 渲染代理。
+- 市场/签名/审核、遥测开关、故障隔离与回滚；GPL 合规与 Telegram ToS 审查。
+
+---
+
+## 6. 风险与测试策略
+
+### 6.1 风险
+
+| 风险 | 说明 | 缓解 |
+|---|---|---|
+| SolidJS 生命周期 | tweb 自研 Solid 构建 + 组件大量使用 fine-grained reactivity、reveal 动画、滚动布局；插件 DOM 若脱离 owner 会泄漏或破坏布局 | 渲染器只返回 DOM/带 dispose 的输出，由 `PluginMessageMount` 统一挂载/卸载；实时同步用 generation token；P1 起 UI 插件用 `createRoot`/fiber 级 `onCleanup`；插件不接管流式 phase，只处理 `final` |
+| 循环依赖 | 273 个 manager 相互引用、utils 交叉；UI 与 manager 强耦合 | `core←services←UI` 铁律；`def.*` 纯类型包；oxlint 禁止旧全局 import；`scripts/graph.mjs` SCC 检测；服务通过 Cordis `inject` 声明 |
+| 性能 | 每条消息渲染前做匹配可能拖慢首屏/滚动；Cordis 内核 chunk 增大包体 | 热路径只 import `runtime.ts`（无 Cordis）；插件内核独立动态 chunk，`?plugins=0` 不下载；`final` 才匹配；插件内部缓存 parse 结果；`PluginMessageMount` 仅在命中时挂载；P1 增加渲染器按 text/revision 缓存与性能基准 |
+| 包体积 / 上游合并 | 改上游文件越少越好；插件代码独立目录 | 仅改 `index.ts`（3 行 boot）、`solidMessageText/index.tsx`（一个 Show 分支 + 类型）、`solidMessageBody.tsx`（传 `message` prop）；其余全在 `src/plugin/`；以 `?plugins=0` 可完全回退；上游更新时冲突面小 |
+| ToC / ToS / GPL | tweb 是 GPL-3.0 衍生；非官方客户端修改有 Telegram ToS/账号风险；第三方插件需同许可/合规 | 插件系统代码随 tweb 保持 GPL-3.0 兼容；第三方插件 market 标注许可证与来源；不做绕过/抓取/自动化滥用；A2UI 动作回传只是普通消息发送 |
+| 安全 / XSS | Markdown 原始 HTML、链接 `javascript:`、A2UI 文本/事件、插件任意 DOM 权限 | Markdown 纯 DOM + 文本节点 + 协议白名单；A2UI 全部 `textContent`/DOM API、组件/深度上限、动作只发文本不执行代码；LaTeX 走 Temml 预算；P4 第三方插件沙箱/权限/敏感动作确认 |
+| 兼容性 | npm Cordis 版本与内部 vendored 版本 API 有差异；`?plugins=` 与 tweb `Modes`/flags 体系可能冲突 | 只用共同稳定 API；`listServices` 双探测；P1 把 `plugins` 纳入 `KEPT_FLAGS`/Settings→Experimental 开关 |
+| Telegram 登录/构建 | 本环境不登录真实账号；无桌面；全量 build 依赖全量测试/API 凭据 | 只用 mock/headless vitest 验证；不注册/登录；全量 build 留待 CI/后续环境 |
+
+### 6.2 测试策略
+
+- **单元（已有，P0）**：`src/tests/pluginKernel.test.tsx` 24 条覆盖：
+  - Cordis provide/inject/依赖卸载/effect 清理；
+  - emit/bail/serial/waterfall 语义；
+  - 宿主启动、配置树、required 约束、运行时 enable/disable/reload、服务装卸、调试 API；
+  - renderer 优先级、decline fallthrough、重复/卸载；
+  - Markdown 安全渲染（script 不执行/不生成元素、`javascript:` 链接被拒、安全外链属性）；
+  - LaTeX 分段（`$`/`$$`/`\(`/`\[`/```latex```、货币 `$5 and $10` 不误判）与 Temml 调用参数/回退；
+  - A2UI 解析、渲染、按钮动作回传消息 + `tweb/a2ui-action` 事件、数据模型更新、非法 JSON 回落 Markdown；
+  - app 服务桥懒解析/事件/存储；
+  - Solid `PluginMessageMount` 挂载与 `SolidMessageTextBody` 真实接入 + 禁用插件后回落默认文本；
+  - flags/config 合并。
+- **回归（已有）**：`solidMessageText.test.tsx`（39）+ `solidMessageBody.test.tsx`（14）全部通过。
+- **后续 CI**：
+  - 插件契约测试：每个 `def.*` 的 provider 套件（同一接口多个 provider 可换）；
+  - 渲染器快照/差分（同一消息在默认渲染 vs 插件渲染的布局高度/滚动锚点）；
+  - A2UI 组件 catalog 全量用例（每个组件 + 非法 payload + 深度/数量上限）；
+  - 安全用例：XSS/链接协议/超大公式（Temml 预算）/A2UI 超限/插件异常隔离；
+  - 性能基准：首屏 JS 体积（内核 chunk）、消息渲染耗时（无插件 vs 启用）、切换插件开销；
+  - E2E：playwright 的 popupSandbox 模式 + mock 数据，不连真实 Telegram；`?plugins=0` 与开启对比截图。
+  - 类型检查：我们的改动在隔离 tsconfig 下 0 error；CI 跑全量 `tsc --noEmit`（本机 TS 7 native preview 全量 >240s 未完成）。Lint 可跑 `oxlint`（提交前建议）。
+
+---
+
+## 7. P0 使用与扩展示例
+
+### 开关
+- 默认启用：`/`（或 dev server）启动后控制台执行 `__twebPlugins.help()`。
+- 关闭：`?plugins=0`（不下载内核 chunk，完全走原版启动）。
+- 只启用部分：`?plugins=markdown,a2ui`。
+- 配置 patch：`localStorage.setItem('tweb.plugins.config', JSON.stringify([{id:'markdown', config:{breaks:false}}, {id:'latex', enabled:false}]))` 后刷新；或在控制台 `__twebPlugins.disable('latex')`。
+
+### 运行时验证可拆装
+```js
+__twebPlugins.list()
+// 发送一条 `# 标题\n**粗体**` 的消息 → 由 markdown 渲染
+__twebPlugins.disable('markdown')   // 消息立即回落 tweb 默认富文本
+__twebPlugins.enable('markdown')    // 恢复插件渲染
+__twebPlugins.disable('app-bridge') // app.* 服务全部撤销，依赖它们的插件进入 PENDING
+```
+
+### 写一个新渲染插件（示例）
+```ts
+// src/plugin/plugins/hello/index.ts
+import type {BuiltinPlugin} from '../../types';
+
+export const helloPlugin: BuiltinPlugin = {
+  manifest: {
+    id: 'hello',
+    name: 'Hello 渲染',
+    version: '0.1.0',
+    inject: ['messageRenderers'],
+    order: 40,
+    defaultConfig: {priority: 90}
+  },
+  component: {
+    name: 'hello',
+    inject: ['messageRenderers'],
+    apply(ctx, config) {
+      const renderers = ctx.get('messageRenderers');
+      ctx.effect(() => renderers.register({
+        id: 'hello',
+        pluginId: 'hello',
+        priority: config.priority,
+        match: (rctx) => /^hello\b/i.test(rctx.text),
+        render: (rctx) => {
+          const div = document.createElement('div');
+          div.className = 'tweb-hello';
+          div.textContent = `Hello, ${rctx.text.slice(5).trim() || 'world'}!`;
+          return div;
+        }
+      }), 'hello:renderer');
+    }
+  }
+};
+```
+加入 `src/plugin/plugins/index.ts` 的 `BUILTIN_PLUGINS` 即可；默认启用，配置树可 `enabled:false` 或 `?plugins=markdown,hello` 控制。
+
+### 测试命令
+```bash
+export PATH=/root/.pots/node/bin:$PATH
+pnpm exec vitest run src/tests/pluginKernel.test.tsx
+pnpm exec vitest run src/tests/solidMessageText.test.tsx src/tests/solidMessageBody.test.tsx
+```
