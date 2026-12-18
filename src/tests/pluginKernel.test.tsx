@@ -23,6 +23,22 @@ import {applyUrlPluginFilter, isRowEnabled, resolvePluginConfig} from '@/plugin/
 import {getPluginUrlSelection, isPluginsEnabled} from '@/plugin/flags';
 import {getActivePluginHost, resetPluginRuntime, setActivePluginHost} from '@/plugin/runtime';
 
+const EXPECTED_BUILTIN_IDS = [
+  'app-bridge',
+  'svc.storage',
+  'svc.network',
+  'svc.state',
+  'svc.settings',
+  'svc.account',
+  'svc.users',
+  'svc.chats',
+  'svc.messages',
+  'svc.files',
+  'markdown',
+  'latex',
+  'a2ui'
+];
+
 function createFakeTelegramScope() {
   const listeners = new Map<string, Set<(...args: any[]) => any>>();
   const sent: any[] = [];
@@ -176,7 +192,7 @@ describe('TwebPluginHost lifecycle and config', () => {
     activeHost = host;
 
     const info = host.list();
-    expect(info.map((item) => item.id)).toEqual(['app-bridge', 'markdown', 'latex', 'a2ui']);
+    expect(info.map((item) => item.id)).toEqual(EXPECTED_BUILTIN_IDS);
     for(const item of info) {
       expect(item.enabled).toBe(true);
       expect(item.state).toBe('active');
@@ -248,13 +264,21 @@ describe('TwebPluginHost lifecycle and config', () => {
     activeHost = host;
 
     expect(host.getService('app.messages')).toBeTruthy();
-    await host.disable('app-bridge');
+    await host.disable('svc.messages');
     expect(host.getService('app.messages')).toBeUndefined();
-    expect(host.getPluginInfo('app-bridge')?.state).toBe('disabled');
+    expect(host.getPluginInfo('svc.messages')?.state).toBe('disabled');
 
-    await host.enable('app-bridge');
+    await host.enable('svc.messages');
     expect(host.getService('app.messages')).toBeTruthy();
     expect(await host.getService<any>('app.messages').getHistory()).toEqual(['history']);
+
+    // app-bridge now owns the legacy aliases only
+    expect(host.getService('app.rootScope')).toBeTruthy();
+    await host.disable('app-bridge');
+    expect(host.getService('app.rootScope')).toBeUndefined();
+    expect(host.getPluginInfo('app-bridge')?.state).toBe('disabled');
+    await host.enable('app-bridge');
+    expect(host.getService('app.rootScope')).toBeTruthy();
   });
 
   it('creates the window.__twebPlugins-style debug API', async () => {
@@ -565,9 +589,7 @@ describe('browser boot entry', () => {
     expect(getActivePluginHost()).toBe(host);
     expect((window as any).__twebPlugins).toBeTruthy();
     expect((window as any).__twebPlugins.rendererIds()).toEqual(['a2ui', 'latex']);
-    expect((window as any).__twebPlugins.list().map((item: any) => item.id)).toEqual([
-      'app-bridge', 'markdown', 'latex', 'a2ui'
-    ]);
+    expect((window as any).__twebPlugins.list().map((item: any) => item.id)).toEqual(EXPECTED_BUILTIN_IDS);
 
     await shutdownTwebPlugins();
     expect(getActivePluginHost()).toBeUndefined();

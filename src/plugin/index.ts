@@ -3,8 +3,26 @@ export * from './hostLike';
 export * from './runtime';
 export * from './flags';
 export * from './config';
+export * from './services/defs';
 export {TwebPluginHost} from './host';
 export {MessageRendererRegistry} from './services/messageRenderers';
-export {createAppServices} from './services/appBridge';
-export {BUILTIN_PLUGINS} from './plugins';
+export {
+  createAppServices,
+  createLegacyAppServices,
+  LEGACY_APP_SERVICE_TOKENS,
+  MIGRATED_APP_SERVICE_TOKENS
+} from './services/appBridge';
+export {
+  createDomainServices,
+  createNetworkService,
+  createStorageServiceProxy,
+  createStateService,
+  createSettingsService,
+  createAccountService,
+  createUsersService,
+  createChatsService,
+  createMessagesService,
+  createFilesService
+} from './services/domainServices';
+export {BUILTIN_PLUGINS, SERVICE_PLUGINS, SERVICE_PLUGIN_IDS} from './plugins';
 export {bootTwebPlugins, shutdownTwebPlugins} from './boot';

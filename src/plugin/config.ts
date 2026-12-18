@@ -21,6 +21,15 @@ export const PLUGIN_STORAGE_KEY = 'tweb.plugins.config';
 
 export const DEFAULT_PLUGIN_CONFIG: PluginConfigEntry[] = [
   {id: 'app-bridge', enabled: true, config: {}},
+  {id: 'svc.storage', enabled: true, config: {}},
+  {id: 'svc.network', enabled: true, config: {}},
+  {id: 'svc.state', enabled: true, config: {}},
+  {id: 'svc.settings', enabled: true, config: {}},
+  {id: 'svc.account', enabled: true, config: {}},
+  {id: 'svc.users', enabled: true, config: {}},
+  {id: 'svc.chats', enabled: true, config: {}},
+  {id: 'svc.messages', enabled: true, config: {}},
+  {id: 'svc.files', enabled: true, config: {}},
   {id: 'markdown', enabled: true, config: {}},
   {id: 'latex', enabled: true, config: {}},
   {id: 'a2ui', enabled: true, config: {}}
@@ -97,11 +106,40 @@ function readStorageConfig(storage?: Storage): ConfigInput {
   }
 }
 
+const URL_INCLUDE_ALL = new Set(['all', '1', 'on', 'true', '*']);
+
+/**
+ * Apply `?plugins=` selection to config rows.
+ *
+ * - no filter / `all` / `1` → keep rows unchanged
+ * - `0` / `off` → disable all rows
+ * - `markdown,a2ui` → whitelist (existing P0 semantics)
+ * - `-svc.messages` / `!svc.messages` → enable all except the listed ids
+ * - `all,-svc.messages,-latex` → mixed include-all + exclusions
+ */
 export function applyUrlPluginFilter(rows: PluginConfigEntry[], search?: string): PluginConfigEntry[] {
   const selection = getPluginUrlSelection(search);
   if(selection === null) return rows;
+  if(selection.length === 0) {
+    return rows.map((row) => ({...row, enabled: false, disabled: true}));
+  }
+
+  const includes: string[] = [];
+  const excludes: string[] = [];
+  for(const raw of selection) {
+    const part = String(raw).trim();
+    if(!part) continue;
+    if(part.startsWith('-') || part.startsWith('!')) {
+      const id = part.slice(1).trim();
+      if(id) excludes.push(id);
+    } else {
+      includes.push(part);
+    }
+  }
+
+  const includeAll = includes.length === 0 || includes.some((id) => URL_INCLUDE_ALL.has(id.toLowerCase()));
   return rows.map((row) => {
-    const enabled = selection.includes(row.id);
+    const enabled = (includeAll || includes.includes(row.id)) && !excludes.includes(row.id);
     return {...row, enabled, disabled: !enabled};
   });
 }

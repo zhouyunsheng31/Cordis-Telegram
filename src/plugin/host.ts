@@ -113,6 +113,13 @@ export class TwebPluginHost implements PluginHostLike {
       const next = fiber.state;
       if(next === 2 && oldState !== 2) {
         this.markActive(record);
+      } else if(next === 0 && oldState !== 0) {
+        // A dependency was unloaded: dependent fibers go pending until their
+        // injected services come back. Keep the recorded state fresh.
+        record.notifiedActive = false;
+        record.missing = this.computeMissing(record);
+        this.log('info', `plugin pending: ${record.manifest.id}${record.missing?.length ? ` (missing: ${record.missing.join(', ')})` : ''}`);
+        this.notify();
       } else if(next === 3) {
         const snapshot: any = (fiber as any).snapshot;
         record.error = errorMessage(snapshot?.error ?? 'fiber failed');
@@ -201,10 +208,22 @@ export class TwebPluginHost implements PluginHostLike {
 
   private resolveConfigFor(record: PluginRecord): PluginConfig {
     const config = rowConfig(this.findRow(record.manifest.id), record.defaultConfig);
-    if(record.manifest.id === 'app-bridge' && this.options.getRootScope && typeof config.getRootScope !== 'function') {
+    const needsRootScope = record.manifest.id === 'app-bridge' ||
+      record.manifest.tags?.includes('app-service') ||
+      record.manifest.tags?.includes('root-scope');
+    if(needsRootScope && this.options.getRootScope && typeof config.getRootScope !== 'function') {
       config.getRootScope = this.options.getRootScope;
     }
     return config;
+  }
+
+  /** Services an injected plugin still waits for (best effort, for pending state). */
+  private computeMissing(record: PluginRecord): string[] | undefined {
+    const snapshot: any = (record.fiber as any)?.snapshot;
+    if(Array.isArray(snapshot?.missing)) return snapshot.missing;
+    if(!record.fiber) return undefined;
+    const missing = this.injectList(record).filter((name) => !this.getService(name));
+    return missing.length ? missing : undefined;
   }
 
   async setPluginConfig(id: string, patch: PluginConfig): Promise<boolean> {
@@ -316,7 +335,10 @@ export class TwebPluginHost implements PluginHostLike {
     }
 
     if(fiber.state === 0) {
-      record.missing = Array.isArray(snapshot?.missing) ? snapshot.missing : [];
+      record.missing = Array.isArray(snapshot?.missing) && snapshot.missing.length ?
+        snapshot.missing :
+        (this.injectList(record).filter((name) => !this.getService(name)));
+      if(!record.missing.length) record.missing = [];
       this.log('warn', `plugin "${id}" is pending; missing services: ${record.missing.join(', ') || '(unknown)'}`);
       this.notify();
       return true;
@@ -412,7 +434,11 @@ export class TwebPluginHost implements PluginHostLike {
     if(record.enabled && fiber) {
       stateCode = fiber.state;
       state = stateNameFromCode(fiber.state);
-      if(fiber.state === 0 && Array.isArray(snapshot?.missing)) missing = snapshot.missing;
+      if(fiber.state === 0) {
+        missing = (Array.isArray(snapshot?.missing) && snapshot.missing.length) ?
+          snapshot.missing :
+          this.computeMissing(record);
+      }
       if(fiber.state === 3 && snapshot?.error) error = errorMessage(snapshot.error);
     } else if(record.error) {
       state = 'failed';
@@ -477,7 +503,14 @@ export class TwebPluginHost implements PluginHostLike {
       const root: any = this.root;
       const registry = root.reflect ?? root[(Context as any).services] ?? root.registry;
       const props = registry?.props ?? {};
-      return Object.keys(props).filter((name) => !CORE_SERVICE_PROPERTIES.has(name) && !name.startsWith('internal'));
+      return Object.keys(props).filter((name) => {
+        if(CORE_SERVICE_PROPERTIES.has(name) || name.startsWith('internal')) return false;
+        try {
+          return root.get(name) !== undefined;
+        } catch {
+          return false;
+        }
+      });
     } catch {
       return [];
     }
