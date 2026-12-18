@@ -47,6 +47,9 @@ importers:
       '@ton/wallet-engine':
         specifier: https://github.com/i582/wallet-engine/releases/download/v0.0.7/ton-wallet-engine-0.0.7.tgz
         version: https://github.com/i582/wallet-engine/releases/download/v0.0.7/ton-wallet-engine-0.0.7.tgz
+      cordis:
+        specifier: 4.0.0-rc.15
+        version: 4.0.0-rc.15
     devDependencies:
       '@axe-core/playwright':
         specifier: ^4.11.3
@@ -2278,8 +2281,29 @@ packages:
     resolution: {integrity: sha512-yki5XnKuf750l50uGTllt6kKILY4nQ1eNIQatoXEByZ5dWgnKqbnqmTrBE5B4N7lrMJKQ2ytWMiTO2o0v6Ew/w==}
     engines: {node: '>= 0.6'}
 
+  cordis@4.0.0-rc.15:
+    resolution: {integrity: sha512-D7pza5IUWDdwk5lPwCOm+xnd5HfDEDEfY8d58ap/bEG2+/FjeuvSa4+3yrLMPo3sJADGkNrEHvgq0sfsN/dnqg==}
+    hasBin: true
+    peerDependencies:
+      '@cordisjs/fs': ^2.0.0-rc.2
+      '@cordisjs/fs-node': ^1.0.0-rc.0
+      '@cordisjs/include': ^2.0.0-rc.2
+      '@cordisjs/spec': ^1.0.0-rc.0
+    peerDependenciesMeta:
+      '@cordisjs/fs':
+        optional: true
+      '@cordisjs/fs-node':
+        optional: true
+      '@cordisjs/include':
+        optional: true
+      '@cordisjs/spec':
+        optional: true
+
   core-js-compat@3.49.0:
     resolution: {integrity: sha512-VQXt1jr9cBz03b331DFDCCP90b3fanciLkgiOoy8SBHy06gNf+vQ1A3WFLqG7I8TipYIKeYK9wxd0tUrvHcOZA==}
+
+  cosmokit@1.8.1:
+    resolution: {integrity: sha512-PDBv4l90xZKrUsZ0vtoycgZpO/j4iFsqJXrAxsyBDsnQRI7ZMJXIjgDJsKNjd5L8jnVnnlrDCdhkFbTncgCVjQ==}
 
   cpu-features@0.0.10:
     resolution: {integrity: sha512-9IkYqtX3YHPCzoVg1Py+o9057a3i0fp7S530UWokCSaFVTc7CwXPRiOjRjBQQ18ZCNafx78YfnG+HALxtVmOGA==}
@@ -5709,9 +5733,16 @@ snapshots:
 
   cookie@0.7.2: {}
 
+  cordis@4.0.0-rc.15:
+    dependencies:
+      '@standard-schema/spec': 1.1.0
+      cosmokit: 1.8.1
+
   core-js-compat@3.49.0:
     dependencies:
       browserslist: 4.28.7
+
+  cosmokit@1.8.1: {}
 
   cpu-features@0.0.10:
     dependencies:

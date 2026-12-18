@@ -4,6 +4,12 @@
 // requestAnimationFrame for a timer, so a hidden or non-painting tab still boots
 import '@helpers/dom/previewUnfreeze';
 import '@helpers/dom/previewRaf';
+// Tweb plugin kernel (Cordis 4): boot early, in its own chunk. `?plugins=0` skips loading it entirely.
+if(typeof location === 'undefined' || !/[?&]plugins=(0|off|false|no)(&|$)/i.test(location.search)) {
+  void import('./plugin/boot').then(({bootTwebPlugins}) => bootTwebPlugins()).catch((error) => {
+    console.error('[tweb-plugins] boot import failed', error);
+  });
+}
 // starts the MTProto worker before the rest of the entry is evaluated; apiManagerProxy takes it
 import '@lib/mainWorker/startMainWorker';
 import App from '@config/app';

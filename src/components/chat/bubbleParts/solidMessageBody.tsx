@@ -361,6 +361,7 @@ function SolidMessageBody(props: {
           snapshot={textSnapshot}
           richTextOptions={props.richTextOptions}
           reducedMotion={props.reducedMotion}
+          message={() => props.snapshot().message}
           inline
           onLayout={props.onLayout}
           onReveal={(event) => {

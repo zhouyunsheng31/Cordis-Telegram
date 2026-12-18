@@ -1,0 +1,619 @@
+/*
+ * TwebPluginHost — a Cordis 4 plugin host for tweb.
+ *
+ * Responsibilities:
+ *  - register built-in / third-party plugin manfiest + Cordis components
+ *  - resolve the config tree (profile/bundle/patch rows) and boot plugins
+ *  - runtime enable / disable / reload (unload is fiber.dispose, so every
+ *    ctx.effect, ctx.on, ctx.provide registration is reversed)
+ *  - expose the `messageRenderers` registry and `pluginManager` service
+ *  - console debug API (`window.__twebPlugins`) and a small log ring buffer
+ */
+
+import {Context, type Fiber} from 'cordis';
+import './events';
+import {MessageRendererRegistry} from './services/messageRenderers';
+import {notifyPluginHostChanged} from './runtime';
+import {
+  DEFAULT_PLUGIN_CONFIG,
+  isRowEnabled,
+  normalizeConfigInput,
+  resolvePluginConfig,
+  rowConfig
+} from './config';
+import type {
+  BuiltinPlugin,
+  MessageRenderActions,
+  MessageRenderer,
+  PluginConfig,
+  PluginConfigEntry,
+  PluginHostOptions,
+  PluginInfo,
+  PluginLogEntry,
+  PluginManifest,
+  PluginStateName
+} from './types';
+import type {PluginHostLike} from './hostLike';
+
+const CORE_SERVICE_PROPERTIES = new Set<string>([
+  'get', 'set', 'provide', 'runtime', 'effect', 'inject', 'use', 'plugin',
+  'on', 'once', 'emit', 'emitAsync', 'bail', 'bailAsync', 'cascade',
+  'parallel', 'serial', 'waterfall', 'std'
+]);
+
+const PLUGIN_ID_RE = /^[a-z0-9][a-z0-9._-]*$/i;
+
+type PluginRecord = {
+  manifest: PluginManifest;
+  component: any;
+  defaultConfig: PluginConfig;
+  config: PluginConfig;
+  fiber?: Fiber;
+  enabled: boolean;
+  error?: string;
+  missing?: string[];
+  loadCount: number;
+  loadedAt?: number;
+  lastState?: number;
+  notifiedActive?: boolean;
+};
+
+function stateNameFromCode(code: number | undefined): PluginStateName {
+  switch(code) {
+    case 0: return 'pending';
+    case 1: return 'loading';
+    case 2: return 'active';
+    case 3: return 'failed';
+    case 4: return 'disposed';
+    case 5: return 'unloading';
+    case 6: return 'updating';
+    default: return 'disabled';
+  }
+}
+
+function errorMessage(error: unknown): string {
+  if(error instanceof Error) return error.message;
+  try {
+    return String(error);
+  } catch {
+    return 'unknown error';
+  }
+}
+
+export class TwebPluginHost implements PluginHostLike {
+  readonly id = 'tweb-plugin-host';
+  readonly root: Context;
+  readonly registry: MessageRendererRegistry;
+  private options: PluginHostOptions;
+  private plugins = new Map<string, PluginRecord>();
+  private configRows: PluginConfigEntry[];
+  private logs: PluginLogEntry[] = [];
+  private listeners = new Set<() => void>();
+  private booted = false;
+  private disposed = false;
+
+  constructor(options: PluginHostOptions = {}) {
+    this.options = options;
+    this.root = new Context();
+    this.registry = new MessageRendererRegistry();
+    this.configRows = options.config ?
+      normalizeConfigInput(options.config) :
+      normalizeConfigInput(DEFAULT_PLUGIN_CONFIG);
+
+    this.registry.subscribe(() => this.notify());
+    (this.root as any).provide('messageRenderers', this.registry);
+    (this.root as any).provide('pluginManager', this);
+
+    // Observe asynchronous state transitions (e.g. a pending plugin whose
+    // injected service appears later). Cordis 4 publishes `internal/status`
+    // from the root event bus; newer builds also have a components registry.
+    const onStatus = (fiber: Fiber, oldState: number) => {
+      const record = this.findRecordByFiber(fiber);
+      if(!record) return;
+      const next = fiber.state;
+      if(next === 2 && oldState !== 2) {
+        this.markActive(record);
+      } else if(next === 3) {
+        const snapshot: any = (fiber as any).snapshot;
+        record.error = errorMessage(snapshot?.error ?? 'fiber failed');
+        this.log('error', `plugin failed: ${record.manifest.id}: ${record.error}`);
+        this.emit('tweb/plugin-error', {id: record.manifest.id, error: snapshot?.error});
+        this.notify();
+      }
+    };
+    try {
+      (this.root as any).on?.('internal/status', onStatus);
+      const components = (this.root as any)[(Context as any).components];
+      components?.on?.('status', onStatus);
+    } catch {/* observe only; never block host creation */}
+  }
+
+  /* ---------------------------------------------------------------------- */
+  /* Registration                                                            */
+  /* ---------------------------------------------------------------------- */
+
+  registerPlugin(plugin: BuiltinPlugin): void {
+    const manifest: PluginManifest = plugin?.manifest;
+    if(!manifest || typeof manifest.id !== 'string' || !PLUGIN_ID_RE.test(manifest.id)) {
+      throw new Error('registerPlugin: manifest.id must match /^[a-z0-9][a-z0-9._-]*$/i');
+    }
+    if(this.plugins.has(manifest.id)) {
+      throw new Error(`registerPlugin: duplicate plugin id "${manifest.id}"`);
+    }
+
+    const raw: any = plugin.component;
+    let component: any;
+    if(typeof raw === 'function') {
+      component = {
+        name: manifest.id,
+        inject: manifest.inject,
+        apply: (ctx: Context, config: PluginConfig) => raw(ctx, config)
+      };
+    } else if(raw && typeof raw.apply === 'function') {
+      component = {
+        ...raw,
+        name: raw.name || manifest.id,
+        inject: raw.inject ?? manifest.inject
+      };
+    } else {
+      throw new Error(`registerPlugin: "${manifest.id}" has an invalid component`);
+    }
+
+    const normalizedManifest: PluginManifest = {
+      ...manifest,
+      name: manifest.name || manifest.id,
+      version: manifest.version || '0.0.0',
+      description: manifest.description || '',
+      order: manifest.order ?? 100,
+      tags: manifest.tags ?? [],
+      required: !!manifest.required
+    };
+
+    this.plugins.set(manifest.id, {
+      manifest: normalizedManifest,
+      component,
+      defaultConfig: {...(plugin.defaultConfig ?? {}), ...(manifest.defaultConfig ?? {})},
+      config: {...(plugin.defaultConfig ?? {}), ...(manifest.defaultConfig ?? {})},
+      enabled: false,
+      loadCount: 0
+    });
+  }
+
+  register(plugin: BuiltinPlugin): void {
+    this.registerPlugin(plugin);
+  }
+
+  hasPlugin(id: string): boolean {
+    return this.plugins.has(id);
+  }
+
+  /* ---------------------------------------------------------------------- */
+  /* Config                                                                  */
+  /* ---------------------------------------------------------------------- */
+
+  getConfig(): PluginConfigEntry[] {
+    return this.configRows.map((row) => ({...row, config: {...(row.config ?? {})}}));
+  }
+
+  private findRow(id: string): PluginConfigEntry | undefined {
+    return this.configRows.find((row) => row.id === id);
+  }
+
+  private resolveConfigFor(record: PluginRecord): PluginConfig {
+    const config = rowConfig(this.findRow(record.manifest.id), record.defaultConfig);
+    if(record.manifest.id === 'app-bridge' && this.options.getRootScope && typeof config.getRootScope !== 'function') {
+      config.getRootScope = this.options.getRootScope;
+    }
+    return config;
+  }
+
+  async setPluginConfig(id: string, patch: PluginConfig): Promise<boolean> {
+    const record = this.plugins.get(id);
+    if(!record) return false;
+    const existing = this.findRow(id);
+    if(existing) {
+      existing.config = {...(existing.config ?? {}), ...(patch ?? {})};
+    } else {
+      this.configRows.push({id, enabled: true, config: {...(patch ?? {})}});
+    }
+    record.config = this.resolveConfigFor(record);
+    if(record.enabled) return this.reload(id);
+    this.notify();
+    return true;
+  }
+
+  /* ---------------------------------------------------------------------- */
+  /* Lifecycle                                                               */
+  /* ---------------------------------------------------------------------- */
+
+  async boot(): Promise<void> {
+    if(this.booted) return;
+    this.booted = true;
+    const rows = this.configRows;
+    const profile = this.options.profile ? ` profile=${this.options.profile}` : '';
+    this.log('info', `boot: ${this.plugins.size} registered plugin(s), ${rows.length} config row(s)${profile}`);
+
+    const ordered = [...this.plugins.values()].sort((left, right) => {
+      const order = (left.manifest.order ?? 100) - (right.manifest.order ?? 100);
+      return order || left.manifest.id.localeCompare(right.manifest.id);
+    });
+
+    for(const record of ordered) {
+      const row = this.findRow(record.manifest.id);
+      const enabled = record.manifest.required ? true : (row ? isRowEnabled(row) : true);
+      record.config = this.resolveConfigFor(record);
+      if(!enabled) {
+        this.log('debug', `plugin disabled by config: ${record.manifest.id}`);
+        continue;
+      }
+      await this.enable(record.manifest.id);
+    }
+  }
+
+  private markActive(record: PluginRecord): void {
+    if(record.notifiedActive) return;
+    record.notifiedActive = true;
+    record.loadedAt = Date.now();
+    record.loadCount++;
+    record.missing = undefined;
+    record.error = undefined;
+    this.log('info', `plugin loaded: ${record.manifest.id}`);
+    this.emit('tweb/plugin-loaded', this.infoFor(record));
+    this.notify();
+  }
+
+  async enable(id: string): Promise<boolean> {
+    const record = this.plugins.get(id);
+    if(!record) {
+      this.log('warn', `enable: unknown plugin "${id}"`);
+      return false;
+    }
+    if(this.disposed) return false;
+    if(record.fiber && record.enabled) return true;
+
+    const config = this.resolveConfigFor(record);
+    record.config = config;
+    record.error = undefined;
+    record.missing = undefined;
+    record.notifiedActive = false;
+    record.enabled = true;
+
+    let fiber: Fiber;
+    try {
+      fiber = this.root.use(record.component, config);
+      record.fiber = fiber;
+      await fiber;
+    } catch(error) {
+      record.error = errorMessage(error);
+      record.enabled = false;
+      record.loadCount++;
+      this.log('error', `plugin "${id}" failed to load: ${record.error}`);
+      this.emit('tweb/plugin-error', {id, error});
+      if(record.fiber) {
+        try {
+          await record.fiber.dispose();
+        } catch {}
+        record.fiber = undefined;
+      }
+      this.notify();
+      return false;
+    }
+
+    const snapshot: any = (fiber as any).snapshot;
+    if(fiber.state === 3) {
+      const error = snapshot?.error ?? new Error('plugin failed');
+      record.error = errorMessage(error);
+      record.enabled = false;
+      record.loadCount++;
+      this.log('error', `plugin "${id}" failed to load: ${record.error}`);
+      this.emit('tweb/plugin-error', {id, error});
+      try {
+        await fiber.dispose();
+      } catch {}
+      record.fiber = undefined;
+      this.notify();
+      return false;
+    }
+
+    if(fiber.state === 0) {
+      record.missing = Array.isArray(snapshot?.missing) ? snapshot.missing : [];
+      this.log('warn', `plugin "${id}" is pending; missing services: ${record.missing.join(', ') || '(unknown)'}`);
+      this.notify();
+      return true;
+    }
+
+    this.markActive(record);
+    return true;
+  }
+
+  async disable(id: string): Promise<boolean> {
+    const record = this.plugins.get(id);
+    if(!record) {
+      this.log('warn', `disable: unknown plugin "${id}"`);
+      return false;
+    }
+    const fiber = record.fiber;
+    record.fiber = undefined;
+    record.enabled = false;
+    record.missing = undefined;
+    record.loadedAt = undefined;
+    record.notifiedActive = false;
+
+    if(fiber) {
+      try {
+        await fiber.dispose();
+      } catch(error) {
+        this.log('warn', `plugin "${id}" dispose failed: ${errorMessage(error)}`);
+      }
+    }
+
+    this.log('info', `plugin unloaded: ${id}`);
+    this.emit('tweb/plugin-unloaded', id);
+    this.notify();
+    return true;
+  }
+
+  async reload(id: string): Promise<boolean> {
+    const record = this.plugins.get(id);
+    if(!record) return false;
+    const wasEnabled = record.enabled;
+    if(record.fiber) await this.disable(id);
+    if(!wasEnabled) {
+      this.notify();
+      return false;
+    }
+    return this.enable(id);
+  }
+
+  async toggle(id: string): Promise<boolean> {
+    const record = this.plugins.get(id);
+    if(!record) return false;
+    return record.enabled ? this.disable(id) : this.enable(id);
+  }
+
+  async dispose(): Promise<void> {
+    if(this.disposed) return;
+    this.disposed = true;
+    for(const record of [...this.plugins.values()].reverse()) {
+      if(record.fiber) {
+        try {
+          await record.fiber.dispose();
+        } catch {}
+        record.fiber = undefined;
+      }
+      record.enabled = false;
+    }
+    try {
+      await (this.root as any).fiber?.dispose?.();
+    } catch {}
+    this.log('info', 'plugin host disposed');
+    this.notify();
+  }
+
+  /* ---------------------------------------------------------------------- */
+  /* Introspection                                                           */
+  /* ---------------------------------------------------------------------- */
+
+  private findRecordByFiber(fiber: Fiber): PluginRecord | undefined {
+    for(const record of this.plugins.values()) {
+      if(record.fiber === fiber) return record;
+    }
+    return undefined;
+  }
+
+  private infoFor(record: PluginRecord): PluginInfo {
+    const fiber = record.fiber;
+    const snapshot: any = (fiber as any)?.snapshot;
+    let state: PluginStateName;
+    let stateCode: number;
+    let error = record.error;
+    let missing = record.missing;
+
+    if(record.enabled && fiber) {
+      stateCode = fiber.state;
+      state = stateNameFromCode(fiber.state);
+      if(fiber.state === 0 && Array.isArray(snapshot?.missing)) missing = snapshot.missing;
+      if(fiber.state === 3 && snapshot?.error) error = errorMessage(snapshot.error);
+    } else if(record.error) {
+      state = 'failed';
+      stateCode = 3;
+    } else {
+      state = 'disabled';
+      stateCode = -1;
+    }
+
+    return {
+      id: record.manifest.id,
+      name: record.manifest.name,
+      version: record.manifest.version ?? '0.0.0',
+      description: record.manifest.description ?? '',
+      enabled: record.enabled,
+      state,
+      stateCode,
+      error,
+      missing,
+      inject: this.injectList(record),
+      order: record.manifest.order ?? 100,
+      tags: record.manifest.tags ?? [],
+      required: !!record.manifest.required,
+      loadCount: record.loadCount,
+      loadedAt: record.loadedAt,
+      config: {...record.config}
+    };
+  }
+
+  private injectList(record: PluginRecord): string[] {
+    const raw = record.component?.inject ?? record.manifest.inject;
+    if(!raw) return [];
+    if(Array.isArray(raw)) return raw.map(String);
+    if(typeof raw === 'object') return Object.keys(raw);
+    return [];
+  }
+
+  list(): PluginInfo[] {
+    return [...this.plugins.values()]
+      .sort((left, right) => {
+        const order = (left.manifest.order ?? 100) - (right.manifest.order ?? 100);
+        return order || left.manifest.id.localeCompare(right.manifest.id);
+      })
+      .map((record) => this.infoFor(record));
+  }
+
+  getPluginInfo(id: string): PluginInfo | undefined {
+    const record = this.plugins.get(id);
+    return record ? this.infoFor(record) : undefined;
+  }
+
+  getService<T = any>(name: string): T | undefined {
+    try {
+      return (this.root as any).get(name) as T;
+    } catch {
+      return undefined;
+    }
+  }
+
+  listServices(): string[] {
+    try {
+      const root: any = this.root;
+      const registry = root.reflect ?? root[(Context as any).services] ?? root.registry;
+      const props = registry?.props ?? {};
+      return Object.keys(props).filter((name) => !CORE_SERVICE_PROPERTIES.has(name) && !name.startsWith('internal'));
+    } catch {
+      return [];
+    }
+  }
+
+  getMessageRenderers(): MessageRendererRegistry {
+    return this.registry;
+  }
+
+  listRenderers(): MessageRenderer[] {
+    return this.registry.list();
+  }
+
+  /* ---------------------------------------------------------------------- */
+  /* Events / logging / subscribers                                          */
+  /* ---------------------------------------------------------------------- */
+
+  emit(name: string, ...args: any[]): void {
+    try {
+      (this.root as any).emit(name, ...args);
+    } catch(error) {
+      this.log('error', `event "${name}" listener failed: ${errorMessage(error)}`);
+    }
+  }
+
+  log(level: PluginLogEntry['level'], message: string, data?: any, pluginId?: string): void {
+    const entry: PluginLogEntry = {at: Date.now(), level, message, pluginId, data};
+    this.logs.push(entry);
+    if(this.logs.length > 300) this.logs.splice(0, this.logs.length - 300);
+    if(this.options.silent) return;
+    const prefix = `[tweb-plugins]${pluginId ? `[${pluginId}]` : ''} ${message}`;
+    if(level === 'error') console.error(prefix, data ?? '');
+    else if(level === 'warn') console.warn(prefix, data ?? '');
+    else if(level === 'debug') console.debug(prefix, data ?? '');
+    else console.info(prefix, data ?? '');
+  }
+
+  getLogs(): PluginLogEntry[] {
+    return this.logs.map((entry) => ({...entry}));
+  }
+
+  subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  private notify(): void {
+    notifyPluginHostChanged();
+    for(const listener of [...this.listeners]) {
+      try {
+        listener();
+      } catch (error) {
+        console.error('[tweb-plugins] host listener failed', error);
+      }
+    }
+  }
+
+  createMessageActions(input: {message?: any}): MessageRenderActions {
+    return {
+      sendText: async (text: string, meta?: Record<string, any>): Promise<boolean> => {
+        const peerId = meta?.peerId ?? input.message?.peerId;
+        const payload = {text, peerId, message: input.message, meta};
+        this.emit('tweb/message-action', payload);
+        if(peerId !== undefined && peerId !== null) {
+          const messages = this.getService<any>('app.messages');
+          if(messages && typeof messages.sendText === 'function') {
+            try {
+              await messages.sendText({peerId, text});
+              return true;
+            } catch(error) {
+              this.log('warn', 'actions.sendText failed', error);
+            }
+          }
+        }
+        return false;
+      },
+      emit: (event: string, payload?: any) => {
+        this.emit(event, payload);
+      }
+    };
+  }
+
+  /* ---------------------------------------------------------------------- */
+  /* Debug API (`window.__twebPlugins`)                                      */
+  /* ---------------------------------------------------------------------- */
+
+  createDebugApi(): any {
+    const api: any = {
+      host: this,
+      version: '0.1.0',
+      list: () => this.list(),
+      plugins: () => this.list(),
+      inspect: (id?: string) => (id ? this.getPluginInfo(id) : this.list()),
+      enable: (id: string) => this.enable(id),
+      disable: (id: string) => this.disable(id),
+      toggle: (id: string) => this.toggle(id),
+      reload: (id: string) => this.reload(id),
+      config: () => this.getConfig(),
+      setConfig: (id: string, config: PluginConfig) => this.setPluginConfig(id, config),
+      renderers: () => this.listRenderers().map((renderer) => ({
+        id: renderer.id,
+        title: renderer.title,
+        pluginId: renderer.pluginId,
+        priority: renderer.priority
+      })),
+      rendererIds: () => this.listRenderers().map((renderer) => renderer.id),
+      services: (name?: string) => (name ? this.getService(name) : this.listServices()),
+      listServices: () => this.listServices(),
+      logs: (limit?: number) => this.getLogs().slice(-(limit ?? 100)),
+      emit: (name: string, ...args: any[]) => this.emit(name, ...args),
+      dispose: () => this.dispose()
+    };
+
+    api.help = () => {
+      if(this.options.silent) return;
+      console.info(
+        '[tweb-plugins] window.__twebPlugins API:\n' +
+        '  .list() / .inspect(id)      list plugins and states\n' +
+        '  .enable(id) .disable(id)    mount / unmount a plugin at runtime\n' +
+        '  .toggle(id) .reload(id)     toggle / restart a plugin\n' +
+        '  .renderers()                message renderers in priority order\n' +
+        '  .services(name?)            list services or read one\n' +
+        '  .config() .setConfig(id, c) view / patch plugin config\n' +
+        '  .logs(n?)                   recent kernel log lines\n' +
+        '  .emit(name, ...args)        dispatch a Cordis event'
+      );
+    };
+
+    return api;
+  }
+}
+
+export function createPluginConfigForTests(overrides?: PluginConfigEntry[]): PluginConfigEntry[] {
+  return overrides ? normalizeConfigInput(overrides) : normalizeConfigInput(DEFAULT_PLUGIN_CONFIG);
+}
+
+export {resolvePluginConfig};

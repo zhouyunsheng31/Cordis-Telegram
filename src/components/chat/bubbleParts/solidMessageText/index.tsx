@@ -1,6 +1,6 @@
 import {getMiddleware, Middleware, MiddlewareHelper} from '@helpers/middleware';
 import deepEqual from '@helpers/object/deepEqual';
-import {MessageEntity, TextWithEntities} from '@layer';
+import {Message, MessageEntity, TextWithEntities} from '@layer';
 import {
   getGraphemeOffsets,
   snapGraphemeOffsetDown,
@@ -19,6 +19,7 @@ import {MessageTextPhase, TextRevealModel, TextRevealSnapshot, TextRevealState} 
 import createMessageTextRevealLeafBinding from './revealLeafBinding';
 import styles from './solidMessageText.module.scss';
 import getCommonPrefixLength from '@helpers/string/commonPrefixLength';
+import {createPluginMessageCandidate, PluginMessageMount} from '@/plugin/tweb/PluginMessageMount';
 
 export {
   getCommonGraphemePrefixLength,
@@ -89,7 +90,9 @@ export type SolidMessageTextBodyProps = {
   onLayout?: (event: MessageTextLayoutEvent) => void,
   onReveal?: (event: MessageTextRevealEvent) => void,
   onFinalized?: (event: MessageTextRevealEvent) => void,
-  onElement?: (element: HTMLElement) => void
+  onElement?: (element: HTMLElement) => void,
+  /** Raw message, passed to plugin message renderers when the kernel is active. */
+  message?: Accessor<Message.message>
 };
 
 export type CreateSolidMessageTextOptions = Omit<SolidMessageTextBodyProps, 'snapshot' | 'richTextOptions'> & {
@@ -1363,6 +1366,24 @@ export function SolidMessageTextBody(props: SolidMessageTextBodyProps): JSX.Elem
     return revealState().visibleGraphemes;
   });
 
+  const pluginRenderer = createPluginMessageCandidate({
+    text: () => displayValue().text,
+    phase: () => acceptedSnapshot().phase,
+    message: props.message
+  });
+
+  const renderInlineText = () => (
+    <SolidInlineText
+      value={displayValue}
+      sourceRevision={() => acceptedSnapshot().sourceRevision}
+      phase={() => acceptedSnapshot().phase}
+      visibleGraphemes={visibleGraphemes}
+      richTextOptions={props.richTextOptions}
+      class={styles.Content}
+      onLayout={props.onLayout}
+    />
+  );
+
   const showDots = createMemo(() => {
     const snapshot = acceptedSnapshot();
     return snapshot.phase === 'streaming' && revealState().caughtUp;
@@ -1395,15 +1416,19 @@ export function SolidMessageTextBody(props: SolidMessageTextBodyProps): JSX.Elem
       data-source-revision={acceptedSnapshot().sourceRevision}
       ref={element}
     >
-      <SolidInlineText
-        value={displayValue}
-        sourceRevision={() => acceptedSnapshot().sourceRevision}
-        phase={() => acceptedSnapshot().phase}
-        visibleGraphemes={visibleGraphemes}
-        richTextOptions={props.richTextOptions}
-        class={styles.Content}
-        onLayout={props.onLayout}
-      />
+      <Show when={pluginRenderer()} keyed fallback={renderInlineText()}>
+        {(renderer) => (
+          <PluginMessageMount
+            renderer={renderer}
+            text={() => displayValue().text}
+            message={props.message}
+            sourceRevision={() => acceptedSnapshot().sourceRevision}
+            class={styles.Content}
+            onLayout={props.onLayout}
+            fallback={renderInlineText}
+          />
+        )}
+      </Show>
       <Show when={showDots()}>
         <MessageTextStreamingTail />
       </Show>
