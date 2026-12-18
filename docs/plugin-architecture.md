@@ -2,7 +2,7 @@
 
 > 仓库：`zhouyunsheng31/tweb`（fork 自 `morethanwords/tweb`，GPL-3.0）
 > 分支：`plugin-kernel`
-> 阶段：P0 已落地（Cordis 4 内核脚手架 + 20 个 app 服务桥 + 消息渲染扩展点 + Markdown/LaTeX/A2UI 三个示例插件 + 单元测试）
+> 阶段：P0 已落地（Cordis 4 内核脚手架 + 20 个 app 服务桥 + 消息渲染扩展点 + Markdown/LaTeX/A2UI 三个示例插件 + 单元测试）；P1 服务缝部分已落地（9 个领域 Service Definition + 独立 `svc.*` Provider 插件 + `app-bridge` 兼容别名，详见 `docs/plugin-p1-services.md`）
 > 参考：DeepSeek Harness（DSH，`deepseek-harness`，Cordis 4，约 440 个 package）、opencode（约 33 个 package，仅 transform/runtime hooks）
 
 ---
@@ -42,6 +42,22 @@ P0 新增/修改（全部可逆、对老代码零语义破坏）：
 - `vitest run src/tests/solidMessageText.test.tsx src/tests/solidMessageBody.test.tsx`：**53/53 通过**（接入点未破坏既有消息文本/气泡行为）。
 - 改动文件隔离类型检查（临时 tsconfig 仅包含 `src/plugin/**`、测试与全局 d.ts，`lib` 使用 ES2022）：**0 error**。
 - 全量 `tsc --noEmit`：本机 TS 7.0.2 native preview 运行 >240s 未完成（已放弃，未作为阻塞项）；未跑完整 `vite build`（tweb build 依赖全量测试/typecheck 与 API 凭据，本阶段用 vitest + 隔离 tsc 验证）。
+
+### P1 已落地：领域服务缝（2026-12-18）
+
+P0 的 `app-bridge` 已按 DSH 的 Service Definition / Provider / Consumer 拆出 9 个可独立启停的核心领域服务插件，完整定义、依赖图与验证记录见 **`docs/plugin-p1-services.md`**。
+
+| 路径 | 作用 |
+|---|---|
+| `src/plugin/services/defs/*.ts` | 9 个 Service Definition：token（`app.storage`/`app.network`/`app.state`/`app.settings`/`app.account`/`app.users`/`app.chats`/`app.messages`/`app.files`）+ 类型接口 + 代表性方法 + Cordis `Context` 类型增强 |
+| `src/plugin/services/domainServices.ts` / `serviceUtils.ts` | 懒代理工厂（`createManagerFacade`/`createForwardProxy`/storage/events/lang），调用时才解析 `rootScope`/`managers`，缺 rootScope 或抛错时返回安全兜底 |
+| `src/plugin/plugins/services/*.ts` | 9 个独立 Provider 插件（`svc.storage`…`svc.files`），`inject` 表达依赖（如 `svc.messages` → `app.network`/`app.storage`），`ctx.provide(token, proxy)` |
+| `src/plugin/services/appBridge.ts` | `app-bridge` 退为兼容层（保留 `app.rootScope`/`app.managers`/`app.events`/`app.lang`/`app.peers`/`tg.*` 等 15 个 legacy 服务）；`createAppServices()` 仍返回 P0 完整 24 项 |
+| `src/plugin/config.ts` | 9 个 `svc.*` 默认启用的配置行；`?plugins=-svc.messages` / `!id` 排除语法（保留白名单与 `?plugins=0` 语义） |
+| `src/plugin/host.ts` | 给 `app-service` 标签插件注入 `getRootScope`；pending 依赖计算 `missing`；`listServices()` 只列实际可用的服务 |
+| `src/tests/pluginServices.test.tsx` | P1 新增 9 条测试：定义/无环依赖图、逐插件闭包加载与懒代理调用、rootScope 缺失/抛错兜底、inject 依赖 pending/恢复、单服务启停/重载清理、兼容层/渲染器不受影响、配置/URL 排除、Provider 可替换 |
+
+验证（2026-12-18）：`pluginServices` 9/9 + `pluginKernel` 24/24 + 既有 `solidMessageText`/`solidMessageBody` 53/53 = **86/86 通过**；改动文件隔离 `tsc --noEmit` **0 error**（TS 7.0.2；对重型 UI/langPack 依赖使用临时类型 stub，未提交）。P1 中尚未做的部分（UI slots、事件三域、oxlint/CI 依赖规则、profile/patch 配置升级）顺延到 P2，见 §5。
 
 ---
 
@@ -122,7 +138,9 @@ export type BuiltinPlugin = {
 
 后续 P1 可扩展为 DSH 的三域：session 事实事件、agent/live 拦截事件、capability 事件（见 §3.4）。
 
-### 2.5 服务桥（`appBridgePlugin`，20 个 `app.*` + 4 个 `tg.*` 别名）
+### 2.5 服务桥（P0：`appBridgePlugin` 20 个 `app.*` + 4 个 `tg.*`；P1：拆为 9 个 `svc.*` 领域服务 + `app-bridge` 兼容别名）
+
+> P1 更新：下表 9 个核心领域（`app.storage`/`app.network`/`app.state`/`app.settings`/`app.account`/`app.users`/`app.chats`/`app.messages`/`app.files`）现由 `plugins/services/*.ts` 独立 Provider 插件提供（token 名保持不变），`app-bridge` 只保留其余 legacy 服务与 `tg.*` 别名；`createAppServices()` 仍返回全部 24 项。详见 `docs/plugin-p1-services.md`。
 
 安装后 `ctx.get('app.messages')` 等立即可用；每个 facade 都是**懒 Proxy**，调用时才解析 `rootScope.managers.<manager>`，因此在 `rootScope` 尚未挂载（启动早期）也不炸；manager 方法保持 tweb 原生异步 Proxy 语义（返回 Promise）。
 
@@ -244,10 +262,10 @@ __twebPlugins.help()
 | `core.plugin-loader` | manifest 校验/注册、内置/外部插件装载 | ✅（`host.ts`） |
 | `core.debug-api` | `window.__twebPlugins`、日志环形缓冲、help | ✅（`host.ts`） |
 | `core.message-renderers` | 消息渲染器注册表/选择/回退 | ✅（`messageRenderers.ts`） |
-| `core.app-bridge` | 旧全局到 `app.*` / `tg.*` 服务桥（兼容适配层） | ✅（`appBridge.ts`） |
+| `core.app-bridge` | 旧全局到 `app.*` / `tg.*` 服务桥（兼容适配层） | P1 ✅（`appBridge.ts` 保留 legacy 别名；核心领域已拆到 `svc.*`） |
 | `core.i18n` | I18n 语言包、`lang/*` 服务、动态文案事件 | P1（`app.lang` 已桥接） |
 | `core.theme-tokens` | 主题 token/CSS 变量、`theme/*` 服务 | P1（`app.theme` 已桥接） |
-| `core.storage` | localStorage/sessionStorage/IndexedDB/cache 抽象 | P1（`app.storage` 已桥接） |
+| `core.storage` | localStorage/sessionStorage/IndexedDB/cache 抽象 | P1 ✅ 部分（`svc.storage` 提供 `app.storage`；IndexedDB/cache 抽象待 P2） |
 | `core.worker-bridge` | mainWorker / SharedWorker / cryptoWorker / serviceWorker 消息端口 | P1 |
 | `core.telemetry-logging` | 结构化日志、性能埋点、崩溃上报开关 | P1 |
 | `core.hot-reload-devtools` | 开发模式 HMR、插件重载、slot 检查器 | P1–P2 |
@@ -354,12 +372,14 @@ renderers / ui.* (ui.chat.*, ui.composer.*, ui.sidebar.*, ui.popups.*, ...)
 - [x] 24 个 vitest + 既有 53 个消息测试回归
 - [x] 拆分蓝图（本文）
 
-### P1 — 核心服务抽取 + UI slots 雏形
-- 抽出 `def.*` 服务接口与 `svc.*` provider：`api.*`、`account.*`、`state.*`、`settings.*`、`lang.*`、`storage.*`、`messages.*`、`chats.*`、`users.*`、`files.*`；`app.*` 变成 adapter（旧代码不动）。
-- `rootScope` 事件桥按三域拆分（`session/*`、`live/*`、`cap/*`）；新增 `live/before-send`、`live/render-message` 等 waterfall 事件。
-- UI slots：`ui.slots.sidebarLeft`、`sidebarRight`、`composer.toolbar`、`settings.section`、`popup.provider`；先把一个低风险面板（如设置→实验性/插件面板）改成 slot 插件。
-- 用 oxlint 自定义规则禁止新代码直接 import `rootScope`/`appManagers`；CI 依赖图 SCC 检查。
-- 插件配置升级：`cordis.yml`/JSON 配置树 + profile bundle 文件；`plugin` 面板展示 `__twebPlugins`。
+### P1 — 核心服务抽取 + UI slots 雏形（服务缝 ✅；其余顺延 P2）
+- [x] 抽出核心 9 个 Service Definition 与 `svc.*` provider：`app.storage`、`app.network`、`app.state`、`app.settings`、`app.account`、`app.users`、`app.chats`、`app.messages`、`app.files`；`app-bridge` 成为 legacy adapter（旧代码不动）；剩余领域（`api.*` 细拆、`lang.*`、`stories.*` 等）留 P2–P3。
+- [x] 服务插件默认经配置树启用，可单插件禁用/重载；`?plugins=-svc.messages`/`!id` 支持排除单个服务；Cordis `inject` 使依赖者进入 pending 并在恢复后自动激活；`svc.messages` 等下游依赖 `app.network`/`app.storage`（见 `docs/plugin-p1-services.md` 依赖图）。
+- [x] `createAppServices()` 保留 P0 完整 24 项兼容工厂；`?plugins=0` 与旧 `rootScope`/`appManagers` 路径不变；P0 24 + 既有 53 + P1 9 测试通过。
+- [ ] `rootScope` 事件桥按三域拆分（`session/*`、`live/*`、`cap/*`）；新增 `live/before-send`、`live/render-message` 等 waterfall 事件。
+- [ ] UI slots：`ui.slots.sidebarLeft`、`sidebarRight`、`composer.toolbar`、`settings.section`、`popup.provider`；先把一个低风险面板（如设置→实验性/插件面板）改成 slot 插件。
+- [ ] 用 oxlint 自定义规则禁止新代码直接 import `rootScope`/`appManagers`；CI 依赖图 SCC 检查。
+- [ ] 插件配置升级：`cordis.yml`/JSON 配置树 + profile bundle 文件；`plugin` 面板展示 `__twebPlugins`。
 
 ### P2 — Composer / Sidebar / Settings / Popups 插件化
 - `ui.composer.*`（编辑器、工具栏、附件、命令/自动补全、语音、AI 编辑）按服务 + slot 拆。
@@ -409,6 +429,7 @@ renderers / ui.* (ui.chat.*, ui.composer.*, ui.sidebar.*, ui.popups.*, ...)
   - Solid `PluginMessageMount` 挂载与 `SolidMessageTextBody` 真实接入 + 禁用插件后回落默认文本；
   - flags/config 合并。
 - **回归（已有）**：`solidMessageText.test.tsx`（39）+ `solidMessageBody.test.tsx`（14）全部通过。
+- **P1 服务缝（已有）**：`pluginServices.test.tsx` 9 条覆盖服务定义/无环图、9 个 provider 独立闭包加载与懒代理、rootScope 缺失或抛错兜底、`inject` pending 与恢复、单服务启停/重载清理、兼容层与渲染器不受影响、配置/URL 排除、Provider 替换；结果 9/9 通过（2026-12-18）。
 - **后续 CI**：
   - 插件契约测试：每个 `def.*` 的 provider 套件（同一接口多个 provider 可换）；
   - 渲染器快照/差分（同一消息在默认渲染 vs 插件渲染的布局高度/滚动锚点）；
@@ -434,8 +455,12 @@ __twebPlugins.list()
 // 发送一条 `# 标题\n**粗体**` 的消息 → 由 markdown 渲染
 __twebPlugins.disable('markdown')   // 消息立即回落 tweb 默认富文本
 __twebPlugins.enable('markdown')    // 恢复插件渲染
-__twebPlugins.disable('app-bridge') // app.* 服务全部撤销，依赖它们的插件进入 PENDING
+__twebPlugins.disable('svc.messages') // app.messages 撤销，依赖它的插件/消费者进入 PENDING
+__twebPlugins.enable('svc.messages')  // 恢复 app.messages 并自动唤醒依赖者
+__twebPlugins.disable('app-bridge')   // legacy app.rootScope/tg.* 撤销；svc.* 与渲染器不受影响
 ```
+
+URL 关闭单个服务：`?plugins=-svc.messages`（排除）；`?plugins=all,-svc.messages,-latex`（混合排除）。
 
 ### 写一个新渲染插件（示例）
 ```ts
@@ -477,6 +502,7 @@ export const helloPlugin: BuiltinPlugin = {
 ### 测试命令
 ```bash
 export PATH=/root/.pots/node/bin:$PATH
+pnpm exec vitest run src/tests/pluginServices.test.tsx
 pnpm exec vitest run src/tests/pluginKernel.test.tsx
 pnpm exec vitest run src/tests/solidMessageText.test.tsx src/tests/solidMessageBody.test.tsx
 ```
