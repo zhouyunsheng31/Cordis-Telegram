@@ -245,7 +245,19 @@ describe('P1 service definitions', () => {
       ...EXPECTED_SERVICE_PLUGIN_IDS,
       'markdown',
       'latex',
-      'a2ui'
+      'a2ui',
+      'ui.bubble.edited',
+      'ui.bubble.replies',
+      'ui.bubble.status',
+      'ui.bubble.time',
+      'ui.bubble.views',
+      'ui.composer.toolbar.ai',
+      'ui.composer.toolbar.formatting',
+      'ui.composer.toolbar.insert',
+      'ui.settings.language',
+      'ui.settings.shortcuts',
+      'ui.sidebar.section.help',
+      'ui.theme.tokens'
     ]);
 
     const byToken = new Map<string, AppServiceDefinition>();

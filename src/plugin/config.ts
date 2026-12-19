@@ -15,6 +15,7 @@
  */
 
 import {getPluginUrlSelection} from './flags';
+import {UI_PLUGIN_IDS} from './plugins/ui/ids';
 import type {PluginConfig, PluginConfigEntry} from './types';
 
 export const PLUGIN_STORAGE_KEY = 'tweb.plugins.config';
@@ -32,7 +33,8 @@ export const DEFAULT_PLUGIN_CONFIG: PluginConfigEntry[] = [
   {id: 'svc.files', enabled: true, config: {}},
   {id: 'markdown', enabled: true, config: {}},
   {id: 'latex', enabled: true, config: {}},
-  {id: 'a2ui', enabled: true, config: {}}
+  {id: 'a2ui', enabled: true, config: {}},
+  ...UI_PLUGIN_IDS.map((id) => ({id, enabled: true, config: {}}))
 ];
 
 export type ConfigInput = PluginConfigEntry[] | Record<string, boolean | PluginConfig | PluginConfigEntry> | undefined;

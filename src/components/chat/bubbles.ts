@@ -137,6 +137,7 @@ import DotRenderer from '@components/dotRenderer';
 import toHHMMSS from '@helpers/string/toHHMMSS';
 import {BatchProcessor} from '@helpers/sortedList';
 import wrapUrl from '@lib/richTextProcessor/wrapUrl';
+import {appendSlotList, resolveSlotFirstNode} from '@/plugin/tweb/uiSlotsBridge';
 import {isWebPageUrlMasked} from '@lib/richTextProcessor/isWhitelistedUrl';
 import getMessageThreadId from '@appManagers/utils/messages/getMessageThreadId';
 import wrapMediaSpoiler, {attachLinkSpoilerRevealButton, hasMediaSpoiler, onMediaSpoilerClick, wrapSensitiveStickerSpoiler} from '@components/wrappers/mediaSpoiler';
@@ -8160,6 +8161,19 @@ export default class ChatBubbles {
         return;
       }
 
+      const statusResolved = resolveSlotFirstNode('bubble.status', {
+        status,
+        hostComponents: {sendingStatus: () => SendingStatusIcon(status, 'time-sending-status')}
+      });
+      if(statusResolved) {
+        if(statusResolved.node === null) {
+          previous?.remove();
+          return;
+        }
+        if(previous) previous.replaceWith(statusResolved.node);
+        else element.prepend(statusResolved.node);
+        return;
+      }
       const newIcon = SendingStatusIcon(status, 'time-sending-status');
       if(previous) {
         previous.replaceWith(newIcon);
@@ -8187,19 +8201,37 @@ export default class ChatBubbles {
   private setBubbleRepliesCount(bubble: HTMLElement, count: number) {
     if(this.chat.threadId) return;
     bubble.querySelectorAll('.time, .time-inner').forEach((element) => {
-      let previous = element.querySelector(':scope > .time-replies');
+      let previous = element.querySelector<HTMLElement>(':scope > .time-replies');
       if(!count) {
         previous?.remove();
         return;
       }
 
       if(!previous) {
-        previous = document.createElement('span');
-        previous.classList.add('time-replies');
-        previous.append(document.createTextNode(''), Icon('reply_filled', 'time-replies-icon', 'time-icon'));
+        const repliesResolved = resolveSlotFirstNode('bubble.replies', {
+          count,
+          hostComponents: {
+            replies: () => {
+              const span = document.createElement('span');
+              span.classList.add('time-replies');
+              span.append(document.createTextNode(''), Icon('reply_filled', 'time-replies-icon', 'time-icon'));
+              return span;
+            }
+          }
+        });
+        if(repliesResolved) {
+          if(repliesResolved.node === null) {
+            return;
+          }
+          previous = repliesResolved.node as HTMLElement;
+        } else {
+          previous = document.createElement('span');
+          previous.classList.add('time-replies');
+          previous.append(document.createTextNode(''), Icon('reply_filled', 'time-replies-icon', 'time-icon'));
+        }
       }
 
-      previous.firstChild.textContent = numberThousandSplitter(count);
+      if(previous.firstChild) previous.firstChild.textContent = numberThousandSplitter(count);
 
       if(!previous.parentElement) {
         element.prepend(previous);
@@ -8625,10 +8657,38 @@ export default class ChatBubbles {
     const nameTime = document.createElement('span');
     nameTime.classList.add('bubble-name-time');
     if(!markerOnly) {
-      nameTime.append(MessageRender.makeTimeOf(MessageRender.getTimeParts({chatType: this.chat.type, message, isOut})));
+      const timeParts = MessageRender.getTimeParts({chatType: this.chat.type, message, isOut});
+      const timeResolved = resolveSlotFirstNode('bubble.time', {
+        date: timeParts.date,
+        includeDate: timeParts.includeDate,
+        editDate: typeof timeParts.editDate === 'number' ? timeParts.editDate : undefined,
+        editedPrimary: timeParts.editedPrimary,
+        isHeader: true,
+        hostComponents: {time: () => MessageRender.makeTimeOf(timeParts)}
+      });
+      if(timeResolved) {
+        if(timeResolved.node) nameTime.append(timeResolved.node);
+      } else {
+        nameTime.append(MessageRender.makeTimeOf(timeParts));
+      }
       const views = (message as Message.message).views;
       if(views) {
-        nameTime.append(Icon('channelviews_filled', 'bubble-name-views-icon'), MessageRender.makePostViews(views));
+        const viewsResolved = resolveSlotFirstNode('bubble.views', {
+          views,
+          forwards: (message as Message.message).forwards,
+          hostComponents: {
+            views: () => {
+              const fragment = document.createDocumentFragment();
+              fragment.append(Icon('channelviews_filled', 'bubble-name-views-icon'), MessageRender.makePostViews(views));
+              return fragment;
+            }
+          }
+        });
+        if(viewsResolved) {
+          if(viewsResolved.node) nameTime.append(viewsResolved.node);
+        } else {
+          nameTime.append(Icon('channelviews_filled', 'bubble-name-views-icon'), MessageRender.makePostViews(views));
+        }
       }
     }
 
@@ -12439,6 +12499,20 @@ export default class ChatBubbles {
       hideLinks,
       solidMessageBodyEntry?.refreshPolicy || refreshDirectRichMessagePolicy
     );
+
+    if(!previewOnly) {
+      const slotContext = {
+        messageId: isMessage ? makeFullMid(message.peerId, message.mid) : undefined,
+        peerId: message.peerId,
+        mid: message.mid,
+        isOut,
+        isChannelPost: !!(isMessage && (message as Message.message).views),
+        views: isMessage ? (message as Message.message).views : undefined,
+        chatType: this.chat.type
+      };
+      appendSlotList(bubbleContainer, 'bubble.parts', slotContext);
+      appendSlotList(bubble, 'bubble.after', slotContext);
+    }
 
     return ret;
   }

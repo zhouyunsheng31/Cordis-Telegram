@@ -36,6 +36,7 @@ import {isWidgetRenderingEnabled} from '@lib/widgetSandbox/payload';
 import withTimeout from '@helpers/schedulers/withTimeout';
 import noop from '@helpers/noop';
 import getGroupedText from '@appManagers/utils/messages/getGroupedText';
+import {resolveSlotFirstNode} from '@/plugin/tweb/uiSlotsBridge';
 
 const NBSP = '&nbsp;';
 
@@ -357,13 +358,7 @@ export namespace MessageRender {
     const isMessage = !('action' in message);
     const timeParts = getTimeParts(options);
     const {fwdFrom, editedPrimary} = timeParts;
-    const args: (HTMLElement | string)[] = [];
-
-    let editedSpan: HTMLElement,
-      importedSpan: HTMLElement,
-      effectSpan: HTMLElement;
-
-    const time: HTMLElement = makeTimeOf(timeParts);
+    const messageForwards = isMessage ? (message as Message.message).forwards : undefined;
 
     let title = getFullDate(new Date(message.date * 1000));
     if(isMessage) {
@@ -373,97 +368,151 @@ export namespace MessageRender {
         title = I18n.format('ImportedInfo', true) + '\n\n' + title;
       }
 
-      const messageMedia = message.media;
-      if(messageMedia?._ === 'messageMediaDice' && messageMedia.game_outcome) {
-        const span = document.createElement('span');
-        span.classList.add('time-dice');
-        span.textContent = formatNanoton(messageMedia.game_outcome.stake_ton_amount);
-
-        const icon = Icon('gram_filled', 'time-icon', 'time-part');
-
-        args.push(span, icon);
-      }
-
       const marker = makeWidgetNetworkMarker(chatType, message);
       if(marker) {
-        args.push(marker);
         title += '\n' + marker.getAttribute('aria-label');
       }
 
       if(message.views) {
-        const postViewsSpan = makePostViews(message.views);
-
-        const channelViews = Icon('channelviews_filled', 'time-icon', 'time-part', 'time-icon-views');
-
         title += '\n' + I18n.format('ViewsTooltip', true, [numberThousandSplitter(message.views)]);
         if(message.forwards) {
           title += '\n' + I18n.format('SharesTooltip', true, [numberThousandSplitter(message.forwards)]);
         }
-
-        args.push(postViewsSpan, channelViews);
       }
+    }
 
-      const postAuthor = options.chat.getPostAuthor(message);
-      if(postAuthor) {
-        const span = document.createElement('span');
-        span.classList.add('time-post-author');
-        setInnerHTML(span, wrapEmojiText(postAuthor));
-        span.insertAdjacentHTML('beforeend', '<span class="time-post-author-comma">,' + NBSP + '</span>');
-        args.push(span);
-      }
-
-      if(message.via_business_bot_id) {
-        const bot = apiManagerProxy.getUser(message.via_business_bot_id as UserId);
-        const botName = [bot?.first_name, bot?.last_name].filter(Boolean).join(' ') || bot?.username || 'Bot';
-        const span = document.createElement('span');
-        span.classList.add('time-post-author', 'time-business-bot');
-        span.title = I18n.format('ChatAutomation.ViaBotTooltip', true);
-        span.append(wrapEmojiText(botName));
-        span.insertAdjacentHTML('beforeend', '<span class="time-post-author-comma">,' + NBSP + '</span>');
-        args.push(span);
-      }
-
-      if(isAnchoredEphemeralMessage(message)) {
-        args.unshift(editedSpan = makeUpdated());
-      } else if(!editedPrimary && message.edit_date && chatType !== ChatType.Scheduled && !message.pFlags.edit_hide) {
-        args.unshift(editedSpan = makeEdited());
-      }
-
-      if(fwdFrom?.pFlags?.imported) {
-        args.unshift(importedSpan = makeImported());
-      }
-
-      if(chatType !== ChatType.Pinned && message.pFlags.pinned) {
-        const i = Icon('pinnedchat_filled', 'time-icon', 'time-pinned', 'time-part');
-        args.unshift(i);
-      }
-
-      if(message.effect && !(options.chat?.isBubbleless && !options.isOut)) {
-        effectSpan = makeEffect({onlyElement: true});
-        args.push(effectSpan);
-      }
-
-      if(message.paid_message_stars && options.chat.isAnyGroup) {
-        const inlineStars = document.createElement('span');
-        inlineStars.classList.add('inline-stars', 'bubble-meta-inline-stars');
-        inlineStars.append(
-          numberThousandSplitterForStars(+message.paid_message_stars * Math.max(groupedMessagesCount || 0, 1)),
-          Icon('star', 'inline-stars-icon')
+    const fallbackBadge = (kind: 'edited' | 'updated' | 'imported') => {
+      return kind === 'edited' ? makeEdited() : kind === 'updated' ? makeUpdated() : makeImported();
+    };
+    const renderBadge = (kind: 'edited' | 'updated' | 'imported'): Node | null => {
+      const resolved = resolveSlotFirstNode('bubble.edited', {
+        kind,
+        hostComponents: {timeBadge: () => fallbackBadge(kind)}
+      });
+      return resolved ? resolved.node : fallbackBadge(kind);
+    };
+    const renderTime = (): Node | null => {
+      const resolved = resolveSlotFirstNode('bubble.time', {
+        date: timeParts.date,
+        includeDate: timeParts.includeDate,
+        editDate: typeof timeParts.editDate === 'number' ? timeParts.editDate : undefined,
+        editedPrimary: timeParts.editedPrimary,
+        hostComponents: {time: () => makeTimeOf(timeParts)}
+      });
+      return resolved ? resolved.node : makeTimeOf(timeParts);
+    };
+    const renderViews = (views: number): Array<Node | string> | null => {
+      const buildFallback = () => {
+        const fragment = document.createDocumentFragment();
+        fragment.append(
+          makePostViews(views),
+          Icon('channelviews_filled', 'time-icon', 'time-part', 'time-icon-views')
         );
-        args.push(inlineStars)
+        return fragment;
+      };
+      const resolved = resolveSlotFirstNode('bubble.views', {
+        views,
+        forwards: messageForwards,
+        hostComponents: {views: buildFallback}
+      });
+      if(!resolved) return Array.from(buildFallback().childNodes) as Array<Node | string>;
+      if(resolved.node === null) return null;
+      if(resolved.node instanceof DocumentFragment) {
+        return Array.from(resolved.node.childNodes) as Array<Node | string>;
       }
-    }
+      return [resolved.node];
+    };
 
-    let repeatSpan: HTMLElement;
-    if(isMessage && message.schedule_repeat_period) {
-      repeatSpan = makeScheduleRepeatPeriod(message.schedule_repeat_period);
-      args.push(repeatSpan);
-    }
+    const buildArgs = (inner: boolean): Array<Node | string> => {
+      const args: Array<Node | string> = [];
+      if(isMessage) {
+        const messageMedia = message.media;
+        if(messageMedia?._ === 'messageMediaDice' && messageMedia.game_outcome) {
+          const span = document.createElement('span');
+          span.classList.add('time-dice');
+          span.textContent = formatNanoton(messageMedia.game_outcome.stake_ton_amount);
 
-    if(time) {
-      args.push(time);
-    }
+          const icon = Icon('gram_filled', 'time-icon', 'time-part');
 
+          args.push(span, icon);
+        }
+
+        const marker = makeWidgetNetworkMarker(chatType, message);
+        if(marker) {
+          args.push(marker);
+        }
+
+        if(message.views) {
+          const viewsNodes = renderViews(message.views);
+          if(viewsNodes) args.push(...viewsNodes);
+        }
+
+        const postAuthor = options.chat.getPostAuthor(message);
+        if(postAuthor) {
+          const span = document.createElement('span');
+          span.classList.add('time-post-author');
+          setInnerHTML(span, wrapEmojiText(postAuthor));
+          span.insertAdjacentHTML('beforeend', '<span class="time-post-author-comma">,' + NBSP + '</span>');
+          args.push(span);
+        }
+
+        if(message.via_business_bot_id) {
+          const bot = apiManagerProxy.getUser(message.via_business_bot_id as UserId);
+          const botName = [bot?.first_name, bot?.last_name].filter(Boolean).join(' ') || bot?.username || 'Bot';
+          const span = document.createElement('span');
+          span.classList.add('time-post-author', 'time-business-bot');
+          span.title = I18n.format('ChatAutomation.ViaBotTooltip', true);
+          span.append(wrapEmojiText(botName));
+          span.insertAdjacentHTML('beforeend', '<span class="time-post-author-comma">,' + NBSP + '</span>');
+          args.push(span);
+        }
+
+        if(isAnchoredEphemeralMessage(message)) {
+          const badge = renderBadge('updated');
+          if(badge) args.unshift(badge);
+        } else if(!editedPrimary && message.edit_date && chatType !== ChatType.Scheduled && !message.pFlags.edit_hide) {
+          const badge = renderBadge('edited');
+          if(badge) args.unshift(badge);
+        }
+
+        if(fwdFrom?.pFlags?.imported) {
+          const badge = renderBadge('imported');
+          if(badge) args.unshift(badge);
+        }
+
+        if(chatType !== ChatType.Pinned && message.pFlags.pinned) {
+          const i = Icon('pinnedchat_filled', 'time-icon', 'time-pinned', 'time-part');
+          args.unshift(i);
+        }
+
+        if(message.effect && !(options.chat?.isBubbleless && !options.isOut)) {
+          const effectSpan = inner ?
+            makeTimeEffect((message as Message.message).effect, options.middleware, options.loadPromises) :
+            makeEffect({onlyElement: true});
+          args.push(effectSpan);
+        }
+
+        if(message.paid_message_stars && options.chat.isAnyGroup) {
+          const inlineStars = document.createElement('span');
+          inlineStars.classList.add('inline-stars', 'bubble-meta-inline-stars');
+          inlineStars.append(
+            numberThousandSplitterForStars(+message.paid_message_stars * Math.max(groupedMessagesCount || 0, 1)),
+            Icon('star', 'inline-stars-icon')
+          );
+          args.push(inlineStars);
+        }
+      }
+
+      if(isMessage && message.schedule_repeat_period) {
+        args.push(makeScheduleRepeatPeriod(message.schedule_repeat_period));
+      }
+
+      const time = renderTime();
+      if(time) args.push(time);
+      return args;
+    };
+
+    const args = buildArgs(false);
     const timeSpan = document.createElement('span');
     timeSpan.classList.add('time');
     timeSpan.append(...args);
@@ -471,34 +520,7 @@ export namespace MessageRender {
     const inner = document.createElement('div');
     inner.classList.add('time-inner');
     if(title) inner.title = title;
-
-    let clonedArgs = args;
-    if(editedSpan) {
-      clonedArgs[clonedArgs.indexOf(editedSpan)] = isAnchoredEphemeralMessage(message) ?
-        makeUpdated() :
-        makeEdited();
-    }
-    if(importedSpan) {
-      clonedArgs[clonedArgs.indexOf(importedSpan)] = makeImported();
-    }
-    if(repeatSpan) {
-      clonedArgs[clonedArgs.indexOf(repeatSpan)] = makeScheduleRepeatPeriod((message as Message.message).schedule_repeat_period);
-    }
-    if(effectSpan) {
-      clonedArgs[clonedArgs.indexOf(effectSpan)] = makeTimeEffect((message as Message.message).effect, options.middleware, options.loadPromises);
-    }
-    clonedArgs = clonedArgs.map((a) => {
-      return a instanceof HTMLElement &&
-        !a.classList.contains('i18n') &&
-        !a.classList.contains('reactions') &&
-        !a.classList.contains('time-effect') ?
-          a.cloneNode(true) as HTMLElement :
-          a;
-    });
-    if(time) {
-      clonedArgs[clonedArgs.length - 1] = makeTimeOf(timeParts);
-    }
-    inner.append(...clonedArgs);
+    inner.append(...buildArgs(true));
 
     timeSpan.append(inner);
 

@@ -25,6 +25,7 @@ import generatePremiumIcon from '@components/generatePremiumIcon';
 import captureInputContent from '@components/chat/inputEditor/captureInputContent';
 import preserveEditorSelectionOnToolbarButton from '@components/chat/inputEditor/toolbarButton';
 import showRichMessageLocationPicker from '@components/popups/richMessageLocation';
+import {appendToolbarSlotButtons} from '@components/richMessageInput/toolbarSlots';
 
 type MessageInputCodeLanguageOption = {
   custom?: boolean,
@@ -731,15 +732,17 @@ export default class EditorToolbar {
       'message-input-editor-toolbar-actions',
       'message-input-editor-toolbar-actions-bottom'
     );
-    bottomActions.append(
-      aiButton,
-      plusButton,
-      listButton,
-      tableButton,
-      linkButton,
-      codeButton,
-      mathButton
-    );
+    appendToolbarSlotButtons(bottomActions, {
+      buttons: {
+        ai: aiButton,
+        plus: plusButton,
+        list: listButton,
+        table: tableButton,
+        link: linkButton,
+        code: codeButton,
+        math: mathButton
+      }
+    });
     this.bottom.append(bottomActions);
     queueMicrotask(() => void updatePremiumIndicators());
   }

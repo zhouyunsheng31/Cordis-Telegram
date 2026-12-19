@@ -21,6 +21,7 @@ import type {
 import {DEFAULT_PLUGIN_CONFIG, PLUGIN_STORAGE_KEY} from './config';
 import {getPluginsSearchParam} from './flags';
 import {APP_SERVICE_PLUGIN_IDS} from './services/defs';
+import {UI_PLUGIN_IDS} from './plugins/ui/ids';
 import {
   checkServiceAccess,
   checkVisibilityRequirement,
@@ -148,8 +149,9 @@ export type ConfigPreset = {
   bundles?: string[];
 };
 
-const ALL_BUILTIN_IDS = ['app-bridge', ...APP_SERVICE_PLUGIN_IDS, 'markdown', 'latex', 'a2ui'];
+const ALL_BUILTIN_IDS = ['app-bridge', ...APP_SERVICE_PLUGIN_IDS, 'markdown', 'latex', 'a2ui', ...UI_PLUGIN_IDS];
 const RENDERER_IDS = ['markdown', 'latex', 'a2ui'];
+const UI_PLUGIN_ID_LIST = [...UI_PLUGIN_IDS];
 
 function disabledRows(ids: string[]): PluginConfigEntry[] {
   return ids.map((id) => ({id, enabled: false}));
@@ -170,8 +172,8 @@ export const PLUGIN_PROFILES: Record<string, ConfigPreset> = {
     plugins: []
   },
   minimal: {
-    description: 'Core domain services only; message renderer plugins disabled.',
-    plugins: disabledRows(RENDERER_IDS)
+    description: 'Core domain services only; message renderer and UI slot plugins disabled.',
+    plugins: disabledRows([...RENDERER_IDS, ...UI_PLUGIN_ID_LIST])
   },
   vanilla: {
     description: 'Compatibility path: only the required app-bridge plugin stays on.',
@@ -191,6 +193,10 @@ export const PLUGIN_BUNDLES: Record<string, ConfigPreset> = {
   core: {
     description: 'App bridge plus all nine domain services.',
     plugins: enabledRows(['app-bridge', ...APP_SERVICE_PLUGIN_IDS])
+  },
+  ui: {
+    description: 'Built-in UI slot plugins (bubble metadata, composer toolbar, settings rows, theme tokens).',
+    plugins: enabledRows(UI_PLUGIN_ID_LIST)
   },
   messaging: {
     description: 'Messages, chats, users and files domain services.',

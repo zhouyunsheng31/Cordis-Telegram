@@ -96,7 +96,10 @@ const KERNEL_SERVICE_VISIBILITY: Record<string, ServiceVisibility> = {
   pluginManager: 'internal',
   // External-safe plugin extension points
   messageRenderers: 'external',
-  a2ui: 'external'
+  uiContributions: 'external',
+  a2ui: 'external',
+  // Kernel-owned raw UI slot registry (native render callbacks, trusted+)
+  uiSlots: 'trusted'
 };
 
 const BUILTIN_SERVICE_VISIBILITY: Record<string, ServiceVisibility> = (() => {
@@ -136,7 +139,8 @@ export type VisibilityViolationCode =
   | 'VISIBILITY_REQUIREMENT_UNSATISFIED'
   | 'VISIBILITY_SERVICE_DENIED'
   | 'VISIBILITY_PROVIDE_DENIED'
-  | 'VISIBILITY_EVENT_DENIED';
+  | 'VISIBILITY_EVENT_DENIED'
+  | 'VISIBILITY_UI_DENIED';
 
 export class PluginVisibilityError extends Error {
   code: VisibilityViolationCode;

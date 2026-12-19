@@ -5,6 +5,7 @@ export * from './flags';
 export * from './config';
 export * from './visibility';
 export * from './domains';
+export * from './ui';
 export * from './plan';
 export * from './semver';
 export * from './services/defs';

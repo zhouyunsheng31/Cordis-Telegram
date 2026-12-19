@@ -7,6 +7,7 @@
  */
 
 import type {Component} from 'cordis';
+import type {PluginContributes} from './ui/types';
 
 export type PluginConfig = Record<string, any>;
 
@@ -52,6 +53,8 @@ export type PluginManifest = {
   dependencies?: Record<string, string>;
   /** Service tokens this plugin provides (used for dependency graph/order). */
   provides?: string[];
+  /** Declarative contributions to UI slots (P2a). External plugins: schema/data only. */
+  contributes?: PluginContributes;
 };
 
 export type BuiltinPlugin = {

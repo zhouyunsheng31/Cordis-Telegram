@@ -66,6 +66,15 @@ declare module 'cordis' {
     /** A plugin asked to send a text back to a chat. */
     'tweb/message-action': (payload: PluginMessageActionPayload) => void;
 
+    /** A declarative UI contribution dispatched an action (P2a). */
+    'session/ui-action': (payload: {
+      slot: string;
+      contributionId: string;
+      pluginId?: string;
+      action: string;
+      payload?: any;
+    }) => void;
+
     /* ---- P1.5 canonical event domains (see domains.ts) ---- */
 
     // session/*: persistent facts, visible to all tiers.

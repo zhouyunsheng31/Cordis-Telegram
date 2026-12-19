@@ -37,8 +37,11 @@ import {
   getServiceVisibility as classifyServiceVisibility,
   isServiceVisibility,
   listServiceVisibilities,
+  PluginVisibilityError,
   type ServiceVisibilityOverrides
 } from './visibility';
+import {UISlotRegistry, type PluginUIContributor} from './ui/slots';
+import type {UISlotContribution} from './ui/types';
 import {
   checkEventAccess,
   listEventDomains,
@@ -83,6 +86,8 @@ type PluginRecord = {
   loadedAt?: number;
   lastState?: number;
   notifiedActive?: boolean;
+  manifestContributionsActive?: boolean;
+  uiContributionDisposers: Set<() => void>;
 };
 
 function stateNameFromCode(code: number | undefined): PluginStateName {
@@ -105,6 +110,19 @@ function errorMessage(error: unknown): string {
   } catch {
     return 'unknown error';
   }
+}
+
+function createUIContributorPlaceholder(): PluginUIContributor {
+  const fail = () => {
+    throw new Error('uiContributions is only available inside a plugin context or via host.getPluginApi(pluginId)');
+  };
+  return {
+    pluginId: '(root)',
+    visibility: 'external',
+    register: fail,
+    registerDeclarative: fail,
+    list: () => []
+  };
 }
 
 function normalizeGrant(input: any): ServiceVisibility | undefined {
@@ -130,15 +148,29 @@ export class TwebPluginHost implements PluginHostLike {
   private disposed = false;
   private planDirty = true;
   private cachedPlan: ResolvedPluginPlan | undefined;
+  readonly uiSlots: UISlotRegistry;
 
   constructor(options: PluginHostOptions = {}) {
     this.options = options;
     this.root = new Context();
     this.registry = new MessageRendererRegistry();
+    this.uiSlots = new UISlotRegistry();
+    this.uiSlots.setErrorHandler((info) => {
+      this.log(
+        'error',
+        `UI slot "${info.slot}" contribution "${info.contributionId ?? '(unknown)'}" failed during ${info.phase}: ${errorMessage(info.error)}`,
+        info,
+        info.pluginId
+      );
+    });
+    this.uiSlots.setActionDispatcher((payload) => this.emit('session/ui-action', payload));
 
     this.registry.subscribe(() => this.notify());
+    this.uiSlots.subscribe(() => this.notify());
     (this.root as any).provide('messageRenderers', this.registry);
     (this.root as any).provide('pluginManager', this);
+    (this.root as any).provide('uiSlots', this.uiSlots);
+    (this.root as any).provide('uiContributions', createUIContributorPlaceholder());
 
     // Observe asynchronous state transitions (e.g. a pending plugin whose
     // injected service appears later). Cordis 4 publishes `internal/status`
@@ -153,12 +185,14 @@ export class TwebPluginHost implements PluginHostLike {
         // A dependency was unloaded: dependent fibers go pending until their
         // injected services come back. Keep the recorded state fresh.
         record.notifiedActive = false;
+        this.deactivateUIContributions(record);
         record.missing = this.computeMissing(record);
         this.log('info', `plugin pending: ${record.manifest.id}${record.missing?.length ? ` (missing: ${record.missing.join(', ')})` : ''}`);
         this.notify();
       } else if(next === 3) {
         const snapshot: any = (fiber as any).snapshot;
         record.error = errorMessage(snapshot?.error ?? 'fiber failed');
+        this.deactivateUIContributions(record);
         this.log('error', `plugin failed: ${record.manifest.id}: ${record.error}`);
         this.emit('tweb/plugin-error', {id: record.manifest.id, error: snapshot?.error});
         this.emit('session/plugin-error', {id: record.manifest.id, error: snapshot?.error});
@@ -213,6 +247,15 @@ export class TwebPluginHost implements PluginHostLike {
       throw new Error(`registerPlugin: "${manifest.id}" has an invalid component`);
     }
 
+    const baseComponent = component;
+    component = {
+      ...baseComponent,
+      name: baseComponent.name || manifest.id,
+      apply: (ctx: Context, config: PluginConfig) => {
+        return baseComponent.apply.call(baseComponent, this.wrapPluginContext(ctx, manifest.id), config);
+      }
+    };
+
     const normalizedManifest: PluginManifest = {
       ...manifest,
       name: manifest.name || manifest.id,
@@ -232,7 +275,8 @@ export class TwebPluginHost implements PluginHostLike {
       config: {...(plugin.defaultConfig ?? {}), ...(manifest.defaultConfig ?? {})},
       grantedVisibility,
       enabled: false,
-      loadCount: 0
+      loadCount: 0,
+      uiContributionDisposers: new Set()
     });
     this.invalidatePlan();
   }
@@ -450,8 +494,161 @@ export class TwebPluginHost implements PluginHostLike {
       on: (name: string, listener: (...args: any[]) => any) => this.onFor(pluginId, name, listener),
       emit: (name: string, ...args: any[]) => this.emitFor(pluginId, name, ...args),
       checkEvent: (name: string, action: EventAccessAction = 'on') => this.canAccessEvent(pluginId, name, action),
-      getConfig: () => deepCloneConfig(this.getPlan().config[pluginId] ?? this.resolveConfigFor(record))
+      getConfig: () => deepCloneConfig(this.getPlan().config[pluginId] ?? this.resolveConfigFor(record)),
+      ui: this.createUIContributor(pluginId)
     };
+  }
+
+  /* ---------------------------------------------------------------------- */
+  /* UI slots (P2a)                                                          */
+  /* ---------------------------------------------------------------------- */
+
+  getUISlots(): UISlotRegistry {
+    return this.uiSlots;
+  }
+
+  /** Visibility-aware UI contribution API scoped to one plugin. */
+  createUIContributor(pluginId: string): PluginUIContributor {
+    const record = this.plugins.get(pluginId);
+    if(!record) throw new Error(`Unknown plugin "${pluginId}"`);
+    const host = this;
+    return {
+      pluginId,
+      get visibility() {
+        return host.recordVisibility(record).effective;
+      },
+      register: (contribution: UISlotContribution, options?: {declarative?: boolean}) => {
+        return host.registerUIContributionFor(pluginId, contribution, options?.declarative);
+      },
+      registerDeclarative: (contribution: any) => {
+        return host.registerUIContributionFor(pluginId, contribution, true);
+      },
+      list: (slot?: string) => host.uiSlots.listContributions(slot).filter((item) => item.pluginId === pluginId)
+    };
+  }
+
+  private registerUIContributionFor(pluginId: string, contribution: UISlotContribution, forceDeclarative?: boolean): () => void {
+    const record = this.plugins.get(pluginId);
+    if(!record) throw new Error(`Unknown plugin "${pluginId}"`);
+    const {effective} = this.recordVisibility(record);
+    const hasNative = typeof (contribution as any)?.render === 'function' || typeof (contribution as any)?.tokens === 'function';
+    if(effective === 'external' && hasNative) {
+      const slot = String(contribution?.slot ?? '');
+      const message = `Plugin "${pluginId}" (visibility: external) cannot register a native render callback ` +
+        `for UI slot "${slot}"; external UI plugins may only contribute declarative schema/data`;
+      throw new PluginVisibilityError(message, {
+        code: 'VISIBILITY_UI_DENIED',
+        pluginId,
+        service: slot,
+        pluginVisibility: 'external',
+        serviceVisibility: 'external',
+        requiredVisibility: 'trusted',
+        details: {slot, reason: 'native-render-requires-trusted'}
+      });
+    }
+    const normalized: UISlotContribution = {
+      ...contribution,
+      pluginId,
+      pluginConfig: contribution?.pluginConfig ?? deepCloneConfig(record.config)
+    };
+    const declarative = forceDeclarative ?? !hasNative;
+    const dispose = this.uiSlots.registerContribution(normalized, {
+      pluginId,
+      visibility: effective,
+      declarative
+    });
+    let disposed = false;
+    const tracked = () => {
+      if(disposed) return;
+      disposed = true;
+      record.uiContributionDisposers.delete(tracked);
+      dispose();
+    };
+    record.uiContributionDisposers.add(tracked);
+    return tracked;
+  }
+
+  private deactivateUIContributions(record: PluginRecord): void {
+    for(const dispose of [...record.uiContributionDisposers]) {
+      try {
+        dispose();
+      } catch {}
+    }
+    record.uiContributionDisposers.clear();
+    record.manifestContributionsActive = false;
+  }
+
+  private activateManifestContributions(record: PluginRecord): void {
+    if(record.manifestContributionsActive) return;
+    record.manifestContributionsActive = true;
+    const declarations = record.manifest.contributes?.ui;
+    if(!Array.isArray(declarations) || !declarations.length) return;
+    const {effective} = this.recordVisibility(record);
+    for(const declaration of declarations) {
+      try {
+        if(!declaration || typeof declaration !== 'object') {
+          throw new Error('manifest UI contribution must be an object');
+        }
+        if('render' in (declaration as any) || typeof (declaration as any).render === 'function') {
+          throw new Error('manifest UI contributions must be declarative schema; render callbacks are not allowed');
+        }
+        if(!('schema' in (declaration as any)) || (declaration as any).schema === undefined) {
+          throw new Error('manifest UI contribution needs a schema (null hides the slot)');
+        }
+        const contribution: UISlotContribution = {
+          ...(declaration as any),
+          pluginId: record.manifest.id,
+          pluginConfig: deepCloneConfig(record.config)
+        };
+        const dispose = this.uiSlots.registerContribution(contribution, {
+          pluginId: record.manifest.id,
+          visibility: effective,
+          declarative: true
+        });
+        record.uiContributionDisposers.add(dispose);
+      } catch(error) {
+        this.log(
+          'error',
+          `plugin "${record.manifest.id}" has an invalid UI contribution: ${errorMessage(error)}`,
+          undefined,
+          record.manifest.id
+        );
+      }
+    }
+  }
+
+  /**
+   * Plugin-scoped context proxy: `ctx.get('uiContributions')` returns the
+   * visibility-aware contributor for this plugin id (and nested `ctx.inject`
+   * callbacks get the same treatment). Everything else forwards to the real
+   * Cordis context.
+   */
+  private wrapPluginContext(ctx: any, pluginId: string): any {
+    if(!ctx) return ctx;
+    const host = this;
+    const wrap = (target: any): any => new Proxy(target, {
+      get(obj, prop) {
+        if(prop === 'get') {
+          return (name: string) => {
+            if(name === 'uiContributions') return host.createUIContributor(pluginId);
+            return obj.get(name);
+          };
+        }
+        if(prop === 'inject') {
+          return (deps: any, callback: any) => obj.inject(deps, (subCtx: any) => callback(wrap(subCtx)));
+        }
+        if(prop === 'twebPluginId') return pluginId;
+        const value = Reflect.get(obj, prop, obj);
+        return typeof value === 'function' ? value.bind(obj) : value;
+      },
+      set(obj, prop, value) {
+        return Reflect.set(obj, prop, value);
+      },
+      has(obj, prop) {
+        return prop in obj;
+      }
+    });
+    return wrap(ctx);
   }
 
   /* ---------------------------------------------------------------------- */
@@ -492,6 +689,7 @@ export class TwebPluginHost implements PluginHostLike {
     record.loadCount++;
     record.missing = undefined;
     record.error = undefined;
+    this.activateManifestContributions(record);
     this.log('info', `plugin loaded: ${record.manifest.id}`);
     const info = this.infoFor(record);
     this.emit('tweb/plugin-loaded', info);
@@ -601,6 +799,7 @@ export class TwebPluginHost implements PluginHostLike {
         this.log('warn', `plugin "${id}" dispose failed: ${errorMessage(error)}`);
       }
     }
+    this.deactivateUIContributions(record);
 
     this.log('info', `plugin unloaded: ${id}`);
     this.emit('tweb/plugin-unloaded', id);
@@ -637,6 +836,7 @@ export class TwebPluginHost implements PluginHostLike {
         } catch {}
         record.fiber = undefined;
       }
+      this.deactivateUIContributions(record);
       record.enabled = false;
     }
     try {
@@ -897,6 +1097,10 @@ export class TwebPluginHost implements PluginHostLike {
         priority: renderer.priority
       })),
       rendererIds: () => this.listRenderers().map((renderer) => renderer.id),
+      slots: () => this.uiSlots.listSlotInfo(),
+      slot: (name?: string) => (name ? this.uiSlots.listContributions(name) : this.uiSlots.listSlotInfo()),
+      contributions: (slot?: string) => this.uiSlots.listContributions(slot),
+      uiContributor: (pluginId: string) => this.createUIContributor(pluginId),
       services: (name?: string) => (name ? this.getService(name) : this.listServices()),
       listServices: () => this.listServices(),
       logs: (limit?: number) => this.getLogs().slice(-(limit ?? 100)),
@@ -912,6 +1116,8 @@ export class TwebPluginHost implements PluginHostLike {
         '  .enable(id) .disable(id)    mount / unmount a plugin at runtime\n' +
         '  .toggle(id) .reload(id)     toggle / restart a plugin\n' +
         '  .renderers()                message renderers in priority order\n' +
+        '  .slots(name?)               UI slot definitions / contributions\n' +
+        '  .contributions(slot?)       UI slot contributions in priority order\n' +
         '  .services(name?)            list services or read one\n' +
         '  .config() .setConfig(id, c) view / patch plugin config\n' +
         '  .plan() .diagnostics()      resolved plan, sources and diagnostics\n' +

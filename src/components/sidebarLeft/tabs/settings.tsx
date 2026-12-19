@@ -40,6 +40,7 @@ import type {WalletStatus} from '@appManagers/appWalletManager';
 import bigInt from 'big-integer';
 import {splitGrams} from '@components/wallet/format';
 import {isWalletAvailable, isWalletReleased} from '@lib/wallet/release';
+import {createKeyedSlotAccessor, renderSolidSlotNode} from '@/plugin/tweb/UISlotSolid';
 
 const WALLET_BALANCE_SHOWN_FROM = 10_000_000;
 /** the Money row's "New" goes four weeks after the wallet came out, 2026-09-29 (Android TextCell.applyNewSpanTimed) */
@@ -348,6 +349,49 @@ const Settings = () => {
     experimentalTab.open(hotReloadGuard.tabs.getExperimentalInitArgs());
   };
 
+  // * P2a UI slots: migrated settings rows / sidebar sections render through
+  // * declarative contributions; disabling a plugin falls back to the original
+  // * Solid row below, and contributions with new keys are appended.
+  const settingsPages = createKeyedSlotAccessor('settings.page', () => ({
+    hostComponents: {
+      settingsRow: (props: Record<string, any>) => {
+        if(props.row === 'language') {
+          return renderSolidSlotNode(() => (
+            <Row clickable={() => tab.slider.createTab(hotReloadGuard.tabs.AppLanguageTab).open()}>
+              <Row.Icon icon="web_filled" />
+              <Row.Title titleRight={i18n('LanguageName')} titleRightSecondary>{i18n('AccountSettings.Language')}</Row.Title>
+            </Row>
+          ));
+        }
+        if(props.row === 'shortcuts') {
+          return renderSolidSlotNode(() => (
+            <Row clickable={() => tab.slider.createTab(hotReloadGuard.tabs.AppKeyboardShortcutsTab).open()}>
+              <Row.Icon icon="keyboard_filled" />
+              <Row.Title>{i18n('KeyboardShortcuts.Title')}</Row.Title>
+            </Row>
+          ));
+        }
+        return null;
+      }
+    }
+  }));
+  const sidebarSections = createKeyedSlotAccessor('sidebar.section', () => ({
+    hostComponents: {
+      settingsHelpSection: () => renderSolidSlotNode(() => (
+        <Section>
+          <Row clickable={openTelegramFaq}>
+            <Row.Icon icon="faq_filled" />
+            <Row.Title>{i18n('TelegramFaq')}</Row.Title>
+          </Row>
+          <Row clickable={() => askQuestion(bindManagersToSession(rootScope.managers))}>
+            <Row.Icon icon="message_filled" />
+            <Row.Title>{i18n('AskAQuestion')}</Row.Title>
+          </Row>
+        </Section>
+      ))
+    }
+  }));
+
   return (
     <>
       <InlinePortal mount={searchLayer}>
@@ -397,16 +441,27 @@ const Settings = () => {
               {i18n('Devices')}
             </Row.Title>
           </Row>
-          <Row clickable={() => tab.slider.createTab(hotReloadGuard.tabs.AppLanguageTab).open()}>
-            <Row.Icon icon="web_filled" />
-            <Row.Title titleRight={i18n('LanguageName')} titleRightSecondary>
-              {i18n('AccountSettings.Language')}
-            </Row.Title>
-          </Row>
-          <Row clickable={() => tab.slider.createTab(hotReloadGuard.tabs.AppKeyboardShortcutsTab).open()}>
-            <Row.Icon icon="keyboard_filled" />
-            <Row.Title>{i18n('KeyboardShortcuts.Title')}</Row.Title>
-          </Row>
+          <Show when={settingsPages().byKey['language']} keyed fallback={(
+            <Row clickable={() => tab.slider.createTab(hotReloadGuard.tabs.AppLanguageTab).open()}>
+              <Row.Icon icon="web_filled" />
+              <Row.Title titleRight={i18n('LanguageName')} titleRightSecondary>
+                {i18n('AccountSettings.Language')}
+              </Row.Title>
+            </Row>
+          )}>
+            {(entry: any) => entry.node}
+          </Show>
+          <Show when={settingsPages().byKey['shortcuts']} keyed fallback={(
+            <Row clickable={() => tab.slider.createTab(hotReloadGuard.tabs.AppKeyboardShortcutsTab).open()}>
+              <Row.Icon icon="keyboard_filled" />
+              <Row.Title>{i18n('KeyboardShortcuts.Title')}</Row.Title>
+            </Row>
+          )}>
+            {(entry: any) => entry.node}
+          </Show>
+          <For each={settingsPages().entries.filter((entry) => entry.node && entry.key !== 'language' && entry.key !== 'shortcuts')}>
+            {(entry) => entry.node}
+          </For>
         </div>
       </Section>
       <Show when={!premiumBlocked()}>
@@ -441,16 +496,23 @@ const Settings = () => {
           </Row>
         </Section>
       </Show>
-      <Section>
-        <Row clickable={openTelegramFaq}>
-          <Row.Icon icon="faq_filled" />
-          <Row.Title>{i18n('TelegramFaq')}</Row.Title>
-        </Row>
-        <Row clickable={() => askQuestion(bindManagersToSession(rootScope.managers))}>
-          <Row.Icon icon="message_filled" />
-          <Row.Title>{i18n('AskAQuestion')}</Row.Title>
-        </Row>
-      </Section>
+      <Show when={sidebarSections().byKey['help']} keyed fallback={(
+        <Section>
+          <Row clickable={openTelegramFaq}>
+            <Row.Icon icon="faq_filled" />
+            <Row.Title>{i18n('TelegramFaq')}</Row.Title>
+          </Row>
+          <Row clickable={() => askQuestion(bindManagersToSession(rootScope.managers))}>
+            <Row.Icon icon="message_filled" />
+            <Row.Title>{i18n('AskAQuestion')}</Row.Title>
+          </Row>
+        </Section>
+      )}>
+        {(entry: any) => entry.node}
+      </Show>
+      <For each={sidebarSections().entries.filter((entry) => entry.node && entry.key !== 'help')}>
+        {(entry) => entry.node}
+      </For>
       <button type="button" class={styles.version} onClick={openExperimental}>
         <span class="sr-only">{i18n('Experimental.OpenHint')}</span>
         <span dir="ltr">{getAppVersionText()}</span>

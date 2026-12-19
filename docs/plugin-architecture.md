@@ -2,7 +2,7 @@
 
 > 仓库：`zhouyunsheng31/tweb`（fork 自 `morethanwords/tweb`，GPL-3.0）
 > 分支：`plugin-kernel`
-> 阶段：P0 已落地（Cordis 4 内核脚手架 + 20 个 app 服务桥 + 消息渲染扩展点 + Markdown/LaTeX/A2UI 三个示例插件 + 单元测试）；P1 服务缝已落地（9 个领域 Service Definition + 独立 `svc.*` Provider 插件 + `app-bridge` 兼容别名，详见 `docs/plugin-p1-services.md`）；P1.5 已落地（服务可见性三级 internal/trusted/external + Profile/Bundles/Patch 分层配置与 ResolvedPluginPlan + 事件三域，详见 `docs/plugin-p1.5-config-visibility.md`）
+> 阶段：P0 已落地（Cordis 4 内核脚手架 + 20 个 app 服务桥 + 消息渲染扩展点 + Markdown/LaTeX/A2UI 三个示例插件 + 单元测试）；P1 服务缝已落地（9 个领域 Service Definition + 独立 `svc.*` Provider 插件 + `app-bridge` 兼容别名，详见 `docs/plugin-p1-services.md`）；P1.5 已落地（服务可见性三级 internal/trusted/external + Profile/Bundles/Patch 分层配置与 ResolvedPluginPlan + 事件三域，详见 `docs/plugin-p1.5-config-visibility.md`）；P2a 已落地（UI slot 协议/注册表/权限/Solid 绑定 + 12 个内置 UI 插件 + 测试，详见 `docs/plugin-p2a-ui-slots.md`）
 > 参考：DeepSeek Harness（DSH，`deepseek-harness`，Cordis 4，约 440 个 package）、opencode（约 33 个 package，仅 transform/runtime hooks）
 
 ---
@@ -58,6 +58,24 @@ P0 的 `app-bridge` 已按 DSH 的 Service Definition / Provider / Consumer 拆�
 | `src/tests/pluginServices.test.tsx` | P1 新增 9 条测试：定义/无环依赖图、逐插件闭包加载与懒代理调用、rootScope 缺失/抛错兜底、inject 依赖 pending/恢复、单服务启停/重载清理、兼容层/渲染器不受影响、配置/URL 排除、Provider 可替换 |
 
 验证（2026-12-18）：`pluginServices` 9/9 + `pluginKernel` 24/24 + 既有 `solidMessageText`/`solidMessageBody` 53/53 = **86/86 通过**；改动文件隔离 `tsc --noEmit` **0 error**（TS 7.0.2；对重型 UI/langPack 依赖使用临时类型 stub，未提交）。P1 中尚未做的部分（UI slots、事件三域、oxlint/CI 依赖规则、profile/patch 配置升级）顺延到 P2，见 §5。
+
+### P2a 已落地：UI slots 与内置 UI 插件（2026-12-19）
+
+UI slot 协议/注册表套在 P1.5 可见性分级上，完整机制、slot/插件清单与验证见 **`docs/plugin-p2a-ui-slots.md`**。
+
+| 路径 | 作用 |
+|---|---|
+| `src/plugin/ui/types.ts` / `declarative.ts` / `slots.ts` | slot 定义与上下文类型（13 个内置 slot）；安全声明式渲染器（标签/属性白名单、host 组件、`session/ui-action`）；`UISlotRegistry`（first/list/tokens、keyed、priority/order/seq 排序、null 接管 vs undefined 放弃、失败隔离、dispose） |
+| `src/plugin/plugins/ui/*` | 12 个内置 UI 插件（全部 `visibility: 'external'`、`inject: ['uiContributions']`、manifest `contributes.ui` 声明式贡献）：`ui.bubble.time/edited/views/status/replies`、`ui.composer.toolbar.formatting/insert/ai`、`ui.settings.language/shortcuts`、`ui.sidebar.section.help`、`ui.theme.tokens` |
+| `src/plugin/host.ts` | 提供 `uiSlots`（trusted）与 `uiContributions`（external）；插件上下文 `ctx.get('uiContributions')` 按 pluginId 绑定并自动清理；manifest 贡献随 active/pending/disable/reload 自动装卸；external 原生回调抛 `PluginVisibilityError(VISIBILITY_UI_DENIED)`；`getPluginApi().ui`、调试 API `slots()/slot()/contributions()` |
+| `src/plugin/tweb/uiSlotsBridge.ts` / `UISlotSolid.tsx` / `themeSlotTokens.ts` | 无 Cordis 运行时桥、Solid 响应式 accessor/`UISlotFirst`/`renderSolidSlotNode`、主题变量应用与移除 |
+| `src/components/chat/messageRender.ts` / `bubbles.ts` | 气泡时间/编辑导入徽标/浏览数/状态/回复数与 `bubble.parts`/`bubble.after` 接入；未加载宿主或插件禁用/失败时走原逻辑 |
+| `src/components/richMessageInput/toolbarSlots.ts` + `toolbar.ts` | 编辑器底部工具栏按钮按 key 走 `composer.toolbar`（`hiddenKeys` 可隐藏），`composer.toolbar.extra` 追加额外按钮 |
+| `src/components/sidebarLeft/tabs/settings.tsx` | `settings.page` language/shortcuts 行与 `sidebar.section` help 分区 keyed slot + 原 Solid JSX 回落 + 额外 key 追加 |
+| `src/helpers/themeController.ts` | `applyTheme` 末尾应用 `theme.tokens` 贡献（禁用/重载后下一次应用移除旧键） |
+| `src/tests/pluginUI.test.tsx` / `pluginUIToolbar.test.ts` / `bubbleImportedForward.test.ts` | P2a 新增 19 + 2 + 2 条测试（slot 排序/启停/失败回落/权限/声明式安全/Solid 热更新/主题变量/真实 `MessageRender`+`ChatBubbles` 集成） |
+
+验证（2026-12-19）：`pluginUI` 19/19 + `pluginUIToolbar` 2/2 + `pluginKernel` 24/24 + `pluginServices` 9/9 + `pluginP15` 27/27 + `solidMessageText`/`solidMessageBody` 53/53 + `bubbleImportedForward` 4/4 = **138/138 通过**；隔离 `tsc --noEmit` **0 error**。P2b 外部插件沙箱运行时尚未开始（声明式 schema/host 组件/action 边界已预留）。
 
 ---
 
@@ -377,12 +395,14 @@ renderers / ui.* (ui.chat.*, ui.composer.*, ui.sidebar.*, ui.popups.*, ...)
 - [x] 服务插件默认经配置树启用，可单插件禁用/重载；`?plugins=-svc.messages`/`!id` 支持排除单个服务；Cordis `inject` 使依赖者进入 pending 并在恢复后自动激活；`svc.messages` 等下游依赖 `app.network`/`app.storage`（见 `docs/plugin-p1-services.md` 依赖图）。
 - [x] `createAppServices()` 保留 P0 完整 24 项兼容工厂；`?plugins=0` 与旧 `rootScope`/`appManagers` 路径不变；P0 24 + 既有 53 + P1 9 测试通过。
 - [ ] `rootScope` 事件桥按三域拆分（`session/*`、`live/*`、`cap/*`）；新增 `live/before-send`、`live/render-message` 等 waterfall 事件。
-- [ ] UI slots：`ui.slots.sidebarLeft`、`sidebarRight`、`composer.toolbar`、`settings.section`、`popup.provider`；先把一个低风险面板（如设置→实验性/插件面板）改成 slot 插件。
+- [x] UI slots 核心协议与首批真实插件（P2a 已落地，见 `docs/plugin-p2a-ui-slots.md`）：`bubble.time/edited/views/status/replies`、`bubble.parts/after`、`composer.toolbar`、`sidebar.section`、`settings.page`、`theme.tokens` 等 13 个 slot + 12 个可启停内置 UI 插件；`sidebarLeft/Right`、`popup.provider` 等大面板迁移留 P2。
 - [ ] 用 oxlint 自定义规则禁止新代码直接 import `rootScope`/`appManagers`；CI 依赖图 SCC 检查。
 - [ ] 插件配置升级：`cordis.yml`/JSON 配置树 + profile bundle 文件；`plugin` 面板展示 `__twebPlugins`。
 
 ### P2 — Composer / Sidebar / Settings / Popups 插件化
-- `ui.composer.*`（编辑器、工具栏、附件、命令/自动补全、语音、AI 编辑）按服务 + slot 拆。
+- [x] P2a：UI slot 协议/权限/声明式渲染/Solid 绑定 + 12 个内置 UI 插件（气泡尾部元数据、工具栏按钮、设置行/帮助分区、主题变量），默认全开与原 UI 一致、禁用/失败回落原实现；文档 `docs/plugin-p2a-ui-slots.md`。
+- [ ] P2b：外部插件沙箱运行时（Worker + QuickJS / Host Adapter + Capability Broker），复用 P2a 声明式 schema/host 组件/`session/ui-action` 协议与 `VISIBILITY_UI_DENIED` 权限校验。
+- `ui.composer.*`（编辑器、工具栏、附件、命令/自动补全、语音、AI 编辑）按服务 + slot 拆（工具栏按钮已由 `composer.toolbar` slot 承接）。
 - `ui.sidebar-left.*`（文件夹、会话列表、搜索）、`ui.sidebar-right.*`、`ui.settings.*`、`ui.popups.manager` 与弹窗按需懒加载插件。
 - 完成 `messages` 子域拆分（ids/drafts/reactions/polls/translations/streaming/search/scheduled/replies/rich）。
 - 性能：渲染器候选缓存（按 `text+pluginRevision`）、owner-scoped 选择、避免首屏 match 扫描；插件懒加载 chunk 预算。
@@ -430,6 +450,7 @@ renderers / ui.* (ui.chat.*, ui.composer.*, ui.sidebar.*, ui.popups.*, ...)
   - flags/config 合并。
 - **回归（已有）**：`solidMessageText.test.tsx`（39）+ `solidMessageBody.test.tsx`（14）全部通过。
 - **P1 服务缝（已有）**：`pluginServices.test.tsx` 9 条覆盖服务定义/无环图、9 个 provider 独立闭包加载与懒代理、rootScope 缺失或抛错兜底、`inject` pending 与恢复、单服务启停/重载清理、兼容层与渲染器不受影响、配置/URL 排除、Provider 替换；结果 9/9 通过（2026-12-18）。
+- **P1.5 / P2a（已有）**：`pluginP15.test.tsx` 27 条（可见性分级、分层配置与安全回退、事件三域）；`pluginUI.test.tsx` 19 条 + `pluginUIToolbar.test.ts` 2 条 + `bubbleImportedForward.test.ts` 增补 2 条（slot 注册/排序/启停/失败回落/权限、声明式安全渲染、Solid 热更新、主题变量、真实 `MessageRender`/`ChatBubbles`/工具栏接入与回落）；结果 P2a 合计 138/138 通过（2026-12-19）。
 - **后续 CI**：
   - 插件契约测试：每个 `def.*` 的 provider 套件（同一接口多个 provider 可换）；
   - 渲染器快照/差分（同一消息在默认渲染 vs 插件渲染的布局高度/滚动锚点）；
@@ -499,10 +520,37 @@ export const helloPlugin: BuiltinPlugin = {
 ```
 加入 `src/plugin/plugins/index.ts` 的 `BUILTIN_PLUGINS` 即可；默认启用，配置树可 `enabled:false` 或 `?plugins=markdown,hello` 控制。
 
+### 写一个声明式 UI slot 插件（P2a 示例）
+```ts
+// 任意 external 插件：只声明 schema/data，不碰内部服务
+export const myBadgePlugin: BuiltinPlugin = {
+  manifest: {
+    id: 'ext.my-badge',
+    name: 'My Badge',
+    version: '0.1.0',
+    visibility: 'external',
+    inject: ['uiContributions'],
+    defaultConfig: {show: true},
+    contributes: {
+      ui: [{
+        slot: 'bubble.after',
+        id: 'my-badge',
+        priority: 50,
+        schema: {type: 'element', tag: 'span', className: 'my-badge', text: 'new'}
+      }]
+    }
+  },
+  component: {name: 'ext.my-badge', inject: ['uiContributions'], apply() {}}
+};
+```
+启停/配置：`__twebPlugins.disable('ext.my-badge')`、`__twebPlugins.setConfig('ui.bubble.edited', {show: false})`、`__twebPlugins.slots()` / `.contributions('bubble.time')`。
+
 ### 测试命令
 ```bash
 export PATH=/root/.pots/node/bin:$PATH
 pnpm exec vitest run src/tests/pluginServices.test.tsx
 pnpm exec vitest run src/tests/pluginKernel.test.tsx
+pnpm exec vitest run src/tests/pluginP15.test.tsx
+pnpm exec vitest run src/tests/pluginUI.test.tsx src/tests/pluginUIToolbar.test.ts
 pnpm exec vitest run src/tests/solidMessageText.test.tsx src/tests/solidMessageBody.test.tsx
 ```

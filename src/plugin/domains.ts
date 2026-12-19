@@ -57,6 +57,7 @@ export const EVENT_DESCRIPTORS: Record<string, EventDescriptor> = {
   'session/plugin-unloaded': {domain: 'session', visibility: 'external', semantics: 'emit'},
   'session/plugin-error': {domain: 'session', visibility: 'external', semantics: 'emit'},
   'session/a2ui-action': {domain: 'session', visibility: 'external', semantics: 'emit'},
+  'session/ui-action': {domain: 'session', visibility: 'external', semantics: 'emit'},
   'live/message-action': {domain: 'live', visibility: 'trusted', semantics: 'emit'},
   'live/before-send': {domain: 'live', visibility: 'trusted', semantics: 'waterfall'},
   'live/render-message': {domain: 'live', visibility: 'trusted', semantics: 'waterfall'},

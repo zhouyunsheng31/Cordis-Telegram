@@ -36,7 +36,19 @@ const EXPECTED_BUILTIN_IDS = [
   'svc.files',
   'markdown',
   'latex',
-  'a2ui'
+  'a2ui',
+  'ui.bubble.edited',
+  'ui.bubble.replies',
+  'ui.bubble.status',
+  'ui.bubble.time',
+  'ui.bubble.views',
+  'ui.composer.toolbar.ai',
+  'ui.composer.toolbar.formatting',
+  'ui.composer.toolbar.insert',
+  'ui.settings.language',
+  'ui.settings.shortcuts',
+  'ui.sidebar.section.help',
+  'ui.theme.tokens'
 ];
 
 function createFakeTelegramScope() {

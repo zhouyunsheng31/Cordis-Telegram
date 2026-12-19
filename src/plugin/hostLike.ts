@@ -21,6 +21,8 @@ export interface PluginHostLike {
   toggle(id: string): Promise<boolean>;
   setPluginConfig(id: string, config: PluginConfig): Promise<boolean>;
   getService<T = any>(name: string): T | undefined;
+  /** Guarded narrow API (P1.5); optional for lightweight fakes. */
+  getPluginApi?(pluginId: string): any;
   getMessageRenderers(): MessageRendererRegistryLike | undefined;
   listRenderers(): MessageRenderer[];
   getConfig(): PluginConfigEntry[];

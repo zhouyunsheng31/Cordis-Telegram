@@ -25,6 +25,7 @@ import pause from '@helpers/schedulers/pause';
 import Transitions, {getTransition} from '@config/transitions';
 import {dispatchHeavyAnimationEvent} from '@hooks/useHeavyAnimationCheck';
 import noop from '@helpers/noop';
+import {applyThemeSlotTokens} from '@/plugin/tweb/themeSlotTokens';
 
 export {BOOT_THEME_KEY};
 
@@ -854,6 +855,7 @@ export class ThemeController {
     applyOutgoingMessageGradient(element, outgoingGradient);
 
     if(!messageColors?.length) {
+      applyThemeSlotTokens(element, themeName, isNight, baseColors as any);
       return;
     }
 
@@ -902,6 +904,7 @@ export class ThemeController {
     });
 
     finalize();
+    applyThemeSlotTokens(element, themeName, isNight, baseColors as any);
   }
 
   public getThemeParamsForWebView() {
