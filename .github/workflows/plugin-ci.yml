@@ -87,3 +87,33 @@ jobs:
 
       - name: Bundle manifest check
         run: node scripts/check-bundle-mangling.mjs dist
+
+      - name: Copy public static assets into dist
+        run: |
+          cp -r public/assets dist/assets
+          cp -r public/changelogs dist/changelogs
+          for f in public/*; do
+            name="$(basename "$f")"
+            case "$name" in
+              *.js|*.map|*.css|*.mjs|index.html) continue ;;
+            esac
+            if [ -f "$f" ] && [ ! -e "dist/$name" ]; then cp "$f" "dist/$name"; fi
+          done
+          test -f dist/assets/fonts/tgico.ttf
+          test -f dist/assets/img/favicon.ico
+
+      - name: Upload production dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cordis-telegram-dist
+          path: dist
+          retention-days: 7
+
+      - name: Deploy to Vercel (production)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/plugin-kernel'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          npm install --global vercel@69.4.0
+          rm -rf dist/.vercel
+          vercel deploy dist --prod --yes --token "$VERCEL_TOKEN" --project cordis-telegram
