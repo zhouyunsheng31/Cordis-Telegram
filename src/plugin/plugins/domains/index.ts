@@ -9,6 +9,8 @@ import {notificationsPlugin} from './notifications';
 import {draftsPlugin} from './drafts';
 import {filtersPlugin} from './filters';
 import {contactsPlugin} from './contacts';
+import {FINE_DOMAIN_PLUGINS} from './fine';
+import {FINE_DOMAIN_PLUGIN_IDS} from './fineIds';
 
 /** P3a built-in business-domain service provider plugins (independently toggleable). */
 export const DOMAIN_PLUGINS: BuiltinPlugin[] = [
@@ -41,3 +43,5 @@ export {
   filtersPlugin,
   contactsPlugin
 };
+
+export {FINE_DOMAIN_PLUGINS, FINE_DOMAIN_PLUGIN_IDS};

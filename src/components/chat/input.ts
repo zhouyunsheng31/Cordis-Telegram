@@ -205,6 +205,7 @@ import {wrapAsyncClickHandler} from '@helpers/wrapAsyncClickHandler';
 import {setPeerColorToElement} from '@components/peerColors';
 import getMainGroupedMessage from '@lib/appManagers/utils/messages/getMainGroupedMessage';
 import AttachMenuButton from './attachMenuButton';
+import {resolveKeyedSlotNode} from '@/plugin/tweb/uiPanelSlots';
 import appDownloadManager, {DownloadBlob} from '@lib/appDownloadManager';
 import {canEditMessageMediaWithEditor, getEditMediaLangKey, getOpenMediaPayload, getSourceSize} from './editMessageMedia';
 import pause from '@helpers/schedulers/pause';
@@ -1129,10 +1130,51 @@ export default class ChatInput {
     }
   }
 
-  private constructScheduledButton() {
-    this.btnScheduled = this.createButtonIcon('schedule btn-scheduled float hide', {noRipple: true, ariaLabel: 'ScheduledMessages'});
+  /** P5a UI slot `composer.actionButtons` (keyed first): plugin owns the composer side button, disabled falls back. */
+  private resolveComposerActionButton(key: string, fallback: () => HTMLElement | null): HTMLElement | null {
+    const builders: Record<string, () => HTMLElement | null> = {
+      emoji: () => this.buildEmojiToggleButton(),
+      gift: () => this.buildGiftButton(),
+      scheduled: () => this.buildScheduledButton(),
+      replyMarkup: () => this.buildReplyMarkupToggleButton()
+    };
+    const resolution = resolveKeyedSlotNode('composer.actionButtons', key, {
+      hostComponents: {
+        composerActionButton: (props: Record<string, any>) => {
+          const button = String(props?.button ?? props?.key ?? '');
+          return builders[button]?.() ?? null;
+        }
+      }
+    });
+    if(resolution.found) return resolution.node as HTMLElement | null;
+    return fallback();
+  }
 
-    attachClickEvent(this.btnScheduled, (e) => {
+  private buildEmojiToggleButton(): HTMLElement {
+    return this.createButtonIcon('smile toggle-emoticons', {noRipple: true, ariaLabel: 'Emoji'});
+  }
+
+  private buildGiftButton(): HTMLElement {
+    return this.createButtonIcon('gift toggle-send-gift float hide', {
+      noRipple: true,
+      ariaLabel: 'Chat.Menu.SendGift'
+    });
+  }
+
+  private buildScheduledButton(): HTMLElement {
+    return this.createButtonIcon('schedule btn-scheduled float hide', {noRipple: true, ariaLabel: 'ScheduledMessages'});
+  }
+
+  private buildReplyMarkupToggleButton(): HTMLElement {
+    return this.createButtonIcon('botcom toggle-reply-markup float hide', {noRipple: true, ariaLabel: 'General.Keyboard'});
+  }
+
+  private constructScheduledButton() {
+    const btnScheduled = this.resolveComposerActionButton('scheduled', () => this.buildScheduledButton()) as HTMLButtonElement | null;
+    this.btnScheduled = btnScheduled;
+    if(!btnScheduled) return;
+
+    attachClickEvent(btnScheduled, (e) => {
       this.appImManager.openScheduled(this.chat.peerId);
     }, {listenerSetter: this.listenerSetter});
 
@@ -1141,7 +1183,7 @@ export default class ChatInput {
         return;
       }
 
-      this.btnScheduled.classList.remove('hide');
+      btnScheduled.classList.remove('hide');
     });
 
     this.listenerSetter.add(rootScope)('scheduled_delete', ({peerId}) => {
@@ -1150,23 +1192,24 @@ export default class ChatInput {
       }
 
       this.managers.appMessagesManager.getScheduledMessages(this.chat.peerId).then((value) => {
-        this.btnScheduled.classList.toggle('hide', !value.length);
+        btnScheduled.classList.toggle('hide', !value.length);
       });
     });
   }
 
   private constructReplyMarkup() {
-    this.btnToggleReplyMarkup = this.createButtonIcon('botcom toggle-reply-markup float hide', {noRipple: true, ariaLabel: 'General.Keyboard'});
+    const btnToggleReplyMarkup = this.resolveComposerActionButton('replyMarkup', () => this.buildReplyMarkupToggleButton()) as HTMLButtonElement | null;
+    this.btnToggleReplyMarkup = btnToggleReplyMarkup;
     this.replyKeyboard = new ReplyKeyboard({
       appendTo: this.chatInput,
       listenerSetter: this.listenerSetter,
       managers: this.managers,
-      btnHover: this.btnToggleReplyMarkup,
+      btnHover: btnToggleReplyMarkup ?? document.createElement('button'),
       chatInput: this,
       middleware: this.middlewareHelper.get()
     });
     this.listenerSetter.add(this.replyKeyboard)('open', () => {
-      this.btnToggleReplyMarkup.classList.add('active');
+      this.btnToggleReplyMarkup?.classList.add('active');
       if(this.emoticonsUnderHeight) {
         this.emoticonsUnderHeight = 0;
         this.replyKeyboard.takeOverRoom();
@@ -1187,7 +1230,7 @@ export default class ChatInput {
       this.updateKeyboardPlaceholder();
     });
     this.listenerSetter.add(this.replyKeyboard)('close', () => {
-      this.btnToggleReplyMarkup.classList.remove('active');
+      this.btnToggleReplyMarkup?.classList.remove('active');
       this.updateReplyMarkupToggle();
       this.updateKeyboardPlaceholder();
     });
@@ -1465,13 +1508,12 @@ export default class ChatInput {
       this.replyInTopicOverlay.append(i18n('Chat.Input.ReplyToAnswer'));
     }
 
-    if(!this.excludeParts.emoticons) this.btnToggleEmoticons = this.createButtonIcon('smile toggle-emoticons', {noRipple: true, ariaLabel: 'Emoji'});
+    if(!this.excludeParts.emoticons) {
+      this.btnToggleEmoticons = this.resolveComposerActionButton('emoji', () => this.buildEmojiToggleButton()) as HTMLButtonElement;
+    }
 
-    this.btnSendGift = this.createButtonIcon('gift toggle-send-gift float hide', {
-      noRipple: true,
-      ariaLabel: 'Chat.Menu.SendGift'
-    });
-    attachClickEvent(this.btnSendGift, () => {
+    this.btnSendGift = this.resolveComposerActionButton('gift', () => this.buildGiftButton()) as HTMLButtonElement;
+    if(this.btnSendGift) attachClickEvent(this.btnSendGift, () => {
       this.stopDictationForHandOff();
       showSendGiftPopup({peerId: this.chat.peerId});
     }, {listenerSetter: this.listenerSetter});

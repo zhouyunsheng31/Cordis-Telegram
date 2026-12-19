@@ -122,7 +122,8 @@ import IS_CONFERENCE_CALL_SUPPORTED from '@environment/conferenceCallSupport';
 import IS_CALL_SUPPORTED from '@environment/callSupport';
 import {bindManagersToSession} from '@lib/accounts/bindManagersToAccount';
 import verifyMenuItem from '@helpers/verifyMenuItem';
-import {pickKeyedSlotValue} from '@/plugin/tweb/uiPanelSlots';
+import {pickKeyedSlotValue, resolveKeyedSlotNode} from '@/plugin/tweb/uiPanelSlots';
+import {resolveSlotFirstNode} from '@/plugin/tweb/uiSlotsBridge';
 import {isWalletAvailable, isWalletReleased} from '@lib/wallet/release';
 
 
@@ -143,7 +144,7 @@ export class AppSidebarLeft extends SidebarSlider {
   protected declare managers: TabManagers;
   private chatListContainer: HTMLElement;
   private buttonsContainer: HTMLElement;
-  private toolsBtn: HTMLElement;
+  private toolsBtn?: HTMLElement;
   private backBtn: HTMLButtonElement;
   public inputSearch: InputSearch;
 
@@ -151,7 +152,7 @@ export class AppSidebarLeft extends SidebarSlider {
   private totalNotificationsCount: HTMLSpanElement;
   public rect: DOMRect;
 
-  private newBtnMenu: HTMLElement;
+  private newBtnMenu?: HTMLElement;
 
   private searchGroups: {[k in 'contacts' | 'globalContacts' | 'messages' | 'people' | 'recent']: SearchGroup} = {} as any;
   public searchSuper: AppSearchSuper;
@@ -166,7 +167,7 @@ export class AppSidebarLeft extends SidebarSlider {
   private disarmSearchOpening: () => void;
   private searchTriggerWhenCollapsed: HTMLElement;
 
-  private updateBtn: HTMLElement;
+  private updateBtn?: HTMLElement;
   private hasUpdate: boolean;
 
   private onResize: () => void;
@@ -190,13 +191,15 @@ export class AppSidebarLeft extends SidebarSlider {
     this.backBtn = this.sidebarEl.querySelector('.sidebar-back-button') as HTMLButtonElement;
     this.backBtn.setAttribute('aria-label', I18n.format('StarsRating.Back', true));
 
-    this.toolsBtn = this.createToolsMenu();
-    this.toolsBtn.classList.add('sidebar-tools-button');
-    this.toolsBtn.setAttribute('role', 'button');
-    if(Modes.a11y) this.toolsBtn.tabIndex = 0;
+    this.toolsBtn = this.resolveHeaderAction('tools', () => this.createToolsMenu()) ?? undefined;
+    if(this.toolsBtn) {
+      this.toolsBtn.classList.add('sidebar-tools-button');
+      this.toolsBtn.setAttribute('role', 'button');
+      if(Modes.a11y) this.toolsBtn.tabIndex = 0;
+    }
     this.totalNotificationsCount = createBadge('span', 20, 'primary');
     this.totalNotificationsCount.classList.add('sidebar-tools-button-notifications');
-    this.toolsBtn.append(this.totalNotificationsCount);
+    this.toolsBtn?.append(this.totalNotificationsCount);
 
     const [allNotificationsCount, setAllNotificationsCount] = createSignal(0);
     const mainMiddleware = this.middlewareHelper.get();
@@ -225,28 +228,15 @@ export class AppSidebarLeft extends SidebarSlider {
       setBadgeCount(this.totalNotificationsCount, count);
     });
 
-    this.backBtn.parentElement.insertBefore(this.toolsBtn, this.backBtn);
+    if(this.toolsBtn) this.backBtn.parentElement.insertBefore(this.toolsBtn, this.backBtn);
 
     this.buttonsContainer = this.backBtn.parentElement;
 
-    this.newBtnMenu = this.createNewChatsMenuButton();
-    sidebarHeader.nextElementSibling.append(this.newBtnMenu);
+    this.newBtnMenu = this.resolveNewChatButton() ?? undefined;
+    if(this.newBtnMenu) sidebarHeader.nextElementSibling.append(this.newBtnMenu);
 
-    this.updateBtn = document.createElement('div');
-    this.updateBtn.className = 'btn-circle rp btn-corner z-depth-1 btn-update is-hidden';
-    this.updateBtn.tabIndex = -1;
-    ripple(this.updateBtn);
-    this.updateBtn.append(i18n('Update'));
-
-    attachClickEvent(this.updateBtn, () => {
-      if(this.updateBtn.classList.contains('is-hidden')) {
-        return;
-      }
-
-      appNavigationController.reload();
-    });
-
-    sidebarHeader.nextElementSibling.append(this.updateBtn);
+    this.updateBtn = this.resolveHeaderAction('update', () => this.buildUpdateButton()) ?? undefined;
+    if(this.updateBtn) sidebarHeader.nextElementSibling.append(this.updateBtn);
 
     // Ahead of the listener below: the first focus of an open search says how it was entered.
     this.inputSearch.input.addEventListener('focus', (e) => {
@@ -282,12 +272,14 @@ export class AppSidebarLeft extends SidebarSlider {
 
     let statusMiddlewareHelper: MiddlewareHelper, fireOnNew: boolean;
     const premiumMiddlewareHelper = this.getMiddleware().create();
-    const statusBtnIcon = ButtonIcon(' sidebar-emoji-status', {noRipple: true, ariaLabel: 'SetAsEmojiStatus'});
+    const statusBtnIcon = this.resolveHeaderAction('emojiStatus', () =>
+      ButtonIcon(' sidebar-emoji-status', {noRipple: true, ariaLabel: 'SetAsEmojiStatus'})) as HTMLButtonElement | null;
 
-    const lockButton = createLockButton();
-    const newsToggle = createNewsHeaderToggle({onOpen: () => this.openNews()});
+    const lockButtonElement = this.resolveHeaderAction('lock', () => createLockButton().element);
+    const newsToggle = this.resolveHeaderAction('newsToggle', () =>
+      createNewsHeaderToggle({onOpen: () => this.openNews()}));
 
-    attachClickEvent(statusBtnIcon, () => {
+    if(statusBtnIcon) attachClickEvent(statusBtnIcon, () => {
       openEmojiStatusPicker({
         managers: bindManagersToSession(this.managers),
         anchorElement: statusBtnIcon,
@@ -300,6 +292,7 @@ export class AppSidebarLeft extends SidebarSlider {
     const wrapStatus = async(middleware: Middleware) => {
       const user = apiManagerProxy.getUser(rootScope.myId.toUserId());
       const emojiStatus = user.emoji_status as EmojiStatus.emojiStatus;
+      if(!statusBtnIcon) return;
       if(!emojiStatus) {
         statusBtnIcon.replaceChildren();
         replaceButtonIcon(statusBtnIcon, 'star');
@@ -366,14 +359,14 @@ export class AppSidebarLeft extends SidebarSlider {
       appDialogsManager.resizeStoriesList?.();
     };
 
-    this.inputSearch.container.after(newsToggle);
+    if(newsToggle) this.inputSearch.container.after(newsToggle);
 
     const toggleRightButtons = (isPremium: boolean, isUsingPasscode: boolean) => {
-      if(isPremium) sidebarHeader.append(statusBtnIcon);
-      else statusBtnIcon.remove();
+      if(isPremium && statusBtnIcon) sidebarHeader.append(statusBtnIcon);
+      else statusBtnIcon?.remove();
 
-      if(isUsingPasscode) sidebarHeader.append(lockButton.element);
-      else lockButton.element.remove();
+      if(isUsingPasscode && lockButtonElement) sidebarHeader.append(lockButtonElement);
+      else lockButtonElement?.remove();
     };
 
     appImManager.addEventListener('premium_toggle', onPremium);
@@ -406,8 +399,8 @@ export class AppSidebarLeft extends SidebarSlider {
             this.hasUpdate = true;
             clearInterval(checkUpdateInterval);
 
-            if(!this.newBtnMenu.classList.contains('is-hidden')) {
-              this.updateBtn.classList.remove('is-hidden');
+            if(this.newBtnMenu && !this.newBtnMenu.classList.contains('is-hidden')) {
+              this.updateBtn?.classList.remove('is-hidden');
             }
           }
         })
@@ -456,7 +449,7 @@ export class AppSidebarLeft extends SidebarSlider {
       const animatedMenuIcon = this.buttonsContainer.firstElementChild as HTMLElement;
       createEffect(() => {
         const showBack = foldersSidebarShown() || isLeftSearchActive();
-        this.toolsBtn.classList.toggle('is-visible', !showBack);
+        this.toolsBtn?.classList.toggle('is-visible', !showBack);
         this.backBtn.classList.toggle('is-visible', showBack);
         animatedMenuIcon.classList.toggle('state-back', showBack);
       });
@@ -1162,6 +1155,49 @@ export class AppSidebarLeft extends SidebarSlider {
     }];
   }
 
+  /** P5a UI slot `sidebar.header.actions` (keyed first): plugin owns the header action, disabled falls back. */
+  private resolveHeaderAction(key: string, fallback: () => HTMLElement | null): HTMLElement | null {
+    const resolution = resolveKeyedSlotNode('sidebar.header.actions', key, {
+      hostComponents: {
+        sidebarHeaderAction: (props: Record<string, any>) => {
+          const action = String(props?.action ?? props?.key ?? '');
+          return action === key ? fallback() : null;
+        }
+      }
+    });
+    if(resolution.found) return resolution.node as HTMLElement | null;
+    return fallback();
+  }
+
+  /** P5a UI slot `sidebar.newChatButton` (first): plugin owns the new chat menu button. */
+  private resolveNewChatButton(): HTMLElement | null {
+    const resolution = resolveSlotFirstNode('sidebar.newChatButton', {
+      hostComponents: {
+        sidebarNewChatButton: () => this.createNewChatsMenuButton()
+      }
+    });
+    if(resolution) return resolution.node as HTMLElement | null;
+    return this.createNewChatsMenuButton();
+  }
+
+  private buildUpdateButton(): HTMLElement {
+    const updateBtn = document.createElement('div');
+    updateBtn.className = 'btn-circle rp btn-corner z-depth-1 btn-update is-hidden';
+    updateBtn.tabIndex = -1;
+    ripple(updateBtn);
+    updateBtn.append(i18n('Update'));
+
+    attachClickEvent(updateBtn, () => {
+      if(updateBtn.classList.contains('is-hidden')) {
+        return;
+      }
+
+      appNavigationController.reload();
+    });
+
+    return updateBtn;
+  }
+
   private createNewChatsMenuButton() {
     const btnMenu = ButtonMenuToggle({
       direction: 'top-left',
@@ -1760,8 +1796,8 @@ export class AppSidebarLeft extends SidebarSlider {
           cleanup();
           hideNewBtnMenuTimeout = window.setTimeout(() => {
             hideNewBtnMenuTimeout = 0;
-            this.newBtnMenu.classList.remove('is-hidden');
-            this.hasUpdate && this.updateBtn.classList.remove('is-hidden');
+            this.newBtnMenu?.classList.remove('is-hidden');
+            this.hasUpdate && this.updateBtn?.classList.remove('is-hidden');
           }, 150);
         }
 
@@ -1772,8 +1808,8 @@ export class AppSidebarLeft extends SidebarSlider {
     transition(0);
 
     const onFocus = () => {
-      this.newBtnMenu.classList.add('is-hidden');
-      this.updateBtn.classList.add('is-hidden');
+      this.newBtnMenu?.classList.add('is-hidden');
+      this.updateBtn?.classList.add('is-hidden');
 
       const navigationType: NavigationItem['type'] = 'global-search';
       if(!IS_MOBILE_SAFARI && !appNavigationController.findItemByType(navigationType)) {
@@ -1851,7 +1887,7 @@ export class AppSidebarLeft extends SidebarSlider {
           !this.inputSearch.container.contains(focused) && !searchContainer.contains(focused);
       };
       if(Modes.a11y && enteredWithKeyboard && !claimed()) {
-        focusWhenSettled(this.toolsBtn, () => !claimed());
+        if(this.toolsBtn) focusWhenSettled(this.toolsBtn, () => !claimed());
       } else if(Modes.a11y && claimed()) {
         // * the focus the search was left for, outside it (Tab went on into the center column), stays
         // * there: Escape closes the search through the navigation, whose pop blurs whatever holds the focus

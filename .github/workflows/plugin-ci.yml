@@ -47,6 +47,8 @@ jobs:
       - name: Plugin kernel test suite
         run: |
           pnpm exec vitest run \
+            src/tests/pluginP5aUI.test.tsx \
+            src/tests/pluginP5a.test.tsx \
             src/tests/pluginP4b.test.tsx \
             src/tests/pluginP3b.test.tsx \
             src/tests/pluginP3a.test.tsx \

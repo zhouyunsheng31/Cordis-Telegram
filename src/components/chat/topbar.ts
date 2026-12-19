@@ -161,8 +161,50 @@ export default class ChatTopbar {
     });
   }
 
+  private createBackButton(): HTMLElement {
+    const backIcon = this.chat.isPreview ? 'close' : 'left';
+    return ButtonIcon(`${backIcon} sidebar-close-button`, {noRipple: true, ariaLabel: 'Close'});
+  }
+
+  private createCallButton(): HTMLElement {
+    return ButtonIcon('phone', {ariaLabel: 'Call'});
+  }
+
+  private createGroupCallButton(): HTMLElement {
+    return ButtonIcon('videochat', {ariaLabel: 'PeerInfo.Action.VoiceChat'});
+  }
+
+  private createGroupCallMenuButton(): HTMLElement {
+    return ButtonMenuToggle({
+      buttonOptions: {ariaLabel: 'PeerInfo.Action.VoiceChat'},
+      listenerSetter: this.listenerSetter,
+      direction: 'bottom-left',
+      buttons: [{
+        icon: 'videochat',
+        text: 'Rtmp.Topbar.StartVideoChat',
+        onClick: this.onJoinGroupCallClick
+      }, {
+        icon: 'link',
+        text: 'Rtmp.Topbar.StreamWith',
+        onClick: () => {
+          showRtmpStartStreamPopup({peerId: this.peerId});
+        },
+        verify: () => IS_LIVE_STREAM_SUPPORTED
+      }],
+      icon: 'videochat'
+    });
+  }
+
   private createTopbarToolDefault(button: string): HTMLElement | null {
     switch(button) {
+      case 'back':
+        return this.createBackButton();
+      case 'call':
+        return this.createCallButton();
+      case 'groupCall':
+        return this.createGroupCallButton();
+      case 'groupCallMenu':
+        return this.createGroupCallMenuButton();
       case 'search':
         return ButtonIcon('search', {ariaLabel: 'Search'});
       case 'logFilters':
@@ -183,7 +225,7 @@ export default class ChatTopbar {
     const hostComponents = {
       chatTopbarButton: (props: Record<string, any>) => {
         const key = typeof props?.button === 'string' ? props.button : '';
-        if(key !== 'search' && key !== 'logFilters' && key !== 'more') return null;
+        if(!['back', 'call', 'groupCall', 'groupCallMenu', 'search', 'logFilters', 'more'].includes(key)) return null;
         return this.createTopbarToolDefault(key);
       }
     };
@@ -197,9 +239,8 @@ export default class ChatTopbar {
     this.container.classList.add('sidebar-header', 'topbar', 'hide');
     this.container.dataset.floating = '0';
 
-    const backIcon = this.chat.isPreview ? 'close' : 'left';
-    this.btnBack = ButtonIcon(`${backIcon} sidebar-close-button`, {noRipple: true, ariaLabel: 'Close'});
-    if(!this.chat.isPreview) {
+    this.btnBack = this.createSlottedTopbarTool('back') as HTMLButtonElement;
+    if(this.btnBack && !this.chat.isPreview) {
       this.btnBackBadge = createBadge('span', 20, 'primary');
       this.btnBackBadge.classList.add('back-unread-badge');
       this.btnBack.append(this.btnBackBadge);
@@ -262,7 +303,7 @@ export default class ChatTopbar {
     // translation / action bar) are built so the rest of the JS can call methods on
     // them, but never attached to the live DOM tree. They sit detached, so nothing
     // visible leaks into the popup.
-    this.chatInfoContainer.append(this.btnBack, this.chatInfo);
+    this.chatInfoContainer.append(...[this.btnBack, this.chatInfo].filter(Boolean));
     if(!this.chat.isPreview) this.chatInfoContainer.append(this.chatUtils);
     this.container.append(this.chatInfoContainer);
 
@@ -325,7 +366,7 @@ export default class ChatTopbar {
       this.chat.pop();
     };
 
-    attachClickEvent(this.btnBack, onBtnBackClick, {listenerSetter: this.listenerSetter});
+    if(this.btnBack) attachClickEvent(this.btnBack, onBtnBackClick, {listenerSetter: this.listenerSetter});
   }
 
   private pushButtonToVerify(element: HTMLElement, verify: ButtonToVerify['verify']) {
@@ -996,28 +1037,11 @@ export default class ChatTopbar {
     // produced a throwaway plate (rendered, listened, then destroyed on the
     // first peer change) whose `isStatic` was decided before the chat had a type.
 
-    this.btnCall = ButtonIcon('phone', {ariaLabel: 'Call'});
-    this.btnGroupCall = ButtonIcon('videochat', {ariaLabel: 'PeerInfo.Action.VoiceChat'});
-    this.btnGroupCallMenu = ButtonMenuToggle({
-      buttonOptions: {ariaLabel: 'PeerInfo.Action.VoiceChat'},
-      listenerSetter: this.listenerSetter,
-      direction: 'bottom-left',
-      buttons: [{
-        icon: 'videochat',
-        text: 'Rtmp.Topbar.StartVideoChat',
-        onClick: this.onJoinGroupCallClick
-      }, {
-        icon: 'link',
-        text: 'Rtmp.Topbar.StreamWith',
-        onClick: () => {
-          showRtmpStartStreamPopup({peerId: this.peerId});
-        },
-        verify: () => IS_LIVE_STREAM_SUPPORTED
-      }],
-      icon: 'videochat'
-    });
-    this.attachClickEvent(this.btnCall, this.onCallClick.bind(this, 'voice'));
-    this.attachClickEvent(this.btnGroupCall, this.onJoinGroupCallClick);
+    this.btnCall = this.createSlottedTopbarTool('call') as HTMLButtonElement;
+    this.btnGroupCall = this.createSlottedTopbarTool('groupCall') as HTMLButtonElement;
+    this.btnGroupCallMenu = this.createSlottedTopbarTool('groupCallMenu') as HTMLElement;
+    if(this.btnCall) this.attachClickEvent(this.btnCall, this.onCallClick.bind(this, 'voice'));
+    if(this.btnGroupCall) this.attachClickEvent(this.btnGroupCall, this.onJoinGroupCallClick);
 
     this.listenerSetter.add(rootScope)('welcome_message_new', (message) => {
       if(message.peerId === this.peerId) void this.updateWelcomeMoreButton();
@@ -1490,7 +1514,7 @@ export default class ChatTopbar {
     }
 
     this.backIcon = icon;
-    replaceButtonIcon(this.btnBack, icon);
+    if(this.btnBack) replaceButtonIcon(this.btnBack, icon);
   }
 
   public async setTitleManual(count?: number) {

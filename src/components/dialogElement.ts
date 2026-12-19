@@ -30,6 +30,7 @@ import {setRollingText} from '@components/animatedCounter';
 import {createUniqueId} from 'solid-js';
 
 import {hotReloadGuard} from '@lib/solidjs/hotReloadGuardProvider';
+import {resolveKeyedSlotNode} from '@/plugin/tweb/uiPanelSlots';
 
 export const DIALOG_LIST_ELEMENT_TAG = 'A';
 
@@ -428,6 +429,27 @@ export class DialogElement {
     this.dom.listEl.remove();
   }
 
+  /**
+   * P5a UI slot `dialog.badges` (keyed first): the winning contribution builds
+   * the badge through the `dialogBadge` host component; disabled/missing
+   * plugins fall back to the original builder, `null` hides the badge.
+   */
+  private resolveBadgeNode(key: string, fallback: () => HTMLElement): HTMLElement | null {
+    const data = this.dom?.containerEl?.dataset;
+    const resolution = resolveKeyedSlotNode('dialog.badges', key, {
+      peerId: data?.peerId,
+      threadId: data?.threadId ? +data.threadId : undefined,
+      hostComponents: {
+        dialogBadge: (props: Record<string, any>) => {
+          const badgeKey = String(props?.badge ?? props?.key ?? '');
+          return badgeKey === key ? fallback() : null;
+        }
+      }
+    });
+    if(resolution.found) return resolution.node as HTMLElement | null;
+    return fallback();
+  }
+
   public setMuted(isMuted: boolean, transitionDuration = 0) {
     const {dom} = this;
     const wasMuted = dom.listEl.classList.contains('is-muted') &&
@@ -437,8 +459,11 @@ export class DialogElement {
     }
 
     if(isMuted && !dom.mutedIcon) {
-      dom.mutedIcon = Icon('nosound_filled', 'dialog-muted-icon');
-      dom.titleSpanContainer.append(dom.mutedIcon);
+      const mutedIcon = this.resolveBadgeNode('muted', () => Icon('nosound_filled', 'dialog-muted-icon'));
+      if(mutedIcon) {
+        dom.mutedIcon = mutedIcon;
+        dom.titleSpanContainer.append(mutedIcon);
+      }
     }
 
     SetTransition({
@@ -461,81 +486,126 @@ export class DialogElement {
   public createTimePill() {
     if(this.dom.timePill) return;
     const {lastTimeSpan} = this.dom;
-    const pill = this.dom.timePill = document.createElement('span');
-    pill.className = 'dialog-time-pill';
-    lastTimeSpan.replaceWith(pill);
-    pill.append(Icon('pin_status_filled', 'dialog-time-pill-pin'), lastTimeSpan);
+    const parent = lastTimeSpan.parentNode;
+    const next = lastTimeSpan.nextSibling;
+    const pill = this.resolveBadgeNode('pinnedTime', () => {
+      const element = document.createElement('span');
+      element.className = 'dialog-time-pill';
+      element.append(Icon('pin_status_filled', 'dialog-time-pill-pin'), lastTimeSpan);
+      return element;
+    });
+    if(!pill) return;
+    this.dom.timePill = pill;
+    if(parent) parent.insertBefore(pill, next);
+    else lastTimeSpan.replaceWith(pill);
   }
 
   public createSortableIcon() {
     if(this.dom.sortableIcon) return;
-    const icon = this.dom.sortableIcon = createRowSortableIcon();
+    const icon = this.resolveBadgeNode('pinnedSortable', () => createRowSortableIcon());
+    if(!icon) return;
+    this.dom.sortableIcon = icon;
     this.dom.listEl.append(icon);
   }
 
   public createUnreadBadge() {
     if(this.dom.unreadBadge) return;
-    const badge = this.dom.unreadBadge = document.createElement('div');
-    badge.className = `dialog-subtitle-badge badge badge-${BADGE_SIZE} dialog-subtitle-badge-unread`;
+    const badge = this.resolveBadgeNode('unread', () => {
+      const element = document.createElement('div');
+      element.className = `dialog-subtitle-badge badge badge-${BADGE_SIZE} dialog-subtitle-badge-unread`;
+      return element;
+    });
+    if(!badge) return;
+    this.dom.unreadBadge = badge;
     this.dom.subtitleEl.append(badge);
   }
 
   public createUnreadAvatarBadge() {
     if(this.dom.unreadAvatarBadge) return;
-    const badge = this.dom.unreadAvatarBadge = document.createElement('div');
-    badge.className = `dialog-subtitle-badge badge badge-${BADGE_SIZE} avatar-badge`;
+    const badge = this.resolveBadgeNode('unreadAvatar', () => {
+      const element = document.createElement('div');
+      element.className = `dialog-subtitle-badge badge badge-${BADGE_SIZE} avatar-badge`;
+      return element;
+    });
+    if(!badge) return;
+    this.dom.unreadAvatarBadge = badge;
     this.dom.listEl.append(badge);
   }
 
   public createMentionsBadge() {
     if(this.dom.mentionsBadge) return;
-    const badge = this.dom.mentionsBadge = document.createElement('div');
-    badge.className = `dialog-subtitle-badge badge badge-${BADGE_SIZE} mention mention-badge dialog-subtitle-badge-mention`;
-    badge.innerText = '@';
+    const badge = this.resolveBadgeNode('mentions', () => {
+      const element = document.createElement('div');
+      element.className = `dialog-subtitle-badge badge badge-${BADGE_SIZE} mention mention-badge dialog-subtitle-badge-mention`;
+      element.innerText = '@';
+      return element;
+    });
+    if(!badge) return;
+    this.dom.mentionsBadge = badge;
     this.dom.subtitleEl.append(badge);
   }
 
   public createReactionsBadge() {
     if(this.dom.reactionsBadge) return;
-    const badge = this.dom.reactionsBadge = document.createElement('div');
-    badge.className = `dialog-subtitle-badge badge badge-${BADGE_SIZE} reaction-badge dialog-subtitle-badge-reaction`;
-    badge.append(Icon('reactions_filled'));
+    const badge = this.resolveBadgeNode('reactions', () => {
+      const element = document.createElement('div');
+      element.className = `dialog-subtitle-badge badge badge-${BADGE_SIZE} reaction-badge dialog-subtitle-badge-reaction`;
+      element.append(Icon('reactions_filled'));
+      return element;
+    });
+    if(!badge) return;
+    this.dom.reactionsBadge = badge;
     this.dom.subtitleEl.append(badge);
   }
 
   public createGramBadge() {
     if(this.dom.gramBadge) return;
-    const badge = this.dom.gramBadge = document.createElement('div');
-    badge.className = `dialog-subtitle-badge badge badge-${BADGE_SIZE} dialog-subtitle-badge-gram`;
-    const label = i18n('Wallet.ChatList.UnreadTransfer');
-    label.classList.add('sr-only');
-    badge.append(Icon('gram_filled'), label);
+    const badge = this.resolveBadgeNode('gram', () => {
+      const element = document.createElement('div');
+      element.className = `dialog-subtitle-badge badge badge-${BADGE_SIZE} dialog-subtitle-badge-gram`;
+      const label = i18n('Wallet.ChatList.UnreadTransfer');
+      label.classList.add('sr-only');
+      element.append(Icon('gram_filled'), label);
+      return element;
+    });
+    if(!badge) return;
+    this.dom.gramBadge = badge;
     this.dom.subtitleEl.append(badge);
   }
 
   public createPollVotesBadge() {
     if(this.dom.pollVotesBadge) return;
-    const badge = this.dom.pollVotesBadge = document.createElement('div');
-    badge.className = `dialog-subtitle-badge badge badge-${BADGE_SIZE} poll-vote-badge dialog-subtitle-badge-pollvote`;
-    badge.append(Icon('poll'));
+    const badge = this.resolveBadgeNode('pollVotes', () => {
+      const element = document.createElement('div');
+      element.className = `dialog-subtitle-badge badge badge-${BADGE_SIZE} poll-vote-badge dialog-subtitle-badge-pollvote`;
+      element.append(Icon('poll'));
+      return element;
+    });
+    if(!badge) return;
+    this.dom.pollVotesBadge = badge;
     this.dom.subtitleEl.append(badge);
   }
 
   public createBotAppButton() {
     if(this.dom.botAppButton) return;
-    const button = this.dom.botAppButton = Button(
-      `dialog-subtitle-badge badge badge-${BADGE_SIZE} btn-color-primary dialog-subtitle-badge-bot-app`,
-      {text: 'Open', noRipple: true, asDiv: !Modes.a11y}
-    );
-    const {titleSpan} = this.dom;
-    titleSpan.id ||= createUniqueId();
-    button.setAttribute('aria-describedby', titleSpan.id);
-    button.dataset.dialogListAction = 'true';
-    button.addEventListener('click', (e) => {
-      cancelEvent(e);
-      const peerId = this.dom.listEl.dataset.peerId.toPeerId();
-      hotReloadGuard.appImManager.openWebApp({botId: peerId.toUserId(), main: true, peerId}).catch(noop);
+    const button = this.resolveBadgeNode('botApp', () => {
+      const element = Button(
+        `dialog-subtitle-badge badge badge-${BADGE_SIZE} btn-color-primary dialog-subtitle-badge-bot-app`,
+        {text: 'Open', noRipple: true, asDiv: !Modes.a11y}
+      );
+      const {titleSpan} = this.dom;
+      titleSpan.id ||= createUniqueId();
+      element.setAttribute('aria-describedby', titleSpan.id);
+      element.dataset.dialogListAction = 'true';
+      element.addEventListener('click', (e) => {
+        cancelEvent(e);
+        const peerId = this.dom.listEl.dataset.peerId.toPeerId();
+        hotReloadGuard.appImManager.openWebApp({botId: peerId.toUserId(), main: true, peerId}).catch(noop);
+      });
+      return element;
     });
+    if(!button) return;
+    this.dom.botAppButton = button;
     this.dom.subtitleEl.append(button);
   }
 

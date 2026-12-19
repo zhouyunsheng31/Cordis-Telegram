@@ -22,6 +22,7 @@ import {DEFAULT_PLUGIN_CONFIG, PLUGIN_STORAGE_KEY} from './config';
 import {getPluginsSearchParam} from './flags';
 import {APP_SERVICE_PLUGIN_IDS} from './services/defs';
 import {DOMAIN_PLUGIN_IDS} from './plugins/domains/ids';
+import {FINE_DOMAIN_PLUGIN_IDS} from './plugins/domains/fineIds';
 import {UI_PLUGIN_IDS} from './plugins/ui/ids';
 import {
   checkServiceAccess,
@@ -150,9 +151,10 @@ export type ConfigPreset = {
   bundles?: string[];
 };
 
-const ALL_BUILTIN_IDS = ['app-bridge', ...APP_SERVICE_PLUGIN_IDS, 'markdown', 'latex', 'a2ui', ...DOMAIN_PLUGIN_IDS, ...UI_PLUGIN_IDS];
+const ALL_BUILTIN_IDS = ['app-bridge', ...APP_SERVICE_PLUGIN_IDS, 'markdown', 'latex', 'a2ui', ...DOMAIN_PLUGIN_IDS, ...FINE_DOMAIN_PLUGIN_IDS, ...UI_PLUGIN_IDS];
 const RENDERER_IDS = ['markdown', 'latex', 'a2ui'];
 const DOMAIN_PLUGIN_ID_LIST = [...DOMAIN_PLUGIN_IDS];
+const FINE_DOMAIN_PLUGIN_ID_LIST = [...FINE_DOMAIN_PLUGIN_IDS];
 const UI_PLUGIN_ID_LIST = [...UI_PLUGIN_IDS];
 
 function disabledRows(ids: string[]): PluginConfigEntry[] {
@@ -175,7 +177,7 @@ export const PLUGIN_PROFILES: Record<string, ConfigPreset> = {
   },
   minimal: {
     description: 'P1 core domain services only; message renderer, P3a business-domain and UI slot plugins disabled.',
-    plugins: disabledRows([...RENDERER_IDS, ...DOMAIN_PLUGIN_ID_LIST, ...UI_PLUGIN_ID_LIST])
+    plugins: disabledRows([...RENDERER_IDS, ...DOMAIN_PLUGIN_ID_LIST, ...FINE_DOMAIN_PLUGIN_ID_LIST, ...UI_PLUGIN_ID_LIST])
   },
   vanilla: {
     description: 'Compatibility path: only the required app-bridge plugin stays on.',
@@ -199,6 +201,10 @@ export const PLUGIN_BUNDLES: Record<string, ConfigPreset> = {
   domains: {
     description: 'P3a business-domain services: media, stickers, search, stories, calls, notifications, drafts, filters, contacts.',
     plugins: enabledRows(DOMAIN_PLUGIN_ID_LIST)
+  },
+  'fine-domains': {
+    description: 'P5a fine-grained domain services: files, chats, messages, text, theme and index helpers.',
+    plugins: enabledRows(FINE_DOMAIN_PLUGIN_ID_LIST)
   },
   ui: {
     description: 'Built-in UI slot plugins (bubble metadata, composer toolbar, settings rows, theme tokens).',

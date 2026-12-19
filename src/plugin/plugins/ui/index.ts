@@ -21,6 +21,7 @@ import {
   popupClosePlugin
 } from './panels';
 import {settingsPluginCenterPlugin} from './pluginCenter';
+import {P5A_UI_PLUGINS} from './p5a';
 
 export const UI_PLUGINS: BuiltinPlugin[] = [
   ...BUBBLE_UI_PLUGINS,
@@ -28,7 +29,8 @@ export const UI_PLUGINS: BuiltinPlugin[] = [
   ...SETTINGS_UI_PLUGINS,
   ...THEME_UI_PLUGINS,
   ...PANEL_UI_PLUGINS,
-  settingsPluginCenterPlugin
+  settingsPluginCenterPlugin,
+  ...P5A_UI_PLUGINS
 ];
 
 // * keep UI_PLUGINS in the stable id order exposed to plans/tests
@@ -67,5 +69,6 @@ export {
   sidebarMenuDiscoveryPlugin,
   profileActionEditPlugin,
   profileActionMenuPlugin,
-  popupClosePlugin
+  popupClosePlugin,
+  P5A_UI_PLUGINS
 };

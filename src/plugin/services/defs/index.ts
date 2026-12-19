@@ -83,3 +83,5 @@ export type AppServiceMap = {
 
 export type AppServiceToken = keyof AppServiceMap;
 export type AppServiceOf<K extends AppServiceToken> = AppServiceMap[K];
+
+export * from './fine';

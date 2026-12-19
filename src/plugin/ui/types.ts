@@ -190,6 +190,34 @@ export type ThemeTokensSlotContext = UISlotContextBase & {
   baseColors: Record<string, string>;
 };
 
+export type DialogBadgesSlotContext = UISlotContextBase & {
+  key: string;
+  peerId?: any;
+  threadId?: number;
+  muted?: boolean;
+  unread?: boolean;
+};
+
+export type SidebarHeaderActionsSlotContext = UISlotContextBase & {
+  key: string;
+};
+
+export type ComposerActionButtonsSlotContext = UISlotContextBase & {
+  key: string;
+};
+
+export type PopupTitleSlotContext = UISlotContextBase & {
+  title?: any;
+};
+
+export type ProfileCloseButtonSlotContext = UISlotContextBase & {
+  isFirst?: boolean;
+};
+
+export type SettingsVersionButtonSlotContext = UISlotContextBase & {
+  experimentalOn?: boolean;
+};
+
 /**
  * Typed map of built-in slot contexts. Declaration merging can add custom
  * slots; `UISlotName` stays the union of built-in names for autocompletion.
@@ -215,6 +243,13 @@ export interface UISlotContexts {
   'profile.actions': ProfileActionsSlotContext;
   'popup.closeButton': PopupCloseButtonSlotContext;
   'theme.tokens': ThemeTokensSlotContext;
+  'dialog.badges': DialogBadgesSlotContext;
+  'sidebar.header.actions': SidebarHeaderActionsSlotContext;
+  'sidebar.newChatButton': UISlotContextBase;
+  'settings.versionButton': SettingsVersionButtonSlotContext;
+  'profile.closeButton': ProfileCloseButtonSlotContext;
+  'popup.title': PopupTitleSlotContext;
+  'composer.actionButtons': ComposerActionButtonsSlotContext;
 }
 
 export type UISlotName = keyof UISlotContexts;
@@ -396,5 +431,50 @@ export const BUILTIN_UI_SLOT_DEFINITIONS: readonly UISlotDefinition[] = [
     description: '主题 CSS 变量扩展（tokens：合并各贡献，高优先级覆盖低优先级）。',
     kind: 'tokens',
     contextFields: ['themeName', 'isNight', 'baseColors']
+  },
+  {
+    name: 'dialog.badges',
+    description: '会话列表项徽标（keyed first：unread/unreadAvatar/mentions/reactions/pollVotes/gram/botApp/muted/pinnedTime/pinnedSortable）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key', 'peerId', 'threadId', 'muted', 'unread']
+  },
+  {
+    name: 'sidebar.header.actions',
+    description: '左侧栏头部操作（keyed first：tools/update/emojiStatus/lock/newsToggle）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key']
+  },
+  {
+    name: 'sidebar.newChatButton',
+    description: '左侧栏新建会话菜单按钮（first：命中接管，未命中回落原按钮）。',
+    kind: 'first',
+    contextFields: []
+  },
+  {
+    name: 'settings.versionButton',
+    description: '设置页底部版本/实验功能按钮（first：命中接管，未命中回落原按钮）。',
+    kind: 'first',
+    contextFields: ['experimentalOn']
+  },
+  {
+    name: 'profile.closeButton',
+    description: '右侧资料/共享媒体面板关闭按钮（first：命中接管，未命中回落原按钮）。',
+    kind: 'first',
+    contextFields: ['isFirst']
+  },
+  {
+    name: 'popup.title',
+    description: '弹窗标题区域（first：命中接管，未命中回落原标题）。',
+    kind: 'first',
+    contextFields: ['title']
+  },
+  {
+    name: 'composer.actionButtons',
+    description: '输入栏侧边按钮（keyed first：emoji/gift/scheduled/replyMarkup）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key']
   }
 ];

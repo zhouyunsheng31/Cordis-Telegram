@@ -2,7 +2,7 @@
 
 > 仓库：`zhouyunsheng31/Cordis-Telegram`（原 `zhouyunsheng31/tweb`，fork 自 `morethanwords/tweb`，GPL-3.0）
 > 分支：`plugin-kernel`
-> 阶段：P0 已落地（Cordis 4 内核脚手架 + 20 个 app 服务桥 + 消息渲染扩展点 + Markdown/LaTeX/A2UI 三个示例插件 + 单元测试）；P1 服务缝已落地（9 个领域 Service Definition + 独立 `svc.*` Provider 插件 + `app-bridge` 兼容别名，详见 `docs/plugin-p1-services.md`）；P1.5 已落地（服务可见性三级 internal/trusted/external + Profile/Bundles/Patch 分层配置与 ResolvedPluginPlan + 事件三域，详见 `docs/plugin-p1.5-config-visibility.md`）；P2a 已落地（UI slot 协议/注册表/权限/Solid 绑定 + 12 个内置 UI 插件 + 测试，详见 `docs/plugin-p2a-ui-slots.md`）；P2b 已落地（外部插件最小运行时 P4a MVP：Host Adapter + Capability Broker + Worker/QuickJS 沙箱、外部 SDK v0、两个本地包示例与测试，详见 `docs/plugin-p2b-external-runtime.md`）；P3a 已落地（9 个真实业务领域服务插件 + 真实实现/降级 + UI 状态行联动，详见 `docs/plugin-p3a-domains.md`）；P3b 已落地（7 个代表性 UI 面板/弹窗区域拆为 14 个内置可启停 UI 插件 + 7 个新 UI slot，并新增插件中心/权限管理/本地包安装界面，详见 `docs/plugin-p3b-ui-panels-plugin-center.md`）；P4b 已落地（外部插件包与 KV 的 IndexedDB/localStorage 持久化、P3b slot 窄权限外部映射、SHA-256 + Ed25519 包校验与静态签名索引、真实生产构建 + Chromium E2E 与 CI 工作流，详见 `docs/plugin-p4b-ecosystem.md`）
+> 阶段：P0 已落地（Cordis 4 内核脚手架 + 20 个 app 服务桥 + 消息渲染扩展点 + Markdown/LaTeX/A2UI 三个示例插件 + 单元测试）；P1 服务缝已落地（9 个领域 Service Definition + 独立 `svc.*` Provider 插件 + `app-bridge` 兼容别名，详见 `docs/plugin-p1-services.md`）；P1.5 已落地（服务可见性三级 internal/trusted/external + Profile/Bundles/Patch 分层配置与 ResolvedPluginPlan + 事件三域，详见 `docs/plugin-p1.5-config-visibility.md`）；P2a 已落地（UI slot 协议/注册表/权限/Solid 绑定 + 12 个内置 UI 插件 + 测试，详见 `docs/plugin-p2a-ui-slots.md`）；P2b 已落地（外部插件最小运行时 P4a MVP：Host Adapter + Capability Broker + Worker/QuickJS 沙箱、外部 SDK v0、两个本地包示例与测试，详见 `docs/plugin-p2b-external-runtime.md`）；P3a 已落地（9 个真实业务领域服务插件 + 真实实现/降级 + UI 状态行联动，详见 `docs/plugin-p3a-domains.md`）；P3b 已落地（7 个代表性 UI 面板/弹窗区域拆为 14 个内置可启停 UI 插件 + 7 个新 UI slot，并新增插件中心/权限管理/本地包安装界面，详见 `docs/plugin-p3b-ui-panels-plugin-center.md`）；P4b 已落地（外部插件包与 KV 的 IndexedDB/localStorage 持久化、P3b slot 窄权限外部映射、SHA-256 + Ed25519 包校验与静态签名索引、真实生产构建 + Chromium E2E 与 CI 工作流，详见 `docs/plugin-p4b-ecosystem.md`）；P5.1 已落地（P5「完成插件化」第一批：28 个细粒度领域服务插件 + 27 个 UI 部件插件 + 7 个新 UI slot，内置 active 插件 49 → **104**，插件相关 15 个测试文件 220/220 通过，全量 tsc 0 error，vite build 成功，详见 `docs/plugin-p5a-finer-plugins.md` 与总计划 `docs/plugin-p5-plan.md`）
 > 参考：DeepSeek Harness（DSH，`deepseek-harness`，Cordis 4，约 440 个 package）、opencode（约 33 个 package，仅 transform/runtime hooks）
 
 ---
@@ -135,6 +135,15 @@ UI slot 协议/注册表套在 P1.5 可见性分级上，完整机制、slot/插
 - **真实构建修复 + E2E**：修复生产构建 worker 打包（`workerTransport.ts` 字面量 `new Worker(new URL(...))`；`quickjsEngine.ts` 静态导入 QuickJS FFI/Emscripten 消除 worker 循环 chunk/重复求值）；新增 `scripts/plugin-e2e.mjs`（真实 Chromium：boot/列表/启停/`?plugins=-ui.bubble.time`/`?plugins=0`/插件中心/word-count 安装授权执行/真实 IndexedDB 刷新恢复包+KV/URL 签名索引+P3b slot 门控），结果 `docs/plugin-p4b-e2e-results.json` 与截图；新增 `src/tests/pluginP4b.test.tsx` 11 条测试。
 - **CI**：`.github/workflows/plugin-ci.yml`（scss-types → 全量 tsc → 13 个插件相关 vitest 文件 → vite build → check-bundle）。
 - **验证**：`pluginP4b` 11/11 + 既有 12 个回归文件 190/190 = **201/201 通过**；全量 `tsc --noEmit` **0 error**；`vite build` 成功；真实 Chromium E2E 通过（49 内置插件、3 外部插件、0 page/console error）。
+
+### P5.1 已落地：细粒度领域服务与 UI 部件插件化（2026-12-19）
+
+P5（「完成插件化」）第一批，完整清单/配置/测试与边界见 **`docs/plugin-p5a-finer-plugins.md`**，总计划/验收标准/剩余清单见 **`docs/plugin-p5-plan.md`**：
+
+- **28 个细粒度领域服务插件（trusted，`svc.*`）**：`src/plugin/services/defs/fine.ts` 定义 `file.docs`/`file.photos`/`file.web`/`file.downloads`/`file.uploads`、`chat.rights`/`chat.communities`、`msg.utils`/`msg.reactions`/`msg.polls`/`msg.rich`/`msg.translation`、`privacy.rules`/`gift.utils`/`bots.util`/`inline.bots`/`attach.menu`/`news.core`/`pay.util`、`text.utils`/`emoji.text`/`theme.utils`/`ui.shortcuts`/`settings.search`、`peer.utils`/`dialog.utils`/`user.utils`/`search.index`；`src/plugin/domains/fine/{files,chats,messages,misc}.ts` 复用 tweb 真实 helpers（docs/photos/webFiles/webDocs/chats/communities/messages/reactions/polls/richMessage/privacy/gifts/payments/bots/inlineBots/attachMenuBots/news/peers/dialogs/users + 文本/Emoji/主题/快捷键/设置搜索/搜索索引/翻译）并加缓存、并发队列、去重、持久化、事件与安全降级；`src/plugin/plugins/domains/fine.ts` 提供 28 个 Provider 插件（order 60–87），`fine-domains` bundle，`minimal` 全禁用，`DEFAULT_PLUGIN_CONFIG` 自动追加。
+- **7 个新 UI slot + 27 个 UI 部件插件（external 声明式）**：`dialog.badges`（10 个会话列表徽标/置顶胶囊/拖动图标插件）、`sidebar.header.actions`（tools/update/emojiStatus/lock/newsToggle）、`sidebar.newChatButton`、`settings.versionButton`、`profile.closeButton`、`popup.title`、`composer.actionButtons`（emoji/gift/scheduled/replyMarkup）；扩展 `chat.topbar.tools`（back/call/groupCall/groupCallMenu）与 `settings.page`（devices）。接入点：`dialogElement.ts`、`sidebarLeft/index.ts`、`settings.tsx`、`sharedMedia.tsx`、`popups/indexTsx.tsx`、`topbar.ts`、`chat/input.ts`（原实现均为 fallback，按钮改为可空并有守卫；`show:false` 可隐藏）。
+- **测试/验证**：新增 `src/tests/pluginP5a.test.tsx`（13 条）与 `src/tests/pluginP5aUI.test.tsx`（6 条）；15 个插件相关测试文件 **220/220 通过**（P4b 基线 201 + 19）；全量 `tsc --noEmit` **0 error**；`vite build` 成功（`copyPublicDir:false`）+ `check-bundle-mangling` 通过；`docs/plugin-p5a-finer-plugins.md` / `docs/plugin-p5-plan.md` 落地。
+- **数字**：内置 active 插件 **104**（app-bridge 1 + P1 9 + 渲染器 3 + P3a 9 + P5.1 领域 28 + UI 54）；领域服务 token **46**（trusted）；UI slot **27**；P5.2–P5.5 阶段与剩余未拆清单在 `docs/plugin-p5-plan.md`。
 
 ---
 
@@ -478,6 +487,13 @@ renderers / ui.* (ui.chat.*, ui.composer.*, ui.sidebar.*, ui.popups.*, ...)
 - [x] P4b：外部插件包 + 私有 KV 持久化（IndexedDB/localStorage，配额重检/隔离/卸载清理/跨重启恢复）、P3b 新 UI slot 窄权限外部声明式映射、SHA-256 + WebCrypto Ed25519 验签、静态签名索引（本地/URL 注入、安装/更新/防降级/同版本冲突/新增权限重新授权/原子失败恢复/上一安全版本回滚/撤回同步）、生产 worker 构建修复、真实 Chromium E2E（`scripts/plugin-e2e.mjs` + 结果/截图）、CI 工作流与 11 条新测试（合计 201/201），详见 `docs/plugin-p4b-ecosystem.md`；仍无市场后端/自动更新/遥测。
 - [ ] P4c（可选）：市场/审核/配置同步后端、遥测开关；GPL 合规与 Telegram ToS 审查。
 - 未开放且 v0 永久禁止：任意网络、消息发送、聊天历史、联系人、账号 session、DOM 访问、插件互调/动态安装。
+
+### P5 — 完成插件化（总计划见 `docs/plugin-p5-plan.md`）
+- [x] P5.1（本批）：基础与领域服务全覆盖 —— 28 个细粒度领域服务插件（`svc.docs/photos/web-files/downloads/uploads/chat-rights/communities/message-utils/reactions/polls/rich-message/translation/privacy/gifts/bots/inline-bots/attach-menu/news/payments/text-utils/emoji-text/theme-utils/shortcuts/settings-search/peers/dialogs/users-util/search-index`）+ 7 个新 UI slot / 27 个 UI 部件插件（会话列表徽标、侧栏头部操作、输入栏侧边按钮、设置设备行/版本按钮、资料关闭按钮、弹窗标题、顶栏返回/通话）+ `fine-domains` bundle + `pluginP5a`/`pluginP5aUI` 19 条测试（合计 220/220）+ 全量 tsc/build 通过；文档 `docs/plugin-p5a-finer-plugins.md`、`docs/plugin-p5-plan.md`。
+- [ ] P5.2：消息渲染管线全覆盖（回复/转发头、媒体/贴纸、投票、Bot 键盘、dice、geo、网页预览、服务消息、回应/礼物/富消息等 bubble.* slot + 代码高亮/Instant View renderer；`MessageRenderContext` 扩展；约 24+12 蓝图条目）。
+- [ ] P5.3：UI 区域全覆盖（设置子页、弹窗体系 `ui.popups.*` 懒加载、媒体查看器/编辑器/PDF、emoticons 面板、stories viewer、calls/groupCall/rtmp、wallet/stars/gifts/premium、communities/forumTab/folderTags/news、wrappers、通知条等）。
+- [ ] P5.4：外部 SDK v1/示例/文档完善、按评审开放新 slot 窄权限、安全与性能预算验收、E2E 扩展。
+- [ ] P5.5：机器可统计 coverage（蓝图 ≈300 条全部 implemented/merged/dropped）、业务代码最小启动壳、全量 tsc/build/测试/真实浏览器 E2E 全绿并重新部署上线。
 
 ---
 

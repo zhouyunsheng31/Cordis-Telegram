@@ -3,7 +3,7 @@
 ## Telegram Web K
 Based on Webogram, patched and improved. Available for everyone here: https://web.telegram.org/k/
 
-### 插件化内核（P0 / P1 / P1.5 / P2a / P2b / P3a / P3b / P4b）
+### 插件化内核（P0 / P1 / P1.5 / P2a / P2b / P3a / P3b / P4b / P5.1）
 
 Cordis-Telegram（插件化 Telegram）在 `plugin-kernel` 分支引入 Cordis 4 插件内核，按 DSH 式「一切皆插件」把 tweb 逐步拆分为细粒度插件（蓝图约 300 个）。当前阶段：
 
@@ -15,12 +15,14 @@ Cordis-Telegram（插件化 Telegram）在 `plugin-kernel` 分支引入 Cordis 4
 - **P3a（业务领域服务插件）**：9 个真实领域服务插件（`svc.media` / `svc.stickers` / `svc.search` / `svc.stories` / `svc.calls` / `svc.notifications` / `svc.drafts` / `svc.filters` / `svc.contacts`），缓存/去重/并发/节流/状态机/持久化/失败降级，`ui.settings.domains` 状态行。
 - **P3b（UI 面板插件化 + 插件中心）**：7 个新 UI slot（`settings.subtab`/`settings.section`/`emoticons.tabs`/`chat.topbar.tools`/`sidebar.menu`/`profile.actions`/`popup.closeButton`）+ 14 个内置可启停 UI 插件；插件中心面板（状态/`ResolvedPluginPlan` 诊断/来源/启停持久化/重载/权限显式授予撤销/本地包安装卸载）。
 - **P4b（生态与可验证性）**：外部插件包（manifest+source）与私有 KV 持久化到 IndexedDB（降级 localStorage）并在重启恢复、配额重检、按插件隔离；P3b slot 按窄能力开放给外部声明式插件（默认拒绝/撤销失效/违规 schema 拒绝）；SHA-256 + WebCrypto Ed25519 验签与静态签名索引（本地/URL 注入、安装/更新/防降级/同版本冲突/新增权限重新授权/失败原子恢复/上一安全版本回滚/撤回同步）；修复生产 worker 打包并在真实 Chromium E2E 验证（`scripts/plugin-e2e.mjs`，结果/截图在 `docs/`）；CI 工作流 `.github/workflows/plugin-ci.yml`。
+- **P5.1（细粒度领域服务 + UI 部件，active 104 插件）**：按 P5「完成插件化」总计划（`docs/plugin-p5-plan.md`）继续细拆——28 个 trusted 领域服务插件（`svc.docs`/`svc.photos`/`svc.web-files`/`svc.downloads`/`svc.uploads`/`svc.chat-rights`/`svc.communities`/`svc.message-utils`/`svc.reactions`/`svc.polls`/`svc.rich-message`/`svc.translation`/`svc.privacy`/`svc.gifts`/`svc.bots`/`svc.inline-bots`/`svc.attach-menu`/`svc.news`/`svc.payments`/`svc.text-utils`/`svc.emoji-text`/`svc.theme-utils`/`svc.shortcuts`/`svc.settings-search`/`svc.peers`/`svc.dialogs`/`svc.users-util`/`svc.search-index`，复用真实 helpers + 缓存/队列/持久化/降级，`fine-domains` bundle）+ 7 个新 UI slot（`dialog.badges`/`sidebar.header.actions`/`sidebar.newChatButton`/`settings.versionButton`/`profile.closeButton`/`popup.title`/`composer.actionButtons`）与 27 个 external 声明式 UI 部件插件（会话列表徽标、侧栏头部操作、输入栏侧边按钮、设置页设备行/版本按钮、资料关闭按钮、弹窗标题、顶栏返回/通话），扩展 `chat.topbar.tools`/`settings.page`；默认全开与原界面一致、禁用/出错回落原实现、`show:false` 可隐藏；新增 `pluginP5a`/`pluginP5aUI` 19 条测试（插件相关 15 文件 220/220 通过），全量 `tsc --noEmit` 0 error、`vite build` 成功。
 
-文档：`docs/plugin-architecture.md`（总蓝图与阶段状态）、`docs/plugin-p1-services.md`（P1 服务定义、依赖图、配置与验证记录）、`docs/plugin-p1.5-config-visibility.md`、`docs/plugin-p2a-ui-slots.md`、`docs/plugin-p2b-external-runtime.md`（P2b 外部运行时架构、manifest/SDK、权限模型、限额、示例、安全边界与验证结果）、`docs/plugin-p3a-domains.md`、`docs/plugin-p3b-ui-panels-plugin-center.md`、`docs/plugin-p4b-ecosystem.md`（P4b 持久化/UI 权限/静态索引/构建与 E2E 结果）。
+文档：`docs/plugin-architecture.md`（总蓝图与阶段状态）、`docs/plugin-p1-services.md`（P1 服务定义、依赖图、配置与验证记录）、`docs/plugin-p1.5-config-visibility.md`、`docs/plugin-p2a-ui-slots.md`、`docs/plugin-p2b-external-runtime.md`（P2b 外部运行时架构、manifest/SDK、权限模型、限额、示例、安全边界与验证结果）、`docs/plugin-p3a-domains.md`、`docs/plugin-p3b-ui-panels-plugin-center.md`、`docs/plugin-p4b-ecosystem.md`（P4b 持久化/UI 权限/静态索引/构建与 E2E 结果）、`docs/plugin-p5-plan.md`（P5 总计划/验收/剩余清单）、`docs/plugin-p5a-finer-plugins.md`（P5.1 交付清单与验证）。
 
 测试：
 ```bash
-pnpm exec vitest run src/tests/pluginP4b.test.tsx src/tests/pluginP3b.test.tsx src/tests/pluginP3a.test.tsx \
+pnpm exec vitest run src/tests/pluginP5a.test.tsx src/tests/pluginP5aUI.test.tsx \
+  src/tests/pluginP4b.test.tsx src/tests/pluginP3b.test.tsx src/tests/pluginP3a.test.tsx \
   src/tests/pluginKernel.test.tsx src/tests/pluginServices.test.tsx src/tests/pluginP15.test.tsx \
   src/tests/pluginUI.test.tsx src/tests/pluginUIToolbar.test.ts \
   src/tests/pluginExternalSdk.test.ts src/tests/pluginExternalRuntime.test.tsx \

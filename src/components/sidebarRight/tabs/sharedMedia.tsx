@@ -1,5 +1,6 @@
 import {Component, createRoot} from 'solid-js';
 import {resolveKeyedSlotNode} from '@/plugin/tweb/uiPanelSlots';
+import {resolveSlotFirstNode} from '@/plugin/tweb/uiSlotsBridge';
 import rootScope, {BroadcastEvents} from '@lib/rootScope';
 import AppSearchSuper, {isCounterDrivenMediaTab, SearchSuperMediaCounters, SearchSuperMediaTab, SearchSuperMediaType, SearchSuperType} from '@components/appSearchSuper';
 import {getSharedMediaFilters, getSharedMediaInputFilter, SearchSuperMediaInputFilter} from '@components/sharedMediaFilters';
@@ -384,16 +385,25 @@ const SharedMedia: Component = () => {
 
   tab.container.classList.add('shared-media-container');
 
-  const newCloseBtn = Button('btn-icon sidebar-close-button', {noRipple: true, ariaLabel: 'Close'});
-  tab.closeBtn.replaceWith(newCloseBtn);
-  tab.closeBtn = newCloseBtn;
+  // * P5a UI slot `profile.closeButton`: plugin owns the panel close button.
+  const buildCloseButton = () => Button('btn-icon sidebar-close-button', {noRipple: true, ariaLabel: 'Close'});
+  const closeResolution = resolveSlotFirstNode('profile.closeButton', {
+    isFirst: tab.isFirst,
+    hostComponents: {profileCloseButton: buildCloseButton}
+  });
+  const newCloseBtn = (closeResolution ? closeResolution.node : buildCloseButton()) as HTMLElement | null;
+  let animatedCloseIcon: HTMLElement;
+  if(newCloseBtn) {
+    tab.closeBtn.replaceWith(newCloseBtn);
+    tab.closeBtn = newCloseBtn;
 
-  const animatedCloseIcon = document.createElement('div');
-  animatedCloseIcon.classList.add('animated-close-icon');
-  newCloseBtn.append(animatedCloseIcon);
+    animatedCloseIcon = document.createElement('div');
+    animatedCloseIcon.classList.add('animated-close-icon');
+    newCloseBtn.append(animatedCloseIcon);
 
-  if(tab.isFirst) {
-    animatedCloseIcon.classList.add('state-back');
+    if(tab.isFirst) {
+      animatedCloseIcon.classList.add('state-back');
+    }
   }
 
   const createTransitionContainer = () => {
@@ -626,7 +636,7 @@ const SharedMedia: Component = () => {
   };
 
   const setIsSharedMedia = (isSharedMedia: boolean) => {
-    animatedCloseIcon.classList.toggle('state-back', tab.isFirst || isSharedMedia);
+    animatedCloseIcon?.classList.toggle('state-back', tab.isFirst || isSharedMedia);
     tab.searchSuper.container.classList.toggle('is-full-viewport', isSharedMedia);
     tab.header.classList.toggle('hide-border', isSharedMedia);
 
@@ -666,7 +676,7 @@ const SharedMedia: Component = () => {
       transition(TitleIndex.Profile);
 
       if(!tab.isFirst) {
-        animatedCloseIcon.classList.remove('state-back');
+        animatedCloseIcon?.classList.remove('state-back');
         tab.container.classList.remove('header-filled');
       }
     } else if(!tab.scrollable.isHeavyAnimationInProgress) {

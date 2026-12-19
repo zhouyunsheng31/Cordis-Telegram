@@ -180,6 +180,10 @@ describe('P3b UI panel slots and built-in plugins', () => {
       gifs: 'ui.emoticons.tabs.media'
     });
     expect(pluginsByKey('chat.topbar.tools')).toEqual({
+      back: 'ui.chat.topbar.back',
+      call: 'ui.chat.topbar.call',
+      groupCall: 'ui.chat.topbar.groupCall',
+      groupCallMenu: 'ui.chat.topbar.groupCall',
       search: 'ui.chat.topbar.search',
       logFilters: 'ui.chat.topbar.search',
       more: 'ui.chat.topbar.menu'

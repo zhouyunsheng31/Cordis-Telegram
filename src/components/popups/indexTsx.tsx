@@ -606,11 +606,25 @@ PopupElement.Title = (props: {
     return props.children;
   };
 
-  return context.register('title', (
+  const buildTitle = () => (
     <Show when={titleContent()}>
       <div class={classNames('popup-title', props.class)} dir="auto">
         {titleContent()}
       </div>
+    </Show>
+  );
+
+  // * P5a UI slot `popup.title`: plugin owns the title container, disabled falls back.
+  const titleSlot = createSlotFirstAccessor('popup.title', () => ({
+    title: props.title,
+    hostComponents: {
+      popupTitle: () => renderSolidSlotNode(() => buildTitle())
+    }
+  }));
+
+  return context.register('title', (
+    <Show when={titleSlot()} keyed fallback={buildTitle()}>
+      {(entry: any) => entry.node}
     </Show>
   ));
 };

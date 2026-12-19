@@ -4,7 +4,7 @@ import {SERVICE_PLUGINS} from './services';
 import {markdownPlugin} from './markdown';
 import {latexPlugin} from './latex';
 import {a2uiPlugin} from './a2ui';
-import {DOMAIN_PLUGINS, DOMAIN_PLUGIN_IDS, DOMAIN_PLUGIN_LIST_IDS} from './domains';
+import {DOMAIN_PLUGINS, DOMAIN_PLUGIN_IDS, DOMAIN_PLUGIN_LIST_IDS, FINE_DOMAIN_PLUGINS, FINE_DOMAIN_PLUGIN_IDS} from './domains';
 import {UI_PLUGINS, UI_PLUGIN_IDS} from './ui';
 
 /** Built-in plugins loaded by the browser kernel at startup. */
@@ -15,6 +15,7 @@ export const BUILTIN_PLUGINS: BuiltinPlugin[] = [
   latexPlugin,
   a2uiPlugin,
   ...DOMAIN_PLUGINS,
+  ...FINE_DOMAIN_PLUGINS,
   ...UI_PLUGINS
 ];
 
@@ -27,6 +28,8 @@ export {
   DOMAIN_PLUGINS,
   DOMAIN_PLUGIN_IDS,
   DOMAIN_PLUGIN_LIST_IDS,
+  FINE_DOMAIN_PLUGINS,
+  FINE_DOMAIN_PLUGIN_IDS,
   UI_PLUGINS,
   UI_PLUGIN_IDS
 };

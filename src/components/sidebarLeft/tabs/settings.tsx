@@ -40,7 +40,7 @@ import type {WalletStatus} from '@appManagers/appWalletManager';
 import bigInt from 'big-integer';
 import {splitGrams} from '@components/wallet/format';
 import {isWalletAvailable, isWalletReleased} from '@lib/wallet/release';
-import {createKeyedSlotAccessor, renderSolidSlotNode} from '@/plugin/tweb/UISlotSolid';
+import {createKeyedSlotAccessor, createSlotFirstAccessor, renderSolidSlotNode} from '@/plugin/tweb/UISlotSolid';
 import {collectDomainStatus} from '@/plugin/tweb/domainStatusBridge';
 import {openPluginCenter} from '@/plugin/tweb/pluginCenterLauncher';
 
@@ -477,6 +477,16 @@ const Settings = () => {
             </Row>
           ));
         }
+        if(props.row === 'devices') {
+          return renderSolidSlotNode(() => (
+            <Row clickable={onDevicesClick}>
+              <Row.Icon icon="devices_filled" />
+              <Row.Title titleRight={<span>{authCount()}</span>} titleRightSecondary>
+                {i18n('Devices')}
+              </Row.Title>
+            </Row>
+          ));
+        }
         return null;
       }
     }
@@ -495,6 +505,24 @@ const Settings = () => {
           </Row>
         </Section>
       ))
+    }
+  }));
+
+  const buildVersionButton = () => (
+    <button type="button" class={styles.version} onClick={openExperimental}>
+      <span class="sr-only">{i18n('Experimental.OpenHint')}</span>
+      <span dir="ltr">{getAppVersionText()}</span>
+      <Show when={experimentalOn()}>
+        <span class={styles.versionOn}>{i18n('Experimental.OnNotice')}</span>
+      </Show>
+    </button>
+  );
+
+  // * P5a UI slot `settings.versionButton`: plugin owns the bottom version button.
+  const settingsVersionButton = createSlotFirstAccessor('settings.versionButton', () => ({
+    experimentalOn: experimentalOn(),
+    hostComponents: {
+      settingsVersionButton: () => renderSolidSlotNode(() => buildVersionButton())
     }
   }));
 
@@ -552,12 +580,16 @@ const Settings = () => {
           <For each={settingsSubtabRows().entries.filter((entry) => entry.node && !subTabConfigs.some((item) => item.key === entry.key))}>
             {(entry) => entry.node}
           </For>
-          <Row clickable={onDevicesClick}>
-            <Row.Icon icon="devices_filled" />
-            <Row.Title titleRight={<span>{authCount()}</span>} titleRightSecondary>
-              {i18n('Devices')}
-            </Row.Title>
-          </Row>
+          <Show when={settingsPages().byKey['devices']} keyed fallback={(
+            <Row clickable={onDevicesClick}>
+              <Row.Icon icon="devices_filled" />
+              <Row.Title titleRight={<span>{authCount()}</span>} titleRightSecondary>
+                {i18n('Devices')}
+              </Row.Title>
+            </Row>
+          )}>
+            {(entry: any) => entry.node}
+          </Show>
           <Show when={settingsPages().byKey['language']} keyed fallback={(
             <Row clickable={() => tab.slider.createTab(hotReloadGuard.tabs.AppLanguageTab).open()}>
               <Row.Icon icon="web_filled" />
@@ -637,13 +669,9 @@ const Settings = () => {
       <For each={sidebarSections().entries.filter((entry) => entry.node && entry.key !== 'help')}>
         {(entry) => entry.node}
       </For>
-      <button type="button" class={styles.version} onClick={openExperimental}>
-        <span class="sr-only">{i18n('Experimental.OpenHint')}</span>
-        <span dir="ltr">{getAppVersionText()}</span>
-        <Show when={experimentalOn()}>
-          <span class={styles.versionOn}>{i18n('Experimental.OnNotice')}</span>
-        </Show>
-      </button>
+      <Show when={settingsVersionButton()} keyed fallback={buildVersionButton()}>
+        {(entry: any) => entry.node}
+      </Show>
     </>
   );
 };
