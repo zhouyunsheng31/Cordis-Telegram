@@ -2,7 +2,7 @@
 
 > 仓库：`zhouyunsheng31/Cordis-Telegram`（原 `zhouyunsheng31/tweb`，fork 自 `morethanwords/tweb`，GPL-3.0）
 > 分支：`plugin-kernel`
-> 阶段：P0 已落地（Cordis 4 内核脚手架 + 20 个 app 服务桥 + 消息渲染扩展点 + Markdown/LaTeX/A2UI 三个示例插件 + 单元测试）；P1 服务缝已落地（9 个领域 Service Definition + 独立 `svc.*` Provider 插件 + `app-bridge` 兼容别名，详见 `docs/plugin-p1-services.md`）；P1.5 已落地（服务可见性三级 internal/trusted/external + Profile/Bundles/Patch 分层配置与 ResolvedPluginPlan + 事件三域，详见 `docs/plugin-p1.5-config-visibility.md`）；P2a 已落地（UI slot 协议/注册表/权限/Solid 绑定 + 12 个内置 UI 插件 + 测试，详见 `docs/plugin-p2a-ui-slots.md`）；P2b 已落地（外部插件最小运行时 P4a MVP：Host Adapter + Capability Broker + Worker/QuickJS 沙箱、外部 SDK v0、两个本地包示例与测试，详见 `docs/plugin-p2b-external-runtime.md`）；P3a 已落地（9 个真实业务领域服务插件 + 真实实现/降级 + UI 状态行联动，详见 `docs/plugin-p3a-domains.md`）；P3b 已落地（7 个代表性 UI 面板/弹窗区域拆为 14 个内置可启停 UI 插件 + 7 个新 UI slot，并新增插件中心/权限管理/本地包安装界面，详见 `docs/plugin-p3b-ui-panels-plugin-center.md`）
+> 阶段：P0 已落地（Cordis 4 内核脚手架 + 20 个 app 服务桥 + 消息渲染扩展点 + Markdown/LaTeX/A2UI 三个示例插件 + 单元测试）；P1 服务缝已落地（9 个领域 Service Definition + 独立 `svc.*` Provider 插件 + `app-bridge` 兼容别名，详见 `docs/plugin-p1-services.md`）；P1.5 已落地（服务可见性三级 internal/trusted/external + Profile/Bundles/Patch 分层配置与 ResolvedPluginPlan + 事件三域，详见 `docs/plugin-p1.5-config-visibility.md`）；P2a 已落地（UI slot 协议/注册表/权限/Solid 绑定 + 12 个内置 UI 插件 + 测试，详见 `docs/plugin-p2a-ui-slots.md`）；P2b 已落地（外部插件最小运行时 P4a MVP：Host Adapter + Capability Broker + Worker/QuickJS 沙箱、外部 SDK v0、两个本地包示例与测试，详见 `docs/plugin-p2b-external-runtime.md`）；P3a 已落地（9 个真实业务领域服务插件 + 真实实现/降级 + UI 状态行联动，详见 `docs/plugin-p3a-domains.md`）；P3b 已落地（7 个代表性 UI 面板/弹窗区域拆为 14 个内置可启停 UI 插件 + 7 个新 UI slot，并新增插件中心/权限管理/本地包安装界面，详见 `docs/plugin-p3b-ui-panels-plugin-center.md`）；P4b 已落地（外部插件包与 KV 的 IndexedDB/localStorage 持久化、P3b slot 窄权限外部映射、SHA-256 + Ed25519 包校验与静态签名索引、真实生产构建 + Chromium E2E 与 CI 工作流，详见 `docs/plugin-p4b-ecosystem.md`）
 > 参考：DeepSeek Harness（DSH，`deepseek-harness`，Cordis 4，约 440 个 package）、opencode（约 33 个 package，仅 transform/runtime hooks）
 
 ---
@@ -124,6 +124,17 @@ UI slot 协议/注册表套在 P1.5 可见性分级上，完整机制、slot/插
 | `docs/plugin-p3b-ui-panels-plugin-center.md` | P3b 文档 |
 
 验证（2026-12-19）：`pluginP3b` 7/7 + 既有 11 个回归文件 183/183 = **190/190 通过**；隔离 `tsc --noEmit` **0 error**（临时 tsconfig/stub 提交前已清理）；UI 接入文件隔离类型检查 0 新增错误（整图余 5 条既有无关错误）。
+
+### P4b 已落地：持久化、外部 UI 权限映射、包完整性与静态签名索引（2026-12-19）
+
+在 P2b 外部运行时与 P3b 插件中心之上收尾生态与可验证性，完整设计/验证见 **`docs/plugin-p4b-ecosystem.md`**：
+
+- **持久化**：新增 `src/plugin/runtime/external/persistence.ts`（IndexedDB `tweb-external-plugins`：packages/kv/meta；不可用时自动降级 localStorage；Memory 测试实现）；`ExternalKVStore` 支持变更监听与配额重检 hydrate；`ExternalPluginRuntime` 安装/替换/授权/卸载写入持久化、启动 `restorePersisted()` 恢复包+授权+KV；`boot.ts` 默认注入 Auto 持久化，`tweb.plugins.config` patch 持久化保持不变。
+- **外部 UI 权限映射**：`permissions.ts` 新增 `ui.slot:emoticons` / `ui.slot:topbar` / `ui.slot:sidebar` / `ui.slot:profile` / `ui.slot:popup`；`settings.subtab`/`settings.section` 沿用 `ui.slot:settings`；`manifest.ts` 校验 keyed slot 必需 key；HostAdapter 只允许声明式 schema，host 组件仍限 `composer.toolbar.extra`；默认零贡献、按能力门控、撤销重载即注销。
+- **完整性与静态签名索引**：新增 `src/plugin/ecosystem/{signature,staticIndex,pluginIndexManager}.ts`（WebCrypto Ed25519 验签、静态索引严格格式/URL 解析/防 sequence 回滚/撤回、SHA-256 校验、安装/更新/防降级/同版本冲突/新增权限重新授权/失败原子恢复/上一安全版本持久化回滚/`syncFromIndex` 撤回卸载；`__twebPlugins.external.index.*` 调试 API）。
+- **真实构建修复 + E2E**：修复生产构建 worker 打包（`workerTransport.ts` 字面量 `new Worker(new URL(...))`；`quickjsEngine.ts` 静态导入 QuickJS FFI/Emscripten 消除 worker 循环 chunk/重复求值）；新增 `scripts/plugin-e2e.mjs`（真实 Chromium：boot/列表/启停/`?plugins=-ui.bubble.time`/`?plugins=0`/插件中心/word-count 安装授权执行/真实 IndexedDB 刷新恢复包+KV/URL 签名索引+P3b slot 门控），结果 `docs/plugin-p4b-e2e-results.json` 与截图；新增 `src/tests/pluginP4b.test.tsx` 11 条测试。
+- **CI**：`.github/workflows/plugin-ci.yml`（scss-types → 全量 tsc → 13 个插件相关 vitest 文件 → vite build → check-bundle）。
+- **验证**：`pluginP4b` 11/11 + 既有 12 个回归文件 190/190 = **201/201 通过**；全量 `tsc --noEmit` **0 error**；`vite build` 成功；真实 Chromium E2E 通过（49 内置插件、3 外部插件、0 page/console error）。
 
 ---
 
@@ -449,7 +460,7 @@ renderers / ui.* (ui.chat.*, ui.composer.*, ui.sidebar.*, ui.popups.*, ...)
 
 ### P2 — Composer / Sidebar / Settings / Popups 插件化
 - [x] P2a：UI slot 协议/权限/声明式渲染/Solid 绑定 + 12 个内置 UI 插件（气泡尾部元数据、工具栏按钮、设置行/帮助分区、主题变量），默认全开与原 UI 一致、禁用/失败回落原实现；文档 `docs/plugin-p2a-ui-slots.md`。
-- [x] P2b：外部插件最小运行时（P4a MVP：Host Adapter + Capability Broker + Worker/QuickJS 沙箱、外部 SDK v0、本地包示例与测试），复用 P2a 声明式 schema/host 组件/`session/ui-action` 协议与 `VISIBILITY_UI_DENIED` 权限校验；文档 `docs/plugin-p2b-external-runtime.md`。市场/后端签名索引（P4b）留后续。
+- [x] P2b：外部插件最小运行时（P4a MVP：Host Adapter + Capability Broker + Worker/QuickJS 沙箱、外部 SDK v0、本地包示例与测试），复用 P2a 声明式 schema/host 组件/`session/ui-action` 协议与 `VISIBILITY_UI_DENIED` 权限校验；文档 `docs/plugin-p2b-external-runtime.md`。市场/后端签名索引（P4b）留后续（已由 P4b 静态索引落地）。
 - `ui.composer.*`（编辑器、工具栏、附件、命令/自动补全、语音、AI 编辑）按服务 + slot 拆（工具栏按钮已由 `composer.toolbar` slot 承接）。
 - `ui.sidebar-left.*`（文件夹、会话列表、搜索）、`ui.sidebar-right.*`、`ui.settings.*`、`ui.popups.manager` 与弹窗按需懒加载插件。
 - 完成 `messages` 子域拆分（ids/drafts/reactions/polls/translations/streaming/search/scheduled/replies/rich）。
@@ -464,7 +475,7 @@ renderers / ui.* (ui.chat.*, ui.composer.*, ui.sidebar.*, ui.popups.*, ...)
 
 ### P4 — 第三方插件生态（External Plugin Runtime & SDK）
 - [x] P4a/P2b：外部插件最小运行时 MVP（manifest/SDK v0、默认拒绝的 capability 权限模型、Worker + QuickJS 沙箱、私有限额 KV/settings/少量事件、声明式 UI 边界、本地包安装、两个示例插件与 26 条新测试），详见 `docs/plugin-p2b-external-runtime.md`。
-- [ ] P4b：外部 SDK 稳定化、静态 HTTPS 签名索引（Ed25519/SHA-256、`origin/integrity/signature` + `verifyPackage` 扩展位已预留）、KV 持久化与版本回滚（P3b 已提供本地包安装/卸载与权限查看/显式授予/撤销 UI；市场签名索引/远程安装/持久化配额与版本回滚仍未做）。
+- [x] P4b：外部插件包 + 私有 KV 持久化（IndexedDB/localStorage，配额重检/隔离/卸载清理/跨重启恢复）、P3b 新 UI slot 窄权限外部声明式映射、SHA-256 + WebCrypto Ed25519 验签、静态签名索引（本地/URL 注入、安装/更新/防降级/同版本冲突/新增权限重新授权/原子失败恢复/上一安全版本回滚/撤回同步）、生产 worker 构建修复、真实 Chromium E2E（`scripts/plugin-e2e.mjs` + 结果/截图）、CI 工作流与 11 条新测试（合计 201/201），详见 `docs/plugin-p4b-ecosystem.md`；仍无市场后端/自动更新/遥测。
 - [ ] P4c（可选）：市场/审核/配置同步后端、遥测开关；GPL 合规与 Telegram ToS 审查。
 - 未开放且 v0 永久禁止：任意网络、消息发送、聊天历史、联系人、账号 session、DOM 访问、插件互调/动态安装。
 
@@ -503,6 +514,7 @@ renderers / ui.* (ui.chat.*, ui.composer.*, ui.sidebar.*, ui.popups.*, ...)
 - **P1.5 / P2a（已有）**：`pluginP15.test.tsx` 27 条（可见性分级、分层配置与安全回退、事件三域）；`pluginUI.test.tsx` 19 条 + `pluginUIToolbar.test.ts` 2 条 + `bubbleImportedForward.test.ts` 增补 2 条（slot 注册/排序/启停/失败回落/权限、声明式安全渲染、Solid 热更新、主题变量、真实 `MessageRender`/`ChatBubbles`/工具栏接入与回落）；结果 P2a 合计 138/138 通过（2026-12-19）。
 - **P3a 领域服务（已有）**：`pluginP3a.test.tsx` 19 条覆盖 9 个领域定义/依赖图/配置/启停/重载/降级、媒体缓存与并发、贴纸/搜索/故事/通话/通知/草稿/文件夹/联系人真实逻辑、UI `ui.settings.domains` 状态行与 rootScope 抛错兜底；结果 P3a 合计 183/183 通过（2026-12-19）。
 - **P3b 面板与插件中心（已有）**：`pluginP3b.test.tsx` 7 条覆盖 7 个新 slot/14 个内置 UI 插件启停与失败回落、插件中心模型（plan 诊断/来源、分组、外部权限、本地包安装卸载）、撤权即时失效、配置 patch 持久化启停与 URL 层优先级、Solid 插件中心面板（二次确认授予/撤销/切换/安装/卸载）与模态 launcher；结果 P3b 合计 190/190 通过（2026-12-19）。
+- **P4b 生态（已有）**：`pluginP4b.test.tsx` 11 条覆盖 IndexedDB/localStorage 持久化与恢复/配额/损坏自愈、P3b slot 窄权限外部映射与撤销、Ed25519 验签、静态索引格式/防回滚、安装/更新/防降级/同版本冲突/新增权限重新授权/失败原子恢复/跨重启回滚/撤回同步/URL 配置；结果 11/11 通过，合计 201/201（2026-12-19）；真实 Chromium E2E 见 `docs/plugin-p4b-ecosystem.md` 与 `docs/plugin-p4b-e2e-results.json`；CI 见 `.github/workflows/plugin-ci.yml`。
 - **后续 CI**：
   - 插件契约测试：每个 `def.*` 的 provider 套件（同一接口多个 provider 可换）；
   - 渲染器快照/差分（同一消息在默认渲染 vs 插件渲染的布局高度/滚动锚点）；
@@ -510,7 +522,7 @@ renderers / ui.* (ui.chat.*, ui.composer.*, ui.sidebar.*, ui.popups.*, ...)
   - 安全用例：XSS/链接协议/超大公式（Temml 预算）/A2UI 超限/插件异常隔离；
   - 性能基准：首屏 JS 体积（内核 chunk）、消息渲染耗时（无插件 vs 启用）、切换插件开销；
   - E2E：playwright 的 popupSandbox 模式 + mock 数据，不连真实 Telegram；`?plugins=0` 与开启对比截图。
-  - 类型检查：我们的改动在隔离 tsconfig 下 0 error；CI 跑全量 `tsc --noEmit`（本机 TS 7 native preview 全量 >240s 未完成）。Lint 可跑 `oxlint`（提交前建议）。
+  - 类型检查：P4b 已在本机完成全量 `tsc --noEmit`（TS 7.0.2 native preview，**0 error**）；CI `.github/workflows/plugin-ci.yml` 跑全量 `tsc --noEmit`、13 个插件相关 vitest 文件、`vite build` 与 `check-bundle`。Lint 可跑 `oxlint`（提交前建议）。
 
 ---
 

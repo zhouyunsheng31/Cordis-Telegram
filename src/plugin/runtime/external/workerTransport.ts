@@ -80,8 +80,12 @@ export class WorkerExternalEngine implements ExternalEngine {
   }
 
   private createWorker(): Worker {
-    const url = new URL('./worker.ts', import.meta.url);
-    const worker = this.options.workerFactory ? this.options.workerFactory(url) : new Worker(url, {type: 'module'});
+    // Keep the literal `new Worker(new URL(...))` expression so Vite bundles
+    // worker.ts as a real worker chunk (separating the URL into a variable makes
+    // Vite treat the TS file as a static asset/data URL in production builds).
+    const worker = this.options.workerFactory
+      ? this.options.workerFactory(new URL('./worker.ts', import.meta.url))
+      : new Worker(new URL('./worker.ts', import.meta.url), {type: 'module'});
     worker.onmessage = (event: MessageEvent) => this.onMessage(event.data);
     worker.onerror = (event: ErrorEvent) => {
       const message = event?.message || 'worker error';

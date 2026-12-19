@@ -4,8 +4,8 @@
  * The store lives on the host side (never inside the sandbox). Keys are namespaced
  * by plugin id and every operation is checked against per-plugin quota. Values
  * are stored as JSON text so size accounting is exact and host objects cannot be
- * mutated by reference. P2b keeps this in memory; persistence can be layered on
- * top later (IndexedDB / localStorage) without changing the SDK.
+ * mutated by reference. P4b layers IndexedDB/localStorage persistence on top via
+ * a change listener; quotas are re-checked when persisted entries are hydrated.
  */
 
 import {ExternalRuntimeError} from '../../sdk/external/errors';
@@ -21,9 +21,23 @@ export type ExternalKVStats = {
   limits: ExternalKVQuota;
 };
 
+export type ExternalKVChange =
+  | {type: 'set'; pluginId: string; key: string; value: any}
+  | {type: 'delete'; pluginId: string; key: string}
+  | {type: 'clear'; pluginId: string};
+
+export type ExternalKVChangeListener = (change: ExternalKVChange) => void;
+
+export type ExternalKVHydrationResult = {
+  loaded: number;
+  skipped: number;
+  keys: string[];
+};
+
 export class ExternalKVStore {
   private readonly stores = new Map<string, Map<string, Entry>>();
   private readonly quota: ExternalKVQuota;
+  private changeListener: ExternalKVChangeListener | undefined;
 
   constructor(quota?: Partial<ExternalKVQuota>) {
     this.quota = resolveExternalKVQuota(quota);
@@ -31,6 +45,17 @@ export class ExternalKVStore {
 
   getQuota(): ExternalKVQuota {
     return {...this.quota};
+  }
+
+  /** Attach the persistence bridge; pass undefined to detach (e.g. on dispose). */
+  setChangeListener(listener: ExternalKVChangeListener | undefined): void {
+    this.changeListener = listener;
+  }
+
+  private notify(change: ExternalKVChange): void {
+    try {
+      this.changeListener?.(change);
+    } catch {}
   }
 
   private mapFor(pluginId: string): Map<string, Entry> {
@@ -74,7 +99,7 @@ export class ExternalKVStore {
     }
   }
 
-  set(pluginId: string, key: string, value: any): void {
+  private write(pluginId: string, key: any, value: any, notify: boolean): void {
     const validKey = this.validateKey(pluginId, key);
     if(value === undefined) {
       throw new ExternalRuntimeError('E_INVALID_PARAM', 'storage value must be JSON data (undefined is not allowed)', {pluginId});
@@ -116,11 +141,18 @@ export class ExternalKVStore {
       );
     }
     map.set(validKey, {json, bytes: valueBytes});
+    if(notify) this.notify({type: 'set', pluginId, key: validKey, value: JSON.parse(json)});
+  }
+
+  set(pluginId: string, key: string, value: any): void {
+    this.write(pluginId, key, value, true);
   }
 
   delete(pluginId: string, key: string): boolean {
     const validKey = this.validateKey(pluginId, key);
-    return this.mapFor(pluginId).delete(validKey);
+    const deleted = this.mapFor(pluginId).delete(validKey);
+    if(deleted) this.notify({type: 'delete', pluginId, key: validKey});
+    return deleted;
   }
 
   keys(pluginId: string): string[] {
@@ -142,11 +174,46 @@ export class ExternalKVStore {
     return result;
   }
 
-  clearPlugin(pluginId: string): void {
-    this.stores.delete(pluginId);
+  /**
+   * Load persisted entries for one plugin. Invalid/oversized entries are
+   * skipped and reported (never throws past the quota check of one entry);
+   * existing in-memory entries are kept in place.
+   */
+  hydratePlugin(pluginId: string, entries: Record<string, any>): ExternalKVHydrationResult {
+    const result: ExternalKVHydrationResult = {loaded: 0, skipped: 0, keys: []};
+    if(!entries || typeof entries !== 'object') return result;
+    for(const key of Object.keys(entries).sort()) {
+      try {
+        const value = entries[key];
+        if(value === undefined || !isJsonValue(value)) {
+          result.skipped++;
+          continue;
+        }
+        // Skip already-present keys instead of counting them twice.
+        if(this.mapFor(pluginId).has(key)) {
+          result.skipped++;
+          continue;
+        }
+        this.write(pluginId, key, value, false);
+        result.loaded++;
+        result.keys.push(key);
+      } catch {
+        result.skipped++;
+      }
+    }
+    return result;
   }
 
-  clearAll(): void {
+  clearPlugin(pluginId: string, options: {persist?: boolean} = {}): void {
+    const existed = this.stores.delete(pluginId);
+    if(existed && options.persist !== false) this.notify({type: 'clear', pluginId});
+  }
+
+  clearAll(options: {persist?: boolean} = {}): void {
+    const ids = [...this.stores.keys()];
     this.stores.clear();
+    if(options.persist !== false) {
+      for(const pluginId of ids) this.notify({type: 'clear', pluginId});
+    }
   }
 }

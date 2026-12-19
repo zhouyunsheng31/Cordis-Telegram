@@ -3,7 +3,7 @@
 ## Telegram Web K
 Based on Webogram, patched and improved. Available for everyone here: https://web.telegram.org/k/
 
-### 插件化内核（P0 / P1 / P1.5 / P2a / P2b）
+### 插件化内核（P0 / P1 / P1.5 / P2a / P2b / P3a / P3b / P4b）
 
 Cordis-Telegram（插件化 Telegram）在 `plugin-kernel` 分支引入 Cordis 4 插件内核，按 DSH 式「一切皆插件」把 tweb 逐步拆分为细粒度插件（蓝图约 300 个）。当前阶段：
 
@@ -12,14 +12,21 @@ Cordis-Telegram（插件化 Telegram）在 `plugin-kernel` 分支引入 Cordis 4
 - **P1.5**：服务/插件可见性三级（`internal` / `trusted` / `external`）、Profile/Bundles/Patch 分层配置与 `ResolvedPluginPlan` 安全回退、事件三域与守卫 API。
 - **P2a**：UI slot 协议/注册表/权限/Solid 绑定 + 12 个可启停内置 UI 插件；安全声明式 UI schema 与 `session/ui-action`。
 - **P2b（外部插件最小运行时 P4a MVP）**：外部插件以 `external` Host Adapter 插件接入同一装配系统，代码运行在 QuickJS（优先专用 Worker）沙箱；Capability Broker 默认拒绝、按资源/操作/范围授权并逐次重检；外部 SDK v0 只支持命令、声明式 UI/消息渲染、私有限额 KV、settings 与少量事件；拒绝 DOM/网络/消息发送/历史/session/账号/插件互调；超时、OOM、崩溃、越权均销毁实例并回落原组件。示例见 `examples/external-plugins/word-count`（选中文字→字数统计卡片）与 `message-card`（命中消息→声明式卡片，动作只派发事件），加载方式与安全边界见文档。
+- **P3a（业务领域服务插件）**：9 个真实领域服务插件（`svc.media` / `svc.stickers` / `svc.search` / `svc.stories` / `svc.calls` / `svc.notifications` / `svc.drafts` / `svc.filters` / `svc.contacts`），缓存/去重/并发/节流/状态机/持久化/失败降级，`ui.settings.domains` 状态行。
+- **P3b（UI 面板插件化 + 插件中心）**：7 个新 UI slot（`settings.subtab`/`settings.section`/`emoticons.tabs`/`chat.topbar.tools`/`sidebar.menu`/`profile.actions`/`popup.closeButton`）+ 14 个内置可启停 UI 插件；插件中心面板（状态/`ResolvedPluginPlan` 诊断/来源/启停持久化/重载/权限显式授予撤销/本地包安装卸载）。
+- **P4b（生态与可验证性）**：外部插件包（manifest+source）与私有 KV 持久化到 IndexedDB（降级 localStorage）并在重启恢复、配额重检、按插件隔离；P3b slot 按窄能力开放给外部声明式插件（默认拒绝/撤销失效/违规 schema 拒绝）；SHA-256 + WebCrypto Ed25519 验签与静态签名索引（本地/URL 注入、安装/更新/防降级/同版本冲突/新增权限重新授权/失败原子恢复/上一安全版本回滚/撤回同步）；修复生产 worker 打包并在真实 Chromium E2E 验证（`scripts/plugin-e2e.mjs`，结果/截图在 `docs/`）；CI 工作流 `.github/workflows/plugin-ci.yml`。
 
-文档：`docs/plugin-architecture.md`（总蓝图与阶段状态）、`docs/plugin-p1-services.md`（P1 服务定义、依赖图、配置与验证记录）、`docs/plugin-p1.5-config-visibility.md`、`docs/plugin-p2a-ui-slots.md`、`docs/plugin-p2b-external-runtime.md`（P2b 外部运行时架构、manifest/SDK、权限模型、限额、示例、安全边界与验证结果）。
+文档：`docs/plugin-architecture.md`（总蓝图与阶段状态）、`docs/plugin-p1-services.md`（P1 服务定义、依赖图、配置与验证记录）、`docs/plugin-p1.5-config-visibility.md`、`docs/plugin-p2a-ui-slots.md`、`docs/plugin-p2b-external-runtime.md`（P2b 外部运行时架构、manifest/SDK、权限模型、限额、示例、安全边界与验证结果）、`docs/plugin-p3a-domains.md`、`docs/plugin-p3b-ui-panels-plugin-center.md`、`docs/plugin-p4b-ecosystem.md`（P4b 持久化/UI 权限/静态索引/构建与 E2E 结果）。
 
 测试：
 ```bash
-pnpm exec vitest run src/tests/pluginExternalSdk.test.ts src/tests/pluginExternalRuntime.test.tsx
-pnpm exec vitest run src/tests/pluginServices.test.tsx src/tests/pluginP15.test.tsx src/tests/pluginUI.test.tsx src/tests/pluginUIToolbar.test.ts
-pnpm exec vitest run src/tests/pluginKernel.test.tsx src/tests/solidMessageText.test.tsx src/tests/solidMessageBody.test.tsx
+pnpm exec vitest run src/tests/pluginP4b.test.tsx src/tests/pluginP3b.test.tsx src/tests/pluginP3a.test.tsx \
+  src/tests/pluginKernel.test.tsx src/tests/pluginServices.test.tsx src/tests/pluginP15.test.tsx \
+  src/tests/pluginUI.test.tsx src/tests/pluginUIToolbar.test.ts \
+  src/tests/pluginExternalSdk.test.ts src/tests/pluginExternalRuntime.test.tsx \
+  src/tests/solidMessageText.test.tsx src/tests/solidMessageBody.test.tsx src/tests/bubbleImportedForward.test.ts
+# 真实构建 + Chromium E2E（需先 vite build，结果写入 docs/plugin-p4b-e2e-results.json）
+node scripts/plugin-e2e.mjs
 ```
 
 

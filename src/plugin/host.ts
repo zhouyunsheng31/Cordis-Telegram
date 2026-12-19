@@ -784,6 +784,23 @@ export class TwebPluginHost implements PluginHostLike {
         }
       }
     }
+
+    // P4b: restore persisted external packages/KV (IndexedDB/localStorage)
+    // and initialize an optionally configured static signed index. Failures
+    // are logged and never block the built-in client from booting.
+    try {
+      const restored = await this.externalRuntime.restorePersisted();
+      if(restored.restored.length || restored.skipped.length) {
+        this.log('info', `external plugin restore: ${restored.restored.length} restored, ${restored.skipped.length} skipped`);
+      }
+    } catch(error) {
+      this.log('error', `external plugin restore failed: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    try {
+      await this.externalRuntime.initializeStaticIndex();
+    } catch(error) {
+      this.log('error', `external static index initialization failed: ${error instanceof Error ? error.message : String(error)}`);
+    }
   }
 
   private markActive(record: PluginRecord): void {

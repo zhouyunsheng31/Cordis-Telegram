@@ -12,6 +12,7 @@ import {ExternalRuntimeError} from './errors';
 import {isJsonValue, isPlainObject, stringifyWithLimit, utf8ByteLength} from './json';
 import {
   checkPermissionName,
+  isKeyedExternalUISlot,
   requiredPermissionForUISlot
 } from './permissions';
 import {DECLARATIVE_ALLOWED_HOST_COMPONENTS, validateDeclarativeSchema} from './schema';
@@ -193,7 +194,7 @@ function validateUIContributions(raw: any): UISlotManifestContribution[] {
     if(item.key !== undefined) {
       keyValue = checkString(item.key, `contributes.ui[${index}].key`, 64, 1);
     }
-    if((slot === 'composer.toolbar' || slot === 'settings.page' || slot === 'sidebar.section') && !keyValue) {
+    if(isKeyedExternalUISlot(slot) && !keyValue) {
       invalid(`manifest.contributes.ui[${index}] slot "${slot}" is keyed and needs a key`);
     }
     if(item.priority !== undefined) {

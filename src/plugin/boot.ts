@@ -7,6 +7,7 @@ import {TwebPluginHost} from './host';
 import {BUILTIN_PLUGINS} from './plugins';
 import {isPluginsEnabled} from './flags';
 import {setActivePluginHost} from './runtime';
+import {createDefaultExternalPersistence} from './runtime/external/persistence';
 import type {PluginHostOptions} from './types';
 
 let bootPromise: Promise<TwebPluginHost | undefined> | undefined;
@@ -19,9 +20,18 @@ export function bootTwebPlugins(options: Partial<PluginHostOptions> = {}): Promi
       return undefined;
     }
 
+    const externalRuntime = {...(options.externalRuntime ?? {})};
+    if(externalRuntime.persistence === undefined) {
+      externalRuntime.persistence = createDefaultExternalPersistence();
+    }
+    if(!externalRuntime.staticIndex && typeof window !== 'undefined') {
+      const windowIndex = (window as any).__TWEB_PLUGIN_STATIC_INDEX__;
+      if(windowIndex && typeof windowIndex === 'object') externalRuntime.staticIndex = windowIndex;
+    }
     const host = new TwebPluginHost({
       ...options,
       config: options.config,
+      externalRuntime,
       getRootScope: options.getRootScope ?? (() => (typeof window !== 'undefined' ? (window as any).rootScope : undefined)),
       profile: options.profile
     });

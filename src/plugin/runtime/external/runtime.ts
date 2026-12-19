@@ -1,13 +1,14 @@
 /*
- * External Plugin Runtime (P2b / P4a MVP).
+ * External Plugin Runtime (P2b / P4a MVP + P4b persistence & static index).
  *
  * One assembly system, two execution models: external plugins are registered
  * into the existing Cordis plugin host as `external` visibility adapter plugins
  * (host-owned component), participate in the same plan/config/enable/disable/
  * reload lifecycle, and are executed in QuickJS (Worker when available).
  *
- * Local package install only; no market/backend/index. `verifyPackage` is the
- * hook where a future static signed index plugs in.
+ * P4b adds host-owned persistence (IndexedDB/localStorage) for installed
+ * packages + private KV, atomic replace/update with rollback safety, and a
+ * static signed index manager (`pluginIndexManager`).
  */
 
 import {ExternalRuntimeError} from '../../sdk/external/errors';
@@ -16,9 +17,13 @@ import {validateGrantRequest} from '../../sdk/external/permissions';
 import type {
   ExternalEngineMode,
   ExternalInstallOptions,
+  ExternalInstallRecord,
   ExternalInstallVerification,
+  ExternalPackageOrigin,
   ExternalPermission,
+  ExternalPluginManifest,
   ExternalPluginPackage,
+  ExternalPluginSignature,
   ExternalRuntimeLimits,
   ExternalRuntimeOptions
 } from '../../sdk/external/types';
@@ -34,6 +39,8 @@ import {
 import {ExternalKVStore} from './kv';
 import {resolveExternalKVQuota, resolveExternalLimits} from './limits';
 import {computePackageHash, normalizeExternalPackage} from './localPackage';
+import type {ExternalPluginPersistence, PersistedExternalPlugin} from './persistence';
+import {StaticPluginIndexManager} from '../../ecosystem/pluginIndexManager';
 
 export type ExternalInstallResult = {
   adapter: ExternalPluginAdapter;
@@ -42,6 +49,35 @@ export type ExternalInstallResult = {
 
 export type ExternalRuntimeLog = (level: 'debug' | 'info' | 'warn' | 'error', message: string, data?: any, pluginId?: string) => void;
 
+export type ExternalRestoreResult = {
+  restored: string[];
+  skipped: string[];
+};
+
+type InstalledPackageMeta = {
+  manifest: ExternalPluginManifest;
+  source: string;
+  origin?: ExternalPackageOrigin;
+  integrity?: {sha256?: string};
+  signature?: ExternalPluginSignature;
+  installedAt: number;
+  packageHash?: string;
+  packageSha256?: string;
+  verification?: ExternalInstallVerification;
+};
+
+type PreparedInstall = {
+  pkg: ExternalPluginPackage;
+  manifest: ExternalPluginManifest;
+  packageHash?: string;
+  verification: ExternalInstallVerification;
+  uniqueGranted: ExternalPermission[];
+  origin: ExternalPackageOrigin;
+  packageSha256?: string;
+  installedAt: number;
+  installRecord: ExternalInstallRecord;
+};
+
 export class ExternalPluginRuntime {
   private readonly host: ExternalHostBridge;
   private readonly limits: ExternalRuntimeLimits;
@@ -49,7 +85,12 @@ export class ExternalPluginRuntime {
   private readonly engineMode: ExternalEngineMode;
   private readonly verifyPackage?: ExternalRuntimeOptions['verifyPackage'];
   private readonly workerFactory?: (url: URL) => Worker;
+  private readonly persistence?: ExternalPluginPersistence;
   private readonly adapters = new Map<string, ExternalPluginAdapter>();
+  private readonly installedMeta = new Map<string, InstalledPackageMeta>();
+  private readonly indexManager: StaticPluginIndexManager;
+  private readonly staticIndexOptions: ExternalRuntimeOptions['staticIndex'];
+  private persistenceQueue: Promise<void> = Promise.resolve();
   private disposed = false;
 
   constructor(host: ExternalHostBridge, options: ExternalRuntimeOptions = {}) {
@@ -59,6 +100,37 @@ export class ExternalPluginRuntime {
     this.engineMode = options.engineMode ?? 'auto';
     this.verifyPackage = options.verifyPackage;
     this.workerFactory = options.workerFactory;
+    this.persistence = options.persistence === false ? undefined : options.persistence;
+    this.staticIndexOptions = options.staticIndex;
+    this.indexManager = new StaticPluginIndexManager(this, options.staticIndex ?? {}, (level, message, data) => this.log(level, message, data));
+    if(this.persistence) this.bindKVListener();
+  }
+
+  private bindKVListener(): void {
+    this.kvStore.setChangeListener((change) => {
+      if(!this.persistence || this.disposed) return;
+      if(change.type === 'set') {
+        void this.queuePersistence(() => this.persistence!.setKVEntry(change.pluginId, change.key, change.value));
+      } else if(change.type === 'delete') {
+        void this.queuePersistence(() => this.persistence!.deleteKVEntry(change.pluginId, change.key));
+      } else if(change.type === 'clear') {
+        void this.queuePersistence(() => this.persistence!.clearPluginKV(change.pluginId));
+      }
+    });
+  }
+
+  private queuePersistence(task: () => Promise<void>): Promise<void> {
+    const run = this.persistenceQueue.then(task, task);
+    this.persistenceQueue = run.then(() => {}, (error) => {
+      this.log('warn', `external plugin persistence failed: ${error instanceof Error ? error.message : String(error)}`);
+    });
+    return run;
+  }
+
+  async flushPersistence(): Promise<void> {
+    try {
+      await this.persistenceQueue;
+    } catch {}
   }
 
   getLimits(): ExternalRuntimeLimits {
@@ -67,6 +139,18 @@ export class ExternalPluginRuntime {
 
   getKVStore(): ExternalKVStore {
     return this.kvStore;
+  }
+
+  getPersistence(): ExternalPluginPersistence | undefined {
+    return this.persistence;
+  }
+
+  getIndexManager(): StaticPluginIndexManager {
+    return this.indexManager;
+  }
+
+  getHostVersion(): string {
+    return this.hostVersion();
   }
 
   private hostVersion(): string {
@@ -100,17 +184,147 @@ export class ExternalPluginRuntime {
   }
 
   /* ---------------------------------------------------------------------- */
-  /* Install / uninstall                                                     */
+  /* Persistent package helpers                                              */
   /* ---------------------------------------------------------------------- */
 
-  async installPackage(rawPackage: any, options: ExternalInstallOptions = {}): Promise<ExternalPluginAdapter> {
-    if(this.disposed) throw new ExternalRuntimeError('E_ENGINE_DESTROYED', 'external plugin runtime is disposed');
+  exportPackage(pluginId: string): PersistedExternalPlugin | undefined {
+    const meta = this.installedMeta.get(pluginId);
+    const adapter = this.adapters.get(pluginId);
+    if(!meta || !adapter) return undefined;
+    const record = adapter.getInstallRecord();
+    return {
+      schemaVersion: 1,
+      pluginId,
+      manifest: meta.manifest,
+      source: meta.source,
+      ...(meta.origin ? {origin: meta.origin} : {}),
+      ...(meta.integrity ? {integrity: meta.integrity} : {}),
+      ...(meta.signature ? {signature: meta.signature} : {}),
+      installedAt: meta.installedAt,
+      ...(meta.packageHash ? {packageHash: meta.packageHash} : {}),
+      ...(meta.packageSha256 ? {packageSha256: meta.packageSha256} : {}),
+      ...(meta.verification ? {verification: meta.verification} : {}),
+      declaredPermissions: [...(adapter.manifest.permissions ?? [])],
+      optionalPermissions: [...(adapter.manifest.optionalPermissions ?? [])],
+      grantedPermissions: adapter.broker.listGranted()
+    };
+  }
+
+  private async persistPluginRecord(pluginId: string): Promise<void> {
+    if(!this.persistence) return;
+    const record = this.exportPackage(pluginId);
+    if(!record) return;
+    try {
+      await this.queuePersistence(() => this.persistence!.putPackage(record));
+    } catch(error) {
+      this.log('warn', `failed to persist external plugin "${pluginId}": ${error instanceof Error ? error.message : String(error)}`, undefined, pluginId);
+    }
+  }
+
+  /**
+   * Restore persisted packages + KV into this runtime (called by host boot).
+   * Persisted packages are registered through the same validation/lifecycle as
+   * fresh installs; corrupted records are skipped and deleted self-healingly.
+   */
+  async restorePersisted(): Promise<ExternalRestoreResult> {
+    const result: ExternalRestoreResult = {restored: [], skipped: []};
+    if(!this.persistence || this.disposed) return result;
+
+    try {
+      const entries = await this.persistence.listKVEntries();
+      const byPlugin = new Map<string, Record<string, any>>();
+      for(const entry of entries) {
+        if(!entry || typeof entry.pluginId !== 'string' || typeof entry.key !== 'string') continue;
+        let map = byPlugin.get(entry.pluginId);
+        if(!map) {
+          map = {};
+          byPlugin.set(entry.pluginId, map);
+        }
+        map[entry.key] = entry.value;
+      }
+      for(const [pluginId, map] of byPlugin) {
+        const hydrated = this.kvStore.hydratePlugin(pluginId, map);
+        if(hydrated.skipped) {
+          this.log('warn', `skipped ${hydrated.skipped} persisted KV entr${hydrated.skipped === 1 ? 'y' : 'ies'} for "${pluginId}" (quota/invalid)`, {loaded: hydrated.loaded, skipped: hydrated.skipped}, pluginId);
+        }
+      }
+    } catch(error) {
+      this.log('warn', `failed to load persisted external KV: ${error instanceof Error ? error.message : String(error)}`);
+    }
+
+    let records: PersistedExternalPlugin[] = [];
+    try {
+      records = await this.persistence.listPackages();
+    } catch(error) {
+      this.log('warn', `failed to list persisted external packages: ${error instanceof Error ? error.message : String(error)}`);
+      return result;
+    }
+    records.sort((left, right) => (left?.installedAt ?? 0) - (right?.installedAt ?? 0));
+    for(const record of records) {
+      const pluginId = typeof record?.pluginId === 'string' ? record.pluginId : '(invalid)';
+      try {
+        if(!record || record.schemaVersion !== 1 || typeof record.pluginId !== 'string' || !record.pluginId) {
+          throw new ExternalRuntimeError('E_INVALID_PARAM', 'persisted external package record is malformed');
+        }
+        if(!record.manifest || typeof record.manifest !== 'object' || record.manifest.id !== record.pluginId) {
+          throw new ExternalRuntimeError('E_MANIFEST_INVALID', 'persisted package manifest id does not match its record');
+        }
+        if(typeof record.source !== 'string' || !record.source) {
+          throw new ExternalRuntimeError('E_MANIFEST_INVALID', 'persisted package source is missing');
+        }
+        if(this.adapters.has(record.pluginId) || this.host.hasPlugin(record.pluginId)) {
+          this.log('info', `persisted external plugin "${record.pluginId}" already registered; skipping restore`, undefined, record.pluginId);
+          result.skipped.push(record.pluginId);
+          continue;
+        }
+        const rawPackage: any = {
+          manifest: record.manifest,
+          source: record.source,
+          ...(record.origin ? {origin: record.origin} : {}),
+          ...(record.integrity ? {integrity: record.integrity} : {}),
+          ...(record.signature ? {signature: record.signature} : {})
+        };
+        const prepared = await this.prepareInstall(rawPackage, {
+          grantedPermissions: record.grantedPermissions ?? [],
+          origin: record.origin,
+          verification: record.verification ?? {status: 'unverified', verifier: 'persistence', reason: 'restored from host persistence'},
+          ...(record.packageSha256 ? {packageSha256: record.packageSha256} : {}),
+          installedAt: typeof record.installedAt === 'number' ? record.installedAt : Date.now()
+        });
+        await this.registerPrepared(prepared);
+        result.restored.push(record.pluginId);
+        this.log('info', `restored external plugin: ${record.pluginId}@${record.manifest.version}`, {
+          granted: prepared.uniqueGranted.join(', ') || 'none'
+        }, record.pluginId);
+      } catch(error) {
+        result.skipped.push(pluginId);
+        this.log('error', `failed to restore persisted external plugin "${pluginId}": ${error instanceof Error ? error.message : String(error)}`, undefined, pluginId);
+        try {
+          await this.persistence.deletePackage(pluginId);
+          await this.persistence.clearPluginKV(pluginId);
+        } catch {}
+      }
+    }
+    return result;
+  }
+
+  async initializeStaticIndex(): Promise<void> {
+    if(!this.staticIndexOptions) return;
+    try {
+      await this.indexManager.initialize(this.staticIndexOptions);
+    } catch(error) {
+      this.log('warn', `static index configuration failed: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+
+  /* ---------------------------------------------------------------------- */
+  /* Install / update / uninstall                                            */
+  /* ---------------------------------------------------------------------- */
+
+  private async prepareInstall(rawPackage: any, options: ExternalInstallOptions = {}): Promise<PreparedInstall> {
     const pkg: ExternalPluginPackage = normalizeExternalPackage(rawPackage, {hostVersion: this.hostVersion()});
     const manifest = pkg.manifest;
 
-    if(this.adapters.has(manifest.id) || this.host.hasPlugin(manifest.id)) {
-      throw new ExternalRuntimeError('E_DUPLICATE_PLUGIN', `plugin "${manifest.id}" is already registered`, {pluginId: manifest.id});
-    }
     const sourceBytes = utf8ByteLength(pkg.source);
     if(sourceBytes > this.limits.maxSourceBytes) {
       throw new ExternalRuntimeError(
@@ -145,45 +359,55 @@ export class ExternalPluginRuntime {
       );
     }
 
-    let verification: ExternalInstallVerification = {
-      status: 'unverified',
-      verifier: 'local-package',
-      reason: 'local packages are not signed in P4a; signature verification is a P4b static-index hook'
-    };
-    if(this.verifyPackage) {
-      let outcome;
-      try {
-        outcome = await this.verifyPackage(pkg, {packageHash, manifest});
-      } catch(error) {
-        throw new ExternalRuntimeError(
-          'E_VERIFICATION_FAILED',
-          `package verification failed: ${error instanceof Error ? error.message : String(error)}`,
-          {pluginId: manifest.id}
-        );
-      }
-      if(!outcome || !outcome.ok) {
-        throw new ExternalRuntimeError(
-          'E_VERIFICATION_FAILED',
-          `package verification rejected "${manifest.id}": ${outcome?.reason ?? 'rejected'}`,
-          {pluginId: manifest.id}
-        );
-      }
-      verification = {
-        status: outcome.status ?? 'verified',
-        verifier: outcome.verifier ?? 'host-verifier',
-        ...(outcome.reason ? {reason: outcome.reason} : {})
-      };
+    let verification: ExternalInstallVerification;
+    if(options.verification) {
+      verification = {...options.verification};
       if(verification.status === 'rejected') {
         throw new ExternalRuntimeError('E_VERIFICATION_FAILED', `package verification rejected "${manifest.id}"`, {pluginId: manifest.id});
       }
+    } else {
+      verification = {
+        status: 'unverified',
+        verifier: 'local-package',
+        reason: 'local packages are not signed in P4a; signature verification is a P4b static-index hook'
+      };
+      if(this.verifyPackage) {
+        let outcome;
+        try {
+          outcome = await this.verifyPackage(pkg, {packageHash, manifest});
+        } catch(error) {
+          throw new ExternalRuntimeError(
+            'E_VERIFICATION_FAILED',
+            `package verification failed: ${error instanceof Error ? error.message : String(error)}`,
+            {pluginId: manifest.id}
+          );
+        }
+        if(!outcome || !outcome.ok) {
+          throw new ExternalRuntimeError(
+            'E_VERIFICATION_FAILED',
+            `package verification rejected "${manifest.id}": ${outcome?.reason ?? 'rejected'}`,
+            {pluginId: manifest.id}
+          );
+        }
+        verification = {
+          status: outcome.status ?? 'verified',
+          verifier: outcome.verifier ?? 'host-verifier',
+          ...(outcome.reason ? {reason: outcome.reason} : {})
+        };
+      }
+    }
+    if(verification.status === 'rejected') {
+      throw new ExternalRuntimeError('E_VERIFICATION_FAILED', `package verification rejected "${manifest.id}"`, {pluginId: manifest.id});
     }
 
     const origin = options.origin ?? pkg.origin ?? {kind: 'local' as const};
-    const installRecord = {
+    const installedAt = typeof options.installedAt === 'number' ? options.installedAt : Date.now();
+    const installRecord: ExternalInstallRecord = {
       pluginId: manifest.id,
       version: manifest.version,
-      installedAt: Date.now(),
+      installedAt,
       ...(packageHash ? {packageHash} : {}),
+      ...(options.packageSha256 ? {packageSha256: options.packageSha256.toLowerCase()} : {}),
       origin,
       verification,
       declaredPermissions: [...(manifest.permissions ?? [])],
@@ -191,10 +415,35 @@ export class ExternalPluginRuntime {
       grantedPermissions: uniqueGranted
     };
 
+    return {
+      pkg,
+      manifest,
+      ...(packageHash ? {packageHash} : {}),
+      verification,
+      uniqueGranted,
+      origin,
+      ...(options.packageSha256 ? {packageSha256: options.packageSha256.toLowerCase()} : {}),
+      installedAt,
+      installRecord
+    };
+  }
+
+  private shouldEnableByPlan(pluginId: string): boolean {
+    if(!this.host.isBooted()) return false;
+    try {
+      const plan = this.host.getPlan();
+      return !plan || (plan.kernelEnabled && plan.plugins?.[pluginId]?.enabled !== false);
+    } catch {
+      return true;
+    }
+  }
+
+  private async registerPrepared(prepared: PreparedInstall): Promise<ExternalPluginAdapter> {
+    const {manifest} = prepared;
     const broker = new CapabilityBroker({
       pluginId: manifest.id,
-      declaredPermissions: declared,
-      grantedPermissions: uniqueGranted,
+      declaredPermissions: [...(manifest.permissions ?? []), ...(manifest.optionalPermissions ?? [])],
+      grantedPermissions: prepared.uniqueGranted,
       kvStore: this.kvStore,
       settings: manifest.defaultConfig ?? {},
       maxMessageBytes: this.limits.maxMessageBytes,
@@ -203,13 +452,14 @@ export class ExternalPluginRuntime {
 
     const adapter = new ExternalPluginAdapter({
       manifest,
-      source: pkg.source,
+      source: prepared.pkg.source,
       broker,
       host: this.host,
-      installRecord,
+      installRecord: prepared.installRecord,
       limits: this.limits,
       engineMode: this.engineMode,
-      workerFactory: this.workerFactory
+      workerFactory: this.workerFactory,
+      flushPersistence: () => this.flushPersistence()
     });
     this.adapters.set(manifest.id, adapter);
 
@@ -218,34 +468,32 @@ export class ExternalPluginRuntime {
       this.host.registerPlugin(plugin, 'external');
     } catch(error) {
       this.adapters.delete(manifest.id);
+      adapter.dispose();
       throw error;
     }
 
-    this.log('info', `external plugin installed: ${manifest.id}@${manifest.version} (granted: ${uniqueGranted.join(', ') || 'none'})`, {
-      packageHash,
-      verification: verification.status,
-      origin: origin.kind
-    }, manifest.id);
+    this.installedMeta.set(manifest.id, {
+      manifest,
+      source: prepared.pkg.source,
+      ...(prepared.pkg.origin ? {origin: prepared.pkg.origin} : {}),
+      ...(prepared.pkg.integrity ? {integrity: prepared.pkg.integrity} : {}),
+      ...(prepared.pkg.signature ? {signature: prepared.pkg.signature} : {}),
+      installedAt: prepared.installedAt,
+      ...(prepared.packageHash ? {packageHash: prepared.packageHash} : {}),
+      ...(prepared.packageSha256 ? {packageSha256: prepared.packageSha256} : {}),
+      verification: prepared.verification
+    });
+    void prepared.origin;
 
-    if(this.host.isBooted()) {
-      let plan;
-      try {
-        plan = this.host.getPlan();
-      } catch {
-        plan = undefined;
-      }
-      const enabledByPlan = !plan || (plan.kernelEnabled && plan.plugins?.[manifest.id]?.enabled !== false);
-      if(enabledByPlan) {
-        await this.host.enable(manifest.id);
-      }
+    if(this.shouldEnableByPlan(manifest.id)) {
+      await this.host.enable(manifest.id);
     }
-
     return adapter;
   }
 
-  async uninstall(pluginId: string): Promise<boolean> {
+  private async removeAdapter(pluginId: string, options: {preserveKV?: boolean} = {}): Promise<void> {
     const adapter = this.adapters.get(pluginId);
-    if(!adapter) return false;
+    if(!adapter) return;
     this.adapters.delete(pluginId);
     try {
       const info = this.host.getPluginInfo?.(pluginId);
@@ -261,7 +509,115 @@ export class ExternalPluginRuntime {
       }
     } finally {
       adapter.dispose();
-      this.kvStore.clearPlugin(pluginId);
+      if(!options.preserveKV) this.kvStore.clearPlugin(pluginId);
+    }
+  }
+
+  async installPackage(rawPackage: any, options: ExternalInstallOptions = {}): Promise<ExternalPluginAdapter> {
+    if(this.disposed) throw new ExternalRuntimeError('E_ENGINE_DESTROYED', 'external plugin runtime is disposed');
+    const prepared = await this.prepareInstall(rawPackage, options);
+    const manifest = prepared.manifest;
+
+    if(this.adapters.has(manifest.id) || this.host.hasPlugin(manifest.id)) {
+      throw new ExternalRuntimeError('E_DUPLICATE_PLUGIN', `plugin "${manifest.id}" is already registered`, {pluginId: manifest.id});
+    }
+
+    const adapter = await this.registerPrepared(prepared);
+    if(this.persistence && !options.skipPersist) await this.persistPluginRecord(manifest.id);
+    this.log('info', `external plugin installed: ${manifest.id}@${manifest.version} (granted: ${prepared.uniqueGranted.join(', ') || 'none'})`, {
+      packageHash: prepared.packageHash,
+      packageSha256: prepared.packageSha256,
+      verification: prepared.verification.status,
+      origin: prepared.origin.kind
+    }, manifest.id);
+    return adapter;
+  }
+
+  /**
+   * Replace an installed external plugin atomically: the new package is fully
+   * validated/verified before the old adapter is removed; if registering or
+   * activating the new package fails, the previous package is restored. KV is
+   * preserved across the swap.
+   */
+  async replacePackage(rawPackage: any, options: ExternalInstallOptions = {}): Promise<ExternalPluginAdapter> {
+    if(this.disposed) throw new ExternalRuntimeError('E_ENGINE_DESTROYED', 'external plugin runtime is disposed');
+    const prepared = await this.prepareInstall(rawPackage, options);
+    const pluginId = prepared.manifest.id;
+    const oldAdapter = this.adapters.get(pluginId);
+    if(!oldAdapter) {
+      return this.installPackage(rawPackage, options);
+    }
+    const oldMeta = this.installedMeta.get(pluginId);
+    const oldGranted = oldAdapter.broker.listGranted();
+    await this.removeAdapter(pluginId, {preserveKV: true});
+    this.installedMeta.delete(pluginId);
+
+    let newAdapter: ExternalPluginAdapter | undefined;
+    try {
+      newAdapter = await this.registerPrepared(prepared);
+      if(this.shouldEnableByPlan(pluginId) && !newAdapter.isActive) {
+        const lastError = newAdapter.toDebugInfo().lastError;
+        throw new ExternalRuntimeError(
+          lastError?.code ?? 'E_PLUGIN_LOAD',
+          lastError?.message ?? `updated external plugin "${pluginId}" failed to activate`,
+          {pluginId}
+        );
+      }
+    } catch(error) {
+      try {
+        if(newAdapter || this.adapters.has(pluginId)) await this.removeAdapter(pluginId, {preserveKV: true});
+      } catch {}
+      this.installedMeta.delete(pluginId);
+      if(oldMeta) {
+        try {
+          const oldRaw: any = {
+            manifest: oldMeta.manifest,
+            source: oldMeta.source,
+            ...(oldMeta.origin ? {origin: oldMeta.origin} : {}),
+            ...(oldMeta.signature ? {signature: oldMeta.signature} : {})
+          };
+          const restored = await this.prepareInstall(oldRaw, {
+            grantedPermissions: oldGranted,
+            origin: oldMeta.origin,
+            verification: oldMeta.verification ?? {status: 'unverified', verifier: 'rollback'},
+            ...(oldMeta.packageSha256 ? {packageSha256: oldMeta.packageSha256} : {}),
+            installedAt: oldMeta.installedAt
+          });
+          await this.registerPrepared(restored);
+          this.log('warn', `restored previous package "${pluginId}"@${oldMeta.manifest.version} after failed update`, undefined, pluginId);
+        } catch(restoreError) {
+          this.log('error', `failed to restore previous package "${pluginId}" after failed update: ${restoreError instanceof Error ? restoreError.message : String(restoreError)}`, undefined, pluginId);
+        }
+      }
+      throw error;
+    }
+
+    if(this.persistence && !options.skipPersist) await this.persistPluginRecord(pluginId);
+    this.log('info', `external plugin replaced: ${pluginId}@${prepared.manifest.version} (granted: ${prepared.uniqueGranted.join(', ') || 'none'})`, {
+      packageHash: prepared.packageHash,
+      packageSha256: prepared.packageSha256,
+      verification: prepared.verification.status,
+      origin: prepared.origin.kind
+    }, pluginId);
+    return newAdapter;
+  }
+
+  async uninstall(pluginId: string, options: {preserveKV?: boolean; skipPersist?: boolean} = {}): Promise<boolean> {
+    const adapter = this.adapters.get(pluginId);
+    if(!adapter) return false;
+    const preserveKV = options.preserveKV === true;
+    await this.removeAdapter(pluginId, {preserveKV});
+    this.installedMeta.delete(pluginId);
+    if(this.persistence && !options.skipPersist) {
+      try {
+        await this.queuePersistence(async () => {
+          await this.persistence!.deletePackage(pluginId);
+          if(!preserveKV) await this.persistence!.clearPluginKV(pluginId);
+        });
+      } catch(error) {
+        this.log('warn', `failed to remove persisted external plugin "${pluginId}": ${error instanceof Error ? error.message : String(error)}`, undefined, pluginId);
+      }
+      await this.flushPersistence();
     }
     this.log('info', `external plugin uninstalled: ${pluginId}`, undefined, pluginId);
     return true;
@@ -291,6 +647,7 @@ export class ExternalPluginRuntime {
     if(!adapter) throw new ExternalRuntimeError('E_UNKNOWN_PLUGIN', `unknown external plugin "${pluginId}"`, {pluginId});
     const granted = adapter.grant(permissions);
     await this.resyncPlugin(pluginId, true);
+    await this.persistPluginRecord(pluginId);
     return granted;
   }
 
@@ -299,6 +656,7 @@ export class ExternalPluginRuntime {
     if(!adapter) throw new ExternalRuntimeError('E_UNKNOWN_PLUGIN', `unknown external plugin "${pluginId}"`, {pluginId});
     const granted = adapter.revoke(permissions);
     await this.resyncPlugin(pluginId, true);
+    await this.persistPluginRecord(pluginId);
     return granted;
   }
 
@@ -387,7 +745,12 @@ export class ExternalPluginRuntime {
       } catch {}
     }
     this.adapters.clear();
-    this.kvStore.clearAll();
+    this.installedMeta.clear();
+    try {
+      await this.flushPersistence();
+    } catch {}
+    this.kvStore.setChangeListener(undefined);
+    this.kvStore.clearAll({persist: false});
   }
 
   /* ---------------------------------------------------------------------- */
@@ -416,8 +779,13 @@ export class ExternalPluginRuntime {
       kv: (pluginId: string) => this.getKV(pluginId),
       kvStats: (pluginId: string) => this.getKVStats(pluginId),
       limits: () => this.getLimits(),
-      kvQuota: () => this.kvStore.getQuota()
+      kvQuota: () => this.kvStore.getQuota(),
+      persistence: () => ({
+        enabled: !!this.persistence,
+        flush: () => this.flushPersistence(),
+        export: (pluginId: string) => this.exportPackage(pluginId)
+      }),
+      index: this.indexManager.createDebugApi()
     };
   }
 }
-

@@ -72,7 +72,52 @@ export const EXTERNAL_CAPABILITY_CATALOG: Readonly<Record<ExternalKnownPermissio
     operation: 'slot',
     scope: 'settings',
     label: 'Contribute declarative settings entries',
-    description: 'Contribute declarative entries to settings/sidebar slots.',
+    description: 'Contribute declarative entries to settings/sidebar slots (page, sidebar section, subtab rows, sections).',
+    risk: 'low',
+    grantRequired: true
+  },
+  'ui.slot:emoticons': {
+    resource: 'ui',
+    operation: 'slot',
+    scope: 'emoticons',
+    label: 'Contribute declarative emoticon picker tabs',
+    description: 'Contribute declarative entries/tabs to the emoticons/stickers dropdown (emoticons.tabs).',
+    risk: 'low',
+    grantRequired: true
+  },
+  'ui.slot:topbar': {
+    resource: 'ui',
+    operation: 'slot',
+    scope: 'topbar',
+    label: 'Contribute declarative chat top bar tools',
+    description: 'Contribute declarative action buttons to the chat top bar (chat.topbar.tools).',
+    risk: 'low',
+    grantRequired: true
+  },
+  'ui.slot:sidebar': {
+    resource: 'ui',
+    operation: 'slot',
+    scope: 'sidebar',
+    label: 'Contribute declarative sidebar menu entries',
+    description: 'Contribute declarative entries to the left sidebar tools menu (sidebar.menu).',
+    risk: 'low',
+    grantRequired: true
+  },
+  'ui.slot:profile': {
+    resource: 'ui',
+    operation: 'slot',
+    scope: 'profile',
+    label: 'Contribute declarative profile actions',
+    description: 'Contribute declarative actions to the right profile panel header (profile.actions).',
+    risk: 'low',
+    grantRequired: true
+  },
+  'ui.slot:popup': {
+    resource: 'ui',
+    operation: 'slot',
+    scope: 'popup',
+    label: 'Contribute declarative popup controls',
+    description: 'Contribute a declarative control to the popup container close/back slot (popup.closeButton).',
     risk: 'low',
     grantRequired: true
   },
@@ -260,10 +305,38 @@ export function validateGrantRequest(
   return null;
 }
 
-/** Slot -> required declarative UI capability. Unknown/unmapped slots are rejected. */
+/** Slots that resolve one winning contribution per key (manifest must provide `key`). */
+export const KEYED_EXTERNAL_UI_SLOTS: readonly string[] = [
+  'composer.toolbar',
+  'settings.page',
+  'sidebar.section',
+  'settings.subtab',
+  'settings.section',
+  'emoticons.tabs',
+  'chat.topbar.tools',
+  'sidebar.menu',
+  'profile.actions'
+];
+
+export function isKeyedExternalUISlot(slot: string): boolean {
+  return KEYED_EXTERNAL_UI_SLOTS.includes(slot);
+}
+
+/**
+ * Slot -> required declarative UI capability. Unknown/unmapped slots are rejected.
+ * P3b's panel slots are opened per surface with narrow low-risk capabilities;
+ * external plugins can only contribute declarative schema/data (never host
+ * components / native callbacks) to these slots.
+ */
 export function requiredPermissionForUISlot(slot: string): ExternalKnownPermission | null {
   if(slot === 'composer.toolbar' || slot === 'composer.toolbar.extra') return 'ui.slot:toolbar';
-  if(slot === 'settings.page' || slot === 'sidebar.section' || slot === 'sidebar.section.extra') return 'ui.slot:settings';
+  if(slot === 'settings.page' || slot === 'sidebar.section' || slot === 'sidebar.section.extra' ||
+    slot === 'settings.subtab' || slot === 'settings.section') return 'ui.slot:settings';
+  if(slot === 'emoticons.tabs') return 'ui.slot:emoticons';
+  if(slot === 'chat.topbar.tools') return 'ui.slot:topbar';
+  if(slot === 'sidebar.menu') return 'ui.slot:sidebar';
+  if(slot === 'profile.actions') return 'ui.slot:profile';
+  if(slot === 'popup.closeButton') return 'ui.slot:popup';
   if(slot.startsWith('bubble.') || slot === 'theme.tokens') return 'ui.render:message';
   return null;
 }

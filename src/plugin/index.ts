@@ -11,6 +11,7 @@ export * from './semver';
 export * from './services/defs';
 export * from './sdk/external';
 export * from './runtime/external';
+export * from './ecosystem';
 export {TwebPluginHost} from './host';
 export {MessageRendererRegistry} from './services/messageRenderers';
 export {

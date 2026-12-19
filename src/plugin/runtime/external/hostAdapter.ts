@@ -63,6 +63,8 @@ export type ExternalAdapterOptions = {
   limits: ExternalRuntimeLimits;
   engineMode: ExternalEngineMode;
   workerFactory?: (url: URL) => Worker;
+  /** Called after storage mutations so the host persistence queue can flush. */
+  flushPersistence?: () => Promise<void>;
 };
 
 function errorInfo(code: string, message: string, details?: Record<string, any>): ExternalErrorInfo {
@@ -96,6 +98,7 @@ export class ExternalPluginAdapter {
   private readonly limits: ExternalRuntimeLimits;
   private readonly engineMode: ExternalEngineMode;
   private readonly workerFactory?: (url: URL) => Worker;
+  private readonly flushPersistence?: () => Promise<void>;
 
   private ctx: any;
   private engine: ExternalEngine | undefined;
@@ -117,6 +120,7 @@ export class ExternalPluginAdapter {
     this.limits = options.limits;
     this.engineMode = options.engineMode;
     this.workerFactory = options.workerFactory;
+    this.flushPersistence = options.flushPersistence;
   }
 
   get isActive(): boolean {
@@ -194,9 +198,10 @@ export class ExternalPluginAdapter {
         continue;
       }
       try {
+        const allowHost = declaration.slot === 'composer.toolbar.extra';
         validateDeclarativeSchema(declaration.schema, {
-          allowHostComponents: true,
-          allowedHostComponents: DECLARATIVE_ALLOWED_HOST_COMPONENTS
+          allowHostComponents: allowHost,
+          allowedHostComponents: allowHost ? DECLARATIVE_ALLOWED_HOST_COMPONENTS : []
         });
         contributor.registerDeclarative(declaration);
       } catch(error) {
@@ -288,7 +293,15 @@ export class ExternalPluginAdapter {
           workerKillGraceMs: this.limits.workerKillGraceMs
         }
       },
-      hostCall: (method, paramsJson) => Promise.resolve(this.broker.handleHostCall(method, paramsJson)),
+      hostCall: async (method, paramsJson) => {
+        const reply = this.broker.handleHostCall(method, paramsJson);
+        if((method === 'storage.set' || method === 'storage.delete') && this.flushPersistence) {
+          try {
+            await this.flushPersistence();
+          } catch {}
+        }
+        return reply;
+      },
       workerFactory: this.workerFactory
     });
     this.engine = engine;

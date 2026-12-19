@@ -18,15 +18,14 @@
  */
 
 import {
-  newQuickJSWASMModuleFromVariant,
-  newVariant,
+  QuickJSWASMModule,
   type QuickJSContext,
   type QuickJSDeferredPromise,
   type QuickJSHandle,
-  type QuickJSRuntime,
-  type QuickJSWASMModule
+  type QuickJSRuntime
 } from 'quickjs-emscripten-core';
-import quickjsVariant from '@telegram/widget-sandbox-quickjs';
+import {QuickJSFFI} from '@telegram/widget-sandbox-quickjs/ffi';
+import QuickJSModuleLoader from '@telegram/widget-sandbox-quickjs/emscripten-module';
 import quickjsWasmUrl from '@telegram/widget-sandbox-quickjs/wasm?url';
 import {ExternalRuntimeError} from '../../sdk/external/errors';
 import {utf8ByteLength} from '../../sdk/external/json';
@@ -112,18 +111,42 @@ async function loadQuickJSModule(memoryLimitBytes: number): Promise<LoadedModule
     memory = new WebAssembly.Memory({initial: WASM_BASE_PAGES, maximum: WASM_BASE_PAGES + extraPages, shared: false});
   }
   const hasDomRuntime = typeof window !== 'undefined' || typeof WorkerGlobalScope !== 'undefined';
-  const variantOptions: Record<string, any> = {wasmMemory: memory};
+  // Load the QuickJS FFI + Emscripten module through static imports instead of
+  // `newQuickJSWASMModuleFromVariant` (which dynamically imports the same
+  // modules). In the production worker build the dynamic chunk imported shared
+  // classes back from the worker entry chunk; with the app's worker URL query
+  // (`?plugins=all` via setWorkerProxy) that circular chunk graph made the
+  // worker entry evaluate twice, creating two protocol endpoints in one
+  // worker. Static imports keep the worker bundle acyclic and self-contained.
+  const moduleLoaderArg: Record<string, any> = {wasmMemory: memory};
+  moduleLoaderArg.monitorRunDependencies = () => {};
+  const mockExtensions: Record<string, any> = {
+    mock: true,
+    removeRunDependency() {},
+    receiveSourceMapJSON() {},
+    WasmOffsetConverter: undefined,
+    receiveWasmOffsetConverter() {}
+  };
+  moduleLoaderArg.quickjsEmscriptenInit = () => mockExtensions;
   if(hasDomRuntime) {
     // In a browser (and jsdom tests, which Vite resolves to the browser variant
     // of the QuickJS loader) the Emscripten module fetches its wasm from
     // `locateFile`; in jsdom/Node there is no server to fetch a relative URL
     // from, so embed the local file as a data URL.
-    variantOptions.wasmLocation = isNodeRuntime() ? await loadNodeWasmDataUrl(quickjsWasmUrl) : quickjsWasmUrl;
+    const wasmLocation = isNodeRuntime() ? await loadNodeWasmDataUrl(quickjsWasmUrl) : quickjsWasmUrl;
+    moduleLoaderArg.locateFile = (fileName: string) => {
+      if(fileName.endsWith('.wasm')) return wasmLocation;
+      if(fileName.endsWith('.map')) return `${wasmLocation}.map`;
+      return fileName;
+    };
   } else {
-    variantOptions.wasmBinary = await loadWasmBinary(quickjsWasmUrl);
+    moduleLoaderArg.wasmBinary = await loadWasmBinary(quickjsWasmUrl);
   }
-  const variant = newVariant(quickjsVariant as any, variantOptions);
-  const QuickJS = await newQuickJSWASMModuleFromVariant(variant as any);
+  const moduleLoader = QuickJSModuleLoader as any;
+  const wasmModule = await moduleLoader(moduleLoaderArg);
+  wasmModule.type = 'sync';
+  const ffi = new (QuickJSFFI as any)(wasmModule);
+  const QuickJS = new (QuickJSWASMModule as any)(wasmModule, ffi) as QuickJSWASMModule;
   return {QuickJS, memory};
 }
 

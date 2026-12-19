@@ -13,3 +13,18 @@ export {createWorkerEndpoint} from './workerProtocol';
 export {normalizeExternalPackage, computePackageHash} from './localPackage';
 export {renderExternalSchemaNode, createRendererMatcher, describeRendererRule} from './schemaRender';
 export {EXTERNAL_SDK_BOOTSTRAP_SOURCE} from './bootstrap';
+export {
+  IndexedDBExternalPersistence,
+  LocalStorageExternalPersistence,
+  AutoExternalPersistence,
+  MemoryExternalPersistence,
+  createDefaultExternalPersistence,
+  EXTERNAL_PERSISTENCE_DB_NAME,
+  EXTERNAL_PERSISTENCE_DB_VERSION,
+  EXTERNAL_PERSISTENCE_LOCAL_STORAGE_KEY
+} from './persistence';
+export type {
+  ExternalPluginPersistence,
+  PersistedExternalPlugin,
+  PersistedExternalKVEntry
+} from './persistence';

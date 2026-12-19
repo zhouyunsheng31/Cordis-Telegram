@@ -1,0 +1,258 @@
+{
+  "at": "2026-12-19T05:50:07.705Z",
+  "node": "v24.24.0",
+  "chromium": "/root/.cache/ms-playwright/chromium-1259/chrome-linux64/chrome",
+  "baseUrl": "http://127.0.0.1:39175",
+  "build": {
+    "distIndexBytes": 34437
+  },
+  "checks": {
+    "boot": {
+      "version": "0.2.0",
+      "total": 49,
+      "enabled": 49,
+      "active": 49,
+      "kernelEnabled": true,
+      "profile": "standard",
+      "hasBubbleTime": true,
+      "hasPluginCenterEntry": true,
+      "hasRendererIds": [
+        "a2ui",
+        "latex",
+        "markdown"
+      ],
+      "slots": 20,
+      "indexApi": true,
+      "persistenceEnabled": true,
+      "bodyTitle": "Telegram Web"
+    },
+    "wordCount": {
+      "adapterActive": true,
+      "beforePermissions": [],
+      "deniedOk": false,
+      "deniedCode": "E_PERMISSION_DENIED",
+      "grantedBefore": [],
+      "grantedAfter": [
+        "commands.register",
+        "ui.render:message",
+        "ui.slot:toolbar",
+        "message.read:selected",
+        "settings.read"
+      ],
+      "ok": true,
+      "error": null,
+      "nodeText": "字数统计字符 11 · 不含空白 10 · 词 2 · 行 1选中：hello world",
+      "record": {
+        "pluginId": "org.example.word-count",
+        "version": "1.0.0",
+        "installedAt": 1797659409632,
+        "packageHash": "65def785ebb3f397ca683cb805f6bca2a763a99914879131a0bd23bac27539f6",
+        "origin": {
+          "kind": "local"
+        },
+        "verification": {
+          "status": "unverified",
+          "verifier": "local-package",
+          "reason": "local packages are not signed in P4a; signature verification is a P4b static-index hook"
+        },
+        "declaredPermissions": [
+          "commands.register",
+          "ui.render:message",
+          "ui.slot:toolbar",
+          "message.read:selected",
+          "settings.read"
+        ],
+        "optionalPermissions": [],
+        "grantedPermissions": [
+          "commands.register",
+          "ui.render:message",
+          "ui.slot:toolbar",
+          "message.read:selected",
+          "settings.read"
+        ]
+      },
+      "contributions": 1
+    },
+    "signedIndex": {
+      "configuredKeys": [
+        "e2e-key"
+      ],
+      "status": {
+        "loaded": true,
+        "indexUrl": "http://127.0.0.1:39175/__e2e__/index.json",
+        "baseUrl": "http://127.0.0.1:39175/__e2e__/",
+        "indexId": "e2e-static",
+        "updatedAt": "2026-12-19T05:50:07.474Z",
+        "sequence": 1,
+        "entryCount": 1,
+        "trustedKeyIds": [
+          "e2e-key"
+        ],
+        "requireSignature": true
+      },
+      "listedBefore": [
+        {
+          "id": "org.e2e.signed",
+          "version": "1.0.0",
+          "installed": false
+        }
+      ],
+      "listed": [
+        {
+          "id": "org.e2e.signed",
+          "version": "1.0.0",
+          "installed": true,
+          "revokedEffective": false,
+          "sha256": "c33e9cbc0e1b721767076d2eab0005cb1f34980b5c2d087ccc6f64288f127645"
+        }
+      ],
+      "install": {
+        "ok": true,
+        "version": "1.0.0",
+        "updated": false,
+        "grantedPermissions": [],
+        "addedPermissions": [
+          "commands.register",
+          "ui.render:message",
+          "ui.slot:settings"
+        ],
+        "requiresReauthorization": true
+      },
+      "afterInstall": {
+        "grantedPermissions": [],
+        "contributions": 0,
+        "record": {
+          "pluginId": "org.e2e.signed",
+          "version": "1.0.0",
+          "installedAt": 1797659411421,
+          "packageHash": "5a2ff810bb6f86e4403e280e0ee39c2c908c2b3b5d6bbb42047e0ba7e9fa258d",
+          "packageSha256": "c33e9cbc0e1b721767076d2eab0005cb1f34980b5c2d087ccc6f64288f127645",
+          "origin": {
+            "kind": "static-index",
+            "url": "http://127.0.0.1:39175/__e2e__/packages/signed.json",
+            "indexEntryId": "org.e2e.signed@1.0.0"
+          },
+          "verification": {
+            "status": "verified",
+            "verifier": "static-index:ed25519:e2e-key",
+            "reason": "sha256 + ed25519 signature verified against trusted publisher key"
+          },
+          "declaredPermissions": [
+            "commands.register",
+            "ui.render:message",
+            "ui.slot:settings"
+          ],
+          "optionalPermissions": [],
+          "grantedPermissions": []
+        }
+      },
+      "deniedOk": false,
+      "deniedCode": "E_PERMISSION_DENIED",
+      "command": {
+        "ok": true,
+        "text": "signed-ok"
+      },
+      "contributions": 1,
+      "slotText": "E2E Subtab"
+    },
+    "pluginCenter": {
+      "overlay": true,
+      "root": true,
+      "summary": "kernel enabled · profile standard · layers manifestDefaults → buildDefaults → profile → localPatch → securityPolicy · 52/52 enabled · 3 external",
+      "builtinRows": 49,
+      "externalRows": 3,
+      "externalIds": [
+        "org.example.word-count",
+        "org.e2e.kv",
+        "org.e2e.signed"
+      ],
+      "closeButton": true,
+      "hasInstallInput": true
+    },
+    "urlFilter": {
+      "bubbleTimeEnabled": false,
+      "planEnabled": false,
+      "disabledReason": "config:url",
+      "bubbleTimeContributions": 0,
+      "bubbleViewsEnabled": true,
+      "enabledCount": 48,
+      "totalCount": 49
+    },
+    "pluginsOff": {
+      "hasApi": false,
+      "title": "Telegram Web"
+    }
+  },
+  "pages": [
+    {
+      "label": "main"
+    },
+    {
+      "label": "url-filter"
+    },
+    {
+      "label": "plugins-off"
+    }
+  ],
+  "screenshots": [
+    "docs/plugin-p4b-e2e-word-count.png",
+    "docs/plugin-p4b-e2e-plugin-center.png"
+  ],
+  "addedPermissions": [],
+  "enableDisable": {
+    "before": true,
+    "afterDisable": false,
+    "planDisabled": true,
+    "stored": true,
+    "afterReloadDisabled": {
+      "enabled": false,
+      "enabledSource": "localPatch"
+    }
+  },
+  "kvPersistenceReload": {
+    "write": {
+      "setOk": true,
+      "kv": {
+        "e2e": "persist-real-idb"
+      },
+      "stats": {
+        "entries": 1,
+        "usedBytes": 18,
+        "limits": {
+          "maxEntries": 64,
+          "maxKeyBytes": 128,
+          "maxValueBytes": 4096,
+          "maxTotalBytes": 16384
+        }
+      }
+    },
+    "afterReload": {
+      "wordCountActive": true,
+      "wordCountGranted": [
+        "commands.register",
+        "ui.render:message",
+        "ui.slot:toolbar",
+        "message.read:selected",
+        "settings.read"
+      ],
+      "wordCountCmdOk": true,
+      "wordCountText": "字数统计字符 7 · 不含空白 6 · 词 2 · 行 1选中：abc def",
+      "kvActive": true,
+      "kvGranted": [
+        "commands.register",
+        "ui.render:message",
+        "message.read:selected",
+        "storage.private"
+      ],
+      "kv": {
+        "e2e": "persist-real-idb"
+      },
+      "kvGetOk": true,
+      "kvGetText": "\"persist-real-idb\""
+    }
+  },
+  "staticIndexReload": {},
+  "consoleErrors": [],
+  "pageErrors": [],
+  "ok": true
+}

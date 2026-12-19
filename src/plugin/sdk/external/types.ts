@@ -18,6 +18,8 @@
  */
 
 import type {UISlotManifestContribution} from '../../ui/types';
+import type {ExternalPluginPersistence} from '../../runtime/external/persistence';
+import type {ExternalStaticIndexOptions} from '../../ecosystem/pluginIndexManager';
 
 export type JsonPrimitive = string | number | boolean | null;
 export type JsonValue = JsonPrimitive | JsonObject | JsonValue[];
@@ -38,6 +40,11 @@ export const EXTERNAL_SDK_VERSION = '0.1.0';
  * - `ui.render:message`             — return declarative renderer schemas
  * - `ui.slot:toolbar`               — declarative composer toolbar contributions
  * - `ui.slot:settings`              — declarative settings/sidebar contributions
+ * - `ui.slot:emoticons`             — declarative emoticons/stickers dropdown tabs
+ * - `ui.slot:topbar`                — declarative chat top bar action buttons
+ * - `ui.slot:sidebar`               — declarative left sidebar tools menu entries
+ * - `ui.slot:profile`               — declarative profile panel header actions
+ * - `ui.slot:popup`                 — declarative popup close/back button
  * - `storage.private`               — the plugin's own quota-limited KV store
  * - `settings.read`                 — read the plugin's resolved config/settings
  * - `events.subscribe:external`     — receive the small allowed external event set
@@ -53,6 +60,11 @@ export type ExternalKnownPermission =
   | 'ui.render:message'
   | 'ui.slot:toolbar'
   | 'ui.slot:settings'
+  | 'ui.slot:emoticons'
+  | 'ui.slot:topbar'
+  | 'ui.slot:sidebar'
+  | 'ui.slot:profile'
+  | 'ui.slot:popup'
   | 'storage.private'
   | 'settings.read'
   | 'events.subscribe:external'
@@ -212,6 +224,8 @@ export type ExternalPluginInstallRecord = {
   version: string;
   installedAt: number;
   packageHash?: string;
+  /** SHA-256 of the exact static-index package bytes (when installed from an index). */
+  packageSha256?: string;
   origin: ExternalPackageOrigin;
   verification: ExternalInstallVerification;
   declaredPermissions: string[];
@@ -281,6 +295,13 @@ export type ExternalErrorCode =
   | 'E_UNKNOWN_RENDERER'
   | 'E_UNKNOWN_METHOD'
   | 'E_VERIFICATION_FAILED'
+  | 'E_INDEX_INVALID'
+  | 'E_INDEX_ROLLBACK'
+  | 'E_VERSION_DOWNGRADE'
+  | 'E_VERSION_CONFLICT'
+  | 'E_PLUGIN_REVOKED'
+  | 'E_PACKAGE_NOT_FOUND'
+  | 'E_NO_ROLLBACK'
   | 'E_CANCELLED'
   | 'E_INVALID_PARAM'
   | 'E_UNKNOWN_PLUGIN'
@@ -340,6 +361,14 @@ export type ExternalRuntimeOptions = {
   limits?: Partial<ExternalRuntimeLimits>;
   kvQuota?: Partial<ExternalKVQuota>;
   engineMode?: ExternalEngineMode;
+  /**
+   * Persistence backend for installed packages + private KV (P4b). `false` or
+   * omitted keeps persistence off; browser boot passes an IndexedDB/localStorage
+   * auto backend.
+   */
+  persistence?: ExternalPluginPersistence | false;
+  /** Static signed index configuration (P4b; local JSON or static URL). */
+  staticIndex?: ExternalStaticIndexOptions;
   /** Host hook for P4b static signed index verification; default marks local packages unverified. */
   verifyPackage?: (pkg: ExternalPluginPackage, context: {
     packageHash?: string;
@@ -355,4 +384,12 @@ export type ExternalInstallOptions = {
   /** Explicitly granted permissions. Defaults to [] (deny by default). */
   grantedPermissions?: ExternalPermission[];
   origin?: ExternalPackageOrigin;
+  /** Host-trusted verification outcome (used by the static index manager after it verified bytes). */
+  verification?: ExternalInstallVerification;
+  /** Host-trusted SHA-256 of exact package bytes (static index installs). */
+  packageSha256?: string;
+  /** Preserve install time across restarts (persistence restore). */
+  installedAt?: number;
+  /** Internal: skip writing this install/change to the persistence store. */
+  skipPersist?: boolean;
 };

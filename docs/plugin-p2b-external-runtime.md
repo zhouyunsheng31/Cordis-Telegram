@@ -5,7 +5,7 @@
 > 状态：P2b（外部插件最小运行时 MVP）已于 2026-12-19 落地；P0 / P1 / P1.5 / P2a 既有行为保持兼容。
 > 前置文档：`docs/plugin-architecture.md`、`docs/plugin-p1-services.md`、`docs/plugin-p1.5-config-visibility.md`、`docs/plugin-p2a-ui-slots.md`
 > 依据：`workspace/telegram-hack/p4-gpt-advice.md`（P4a/P2b 路线与安全边界）
-> 后续（本阶段不做）：P4b 静态签名索引 / 市场后端 / 安装 UI
+> 后续（本阶段不做）：P4b 静态签名索引 / 市场后端 / 安装 UI（P3b 已加插件中心/本地包安装 UI，P4b 已加持久化/Ed25519 验签/静态签名索引，见 `docs/plugin-p3b-ui-panels-plugin-center.md` 与 `docs/plugin-p4b-ecosystem.md`）
 
 ---
 
@@ -280,7 +280,7 @@ __twebPlugins.external.uninstall('org.example.message-card');
 - 配置行 / `localStorage['tweb.plugins.config']` / `window.__TWEB_PLUGIN_CONFIG__` / `?plugins=` 可启用/禁用已安装插件（如 `?plugins=-org.example.word-count`）；`?plugins=0` 跳过内核；
 - 外部插件不加入 `DEFAULT_PLUGIN_CONFIG`，不会被默认 bundle 静默安装；安装必须显式调用 `installPackage` / `externalPlugins` / 调试 API，并显式传入 `grantedPermissions`（默认 `[]`）。
 
-### 5.4 面向 P4b 静态签名索引的扩展位（本阶段不实现）
+### 5.4 面向 P4b 静态签名索引的扩展位（本阶段不实现；P4b 已落地，见 `docs/plugin-p4b-ecosystem.md`）
 
 - `ExternalPluginPackage` 预留 `origin`（`local` / `static-index` / `builtin`）、`integrity.sha256`、`signature`（`ed25519` + `publisherKeyId`），`normalizeExternalPackage` 只做形状校验，不把它们当信任依据；
 - 宿主安装记录（`ExternalPluginInstallRecord`）保存 `packageHash`（WebCrypto 可用的 SHA-256）、`origin`、`verification`、声明/授予权限、安装时间；默认 `verification.status: 'unverified'`（本地包未签名）；
@@ -300,8 +300,8 @@ __twebPlugins.external.uninstall('org.example.message-card');
 **限制与取舍（可接受/后续）**
 
 1. **inline 模式不提供线程隔离**：无 `Worker` 或测试时 `engineMode: 'auto'` 退回同进程 QuickJS，仍受 QuickJS 隔离与 interrupt 限时保护，但同步死循环会阻塞宿主线程直到 deadline（浏览器环境有 `Worker` 时走 Worker，不会阻塞；`engineMode` 可显式指定 `worker`/`inline`）。
-2. **Worker 化浏览器构建未在本机做完整 `vite build` 验证**：本机内存有限、sparse checkout 缺部分 vendor 文件，已验证 Worker 消息协议与 WorkerExternalEngine 通过 fake Worker + 真实 `createWorkerEndpoint`/QuickJS 端到端测试，以及 `new Worker(new URL('./worker.ts', import.meta.url), {type:'module'})` 入口；Vite 构建配置已在 `vite.config.ts` 的 `worker.plugins` 保留 QuickJS 解析插件，完整构建留待 CI。
-3. **KV 仅内存存储**：KV 有配额与插件命名空间隔离，但刷新后不持久化（P4 MVP 的 IndexedDB 持久化留待后续）；宿主 `dispose` / `uninstall` 清理。
+2. **Worker 化浏览器构建（P2b 阶段未验证；P4b 已验证并修复）**：P4b 完成生产 `vite build` + 真实 Chromium E2E；修复了 `workerTransport.ts` 的 worker 字面量打包与 `quickjsEngine.ts` 的 QuickJS 静态导入（消除循环 chunk 导致 worker 入口在带查询串 URL 下二次求值），真实浏览器 Worker + QuickJS wasm 正常运行；详见 `docs/plugin-p4b-ecosystem.md` §4。
+3. **KV 仅内存存储（P2b 阶段；P4b 已加 IndexedDB/localStorage 持久化**：KV 有配额与插件命名空间隔离，P4b 刷新/重启后恢复并重检配额；宿主 `dispose` 保留持久化数据，`uninstall` 清理；见 `docs/plugin-p4b-ecosystem.md` §1）。
 4. **字典型审批 UI 尚未实现**：当前由宿主代码/调试 API 显式传 `grantedPermissions` 或调用 `grant/revoke`；没有安装弹窗、权限风险文案、权限变更重新同意 UI（P4b/安装 UI 阶段）。
 5. **消息渲染为异步串行调用**：同一插件引擎的 invoke 串行化；渲染器未命中时宿主只做规则匹配、不跨 Worker RPC；超时/OOM 后下一次调用会在同一进程内重建 QuickJS（Worker 模式重建 Worker），首屏性能回归测试留待后续。
 6. **正则匹配规则被拒绝**：v0 只支持 `textPrefix`/`textIncludes`，避免宿主侧 ReDoS；后续若支持需加长度/复杂度限制或在原子化环境中执行。

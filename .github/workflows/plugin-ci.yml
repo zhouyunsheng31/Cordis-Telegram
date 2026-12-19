@@ -1,0 +1,68 @@
+name: Plugin CI
+
+on:
+  push:
+    branches: [plugin-kernel]
+  pull_request:
+    branches: [plugin-kernel]
+  workflow_dispatch:
+
+concurrency:
+  group: plugin-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plugin-check:
+    name: Typecheck + plugin tests + production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      # tweb's Vite/Rolldown build and native-preview tsc need headroom; the
+      # plugin tests themselves run with the repo's own vitest setup.
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.16.0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate SCSS types
+        run: node scss-types.js
+
+      - name: Typecheck (full repository tsc)
+        run: pnpm exec tsc --noEmit --pretty false
+
+      - name: Plugin kernel test suite
+        run: |
+          pnpm exec vitest run \
+            src/tests/pluginP4b.test.tsx \
+            src/tests/pluginP3b.test.tsx \
+            src/tests/pluginP3a.test.tsx \
+            src/tests/pluginKernel.test.tsx \
+            src/tests/pluginServices.test.tsx \
+            src/tests/pluginP15.test.tsx \
+            src/tests/pluginUI.test.tsx \
+            src/tests/pluginUIToolbar.test.ts \
+            src/tests/pluginExternalSdk.test.ts \
+            src/tests/pluginExternalRuntime.test.tsx \
+            src/tests/solidMessageText.test.tsx \
+            src/tests/solidMessageBody.test.tsx \
+            src/tests/bubbleImportedForward.test.ts
+
+      - name: Production build (vite)
+        run: pnpm exec vite build
+
+      - name: Bundle manifest check
+        run: node scripts/check-bundle-mangling.mjs dist

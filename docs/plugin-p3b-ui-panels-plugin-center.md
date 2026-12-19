@@ -80,7 +80,7 @@ URL：`?plugins=-ui.profile.actions.menu,-ui.popups.close`、`?plugins=ui.settin
 
 ### 1.4 外部插件边界
 
-新 slot 与 P2a 一样默认 `external` visibility，但 P2b 外部本地包 manifest 的白名单能力映射（`requiredPermissionForUISlot`） **未** 为新 slot 增加权限映射：第三方 QuickJS 包仍只能声明 `composer.toolbar`/`settings.page`/`sidebar.section`/`bubble.*`/`theme.tokens` 等已有允许槽位；新 UI 面板由内置 `visibility:'external'` 声明式插件承载（宿主桥接组件属于可信宿主代码）。这避免在 P3b 扩大外部沙箱可触达的弹窗/菜单/顶栏UI 攻击面；后续如需开放，可按 `ui.slot:panels` 之类新能力单独审批并补 host 组件白名单。
+新 slot 与 P2a 一样默认 `external` visibility。P3b 当时未为外部本地包 manifest 增加新 slot 权限映射；**P4b 已按窄能力开放**（`settings.subtab/section` → `ui.slot:settings`，`emoticons.tabs` → `ui.slot:emoticons`，`chat.topbar.tools` → `ui.slot:topbar`，`sidebar.menu` → `ui.slot:sidebar`，`profile.actions` → `ui.slot:profile`，`popup.closeButton` → `ui.slot:popup`），外部包只能贡献声明式 schema（不允许 host 组件/回调），详见 `docs/plugin-p4b-ecosystem.md` §2。内置 UI 插件的宿主桥接组件仍属于可信宿主代码。
 
 ---
 
@@ -130,7 +130,7 @@ URL：`?plugins=-ui.profile.actions.menu,-ui.popups.close`、`?plugins=ui.settin
 - **不自动授予**：安装本地包强制 `grantedPermissions: []`；即使 manifest 声明了 `permissions`，也必须用户在面板中对每个权限点「授予…」→「确认授予」两次显式点击；`runtime.grant` 仍校验能力目录/声明/禁止表。
 - **撤销即时生效**：`runtime.revoke` 递增 Broker epoch、销毁当前引擎并重载 adapter；在途调用按 `E_PERMISSION_DENIED` 失败，已注册的声明式贡献/渲染器按权限重新门控；`pluginP3b` 测试覆盖撤销 `message.read:selected` 后命令立即被拒。
 - **启停持久化走既有机制**：不新增存储格式，使用既有 `writePluginConfigPatch` 写入 `localStorage['tweb.plugins.config']` → 重新解析 `ResolvedPluginPlan`；重启/刷新后生效，且 `?plugins=`/safe-mode/session overlay 等更高层仍可覆盖（测试覆盖 `?plugins=-ui.bubble.time` 压过本地 patch）。
-- **外部包安装不持久化**：与 P2b 一致，本地外部包安装是宿主运行时内存状态（重启后需重新安装）；KV 仅内存，卸载清理。插件中心展示当前会话安装列表。
+- **外部包安装持久化（P4b 更新）**：P3b 阶段本地外部包与 KV 是宿主内存状态；**P4b 已加入 IndexedDB/localStorage 持久化与启动恢复**（包 manifest+source+授权、KV 配额重检/隔离、卸载清理），并新增静态签名索引管理，详见 `docs/plugin-p4b-ecosystem.md` §1/§3。插件中心展示当前安装列表。
 - **不暴露给外部沙箱**：`PluginCenter`/`pluginCenterModel` 只在宿主 UI/调试 API 中可用；QuickJS 外部插件无法访问 `window`/host；`__twebPlugins` 仍是开发调试入口（与既有 P2b 说明一致）。
 
 ---
@@ -176,9 +176,9 @@ URL：`?plugins=-ui.profile.actions.menu,-ui.popups.close`、`?plugins=ui.settin
 1. **UI 面板插件是内置的**：P3b 的 14 个插件与 P2a 一样随内核注册，属于可单独启停/配置的内置 UI 插件，不是可从外部市场安装的包；对外部本地包的新 slot 权限映射/宿主组件白名单未开放（见 §1.4）。
 2. **插件中心入口依赖内核**：`ui.settings.pluginCenter` 本身是 UI 插件，禁用/`?plugins=0` 时设置页不会加载内核也不会显示该行；此时只能用 `?plugins=...` / localStorage 配置恢复，或运行 `__twebPlugins`（`?plugins=0` 时不存在）。
 3. **权限授予确认是操作安全性而非独立审批流**：点击确认即调用 Broker；不提供撤销二次确认（撤销是收紧权限，立即生效）；不记录插件中心操作审计日志（除 host 标准 `[tweb-plugins]` 日志外）。
-4. **外部包安装不跨重启持久化**：沿用 P2b 本地包内存安装模型；插件中心不做安装历史/签名索引/自动更新（P4b 范围）；`origin`/`verification` 显示本地 `unverified`。
+4. **外部包安装不跨重启持久化（P3b 阶段限制，P4b 已解决）**：P4b 通过 `ExternalPluginRuntime` 持久化包与 KV 并支持静态签名索引（`docs/plugin-p4b-ecosystem.md`）；插件中心本身仍不展示索引/自动更新 UI（通过调试 API/运行时配置）。
 5. **插件中心未做完整 i18n**：面板文案以中文+英文小标签为主（与 P3a 的 "Domain plugins" 状态行风格一致），未接入语言包 key；后续可迁移到语言包。
-6. **`settings.subtab` `settings.section` 等新 slot 未加入 P2b 外部包允许槽位**：`requiredPermissionForUISlot` 保持 P2b 原有封闭映射，避免第三方包经声明式 host/元素影响设置/顶栏/弹窗；内置 UI 插件 manifest 直接由 `host` 注册（`activateManifestContributions`），不受外部 manifest 校验限制（但仍是 `visibility:'external'` + 声明式 schema，不能注册 render 回调）。
+6. **`settings.subtab` `settings.section` 等新 slot 未加入 P2b 外部包允许槽位（P3b 阶段；P4b 已按窄能力开放声明式贡献，host 组件仍禁止）**：见 `docs/plugin-p4b-ecosystem.md` §2；内置 UI 插件 manifest 直接由 `host` 注册（`activateManifestContributions`）。
 7. **实机 UI 集成仅经过 jsdom 单测 + 隔离 tsc + esbuild 语法检查**：`settings.tsx`/`topbar.ts`/`sidebarLeft/index.ts`/`sharedMedia.tsx`/`popups/indexTsx.tsx` 的完整浏览器交互（如热重载时 Solid 根节点清理、样式层叠）未在真实浏览器 E2E 验证；模式与 P2a/P3a 一致，留待 CI/E2E。
 8. **`PopupElement.CloseButton` 的 slot 接入点只在组件挂载时/宿主变更时重新解析**（`createSlotFirstAccessor` 订阅 host 变化），热切换会响应；但已打开的弹窗若插件 `show:false` 会立即移除关闭按钮（由 `Show` + `node:null` 实现），与原关闭按钮点击逻辑的焦点陷阱交互未在 E2E 覆盖。
 9. **UI 接入文件的既有 5 条隔离 tsc 错误**（非本次引入）在完整仓库/完整类型环境可能不出现；本次未修改这些文件。
