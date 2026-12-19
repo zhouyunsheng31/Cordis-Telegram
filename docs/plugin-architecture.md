@@ -2,7 +2,7 @@
 
 > 仓库：`zhouyunsheng31/Cordis-Telegram`（原 `zhouyunsheng31/tweb`，fork 自 `morethanwords/tweb`，GPL-3.0）
 > 分支：`plugin-kernel`
-> 阶段：P0 已落地（Cordis 4 内核脚手架 + 20 个 app 服务桥 + 消息渲染扩展点 + Markdown/LaTeX/A2UI 三个示例插件 + 单元测试）；P1 服务缝已落地（9 个领域 Service Definition + 独立 `svc.*` Provider 插件 + `app-bridge` 兼容别名，详见 `docs/plugin-p1-services.md`）；P1.5 已落地（服务可见性三级 internal/trusted/external + Profile/Bundles/Patch 分层配置与 ResolvedPluginPlan + 事件三域，详见 `docs/plugin-p1.5-config-visibility.md`）；P2a 已落地（UI slot 协议/注册表/权限/Solid 绑定 + 12 个内置 UI 插件 + 测试，详见 `docs/plugin-p2a-ui-slots.md`）；P2b 已落地（外部插件最小运行时 P4a MVP：Host Adapter + Capability Broker + Worker/QuickJS 沙箱、外部 SDK v0、两个本地包示例与测试，详见 `docs/plugin-p2b-external-runtime.md`）；P3a 已落地（9 个真实业务领域服务插件 + 真实实现/降级 + UI 状态行联动，详见 `docs/plugin-p3a-domains.md`）
+> 阶段：P0 已落地（Cordis 4 内核脚手架 + 20 个 app 服务桥 + 消息渲染扩展点 + Markdown/LaTeX/A2UI 三个示例插件 + 单元测试）；P1 服务缝已落地（9 个领域 Service Definition + 独立 `svc.*` Provider 插件 + `app-bridge` 兼容别名，详见 `docs/plugin-p1-services.md`）；P1.5 已落地（服务可见性三级 internal/trusted/external + Profile/Bundles/Patch 分层配置与 ResolvedPluginPlan + 事件三域，详见 `docs/plugin-p1.5-config-visibility.md`）；P2a 已落地（UI slot 协议/注册表/权限/Solid 绑定 + 12 个内置 UI 插件 + 测试，详见 `docs/plugin-p2a-ui-slots.md`）；P2b 已落地（外部插件最小运行时 P4a MVP：Host Adapter + Capability Broker + Worker/QuickJS 沙箱、外部 SDK v0、两个本地包示例与测试，详见 `docs/plugin-p2b-external-runtime.md`）；P3a 已落地（9 个真实业务领域服务插件 + 真实实现/降级 + UI 状态行联动，详见 `docs/plugin-p3a-domains.md`）；P3b 已落地（7 个代表性 UI 面板/弹窗区域拆为 14 个内置可启停 UI 插件 + 7 个新 UI slot，并新增插件中心/权限管理/本地包安装界面，详见 `docs/plugin-p3b-ui-panels-plugin-center.md`）
 > 参考：DeepSeek Harness（DSH，`deepseek-harness`，Cordis 4，约 440 个 package）、opencode（约 33 个 package，仅 transform/runtime hooks）
 
 ---
@@ -108,6 +108,22 @@ UI slot 协议/注册表套在 P1.5 可见性分级上，完整机制、slot/插
 | `docs/plugin-p3a-domains.md` | P3a 文档（插件清单、依赖图、启停、测试、遗留） |
 
 验证（2026-12-19）：`pluginP3a` 19/19 + 既有 10 个回归文件 164/164 = **183/183 通过**；隔离 `tsc --noEmit` **0 error**（临时 tsconfig + 类型 stub，提交前已清理）。
+
+### P3b 已落地：UI 面板插件化与插件中心 / 权限管理（2026-12-19）
+
+在 P2a UI slot 与 P2b 外部运行时上完成两部分：7 个代表性 UI 区域（设置页分类/分区、表情贴纸选择器标签、聊天顶栏工具、左侧栏工具菜单、右侧资料面板头部操作、弹窗关闭按钮）拆为 7 个新 slot（`settings.subtab`/`settings.section`/`emoticons.tabs`/`chat.topbar.tools`/`sidebar.menu`/`profile.actions`/`popup.closeButton`）与 14 个内置可启停 UI 插件，全部 external 声明式 + 宿主桥接组件，默认全开与原界面一致、禁用/`show:false`/出错回落原实现；新增插件中心面板（设置页「Plugin Center」条目或 `__twebPlugins.openPluginCenter()`），展示内置/外部插件状态与 `ResolvedPluginPlan` 诊断/来源，通过既有配置 patch 层持久化启停并支持重载，外部权限经 Capability Broker 显式确认授予/撤销（绝不自动授予，撤权即时失效），支持本地外部包 JSON 安装（`grantedPermissions: []`）与卸载。完整清单、接入点、权限/持久化决策与验证见 **`docs/plugin-p3b-ui-panels-plugin-center.md`**。
+
+| 路径 | 作用 |
+|---|---|
+| `src/plugin/ui/types.ts`、`src/plugin/tweb/uiPanelSlots.ts`、`uiSlotsBridge.ts` | 7 个新 slot 定义与上下文；keyed slot 节点/原始值解析与 fallback helper；`resolveSlotFirstRaw` |
+| `src/plugin/plugins/ui/panels.ts`、`pluginCenter.ts`、`ids.ts`、`index.ts` | 14 个 P3b 内置 UI 插件（settings subtab/section、emoticons tabs、chat topbar、sidebar menu、profile actions、popup close、pluginCenter 入口） |
+| `src/plugin/host.ts`、`boot.ts` | `refreshPlan()`、`setPluginEnabled()`（持久化 patch + plan 同步）；`__twebPlugins.openPluginCenter()` |
+| `src/plugin/tweb/pluginCenterModel.ts`、`PluginCenter.tsx`、`pluginCenterLauncher.tsx` | 插件中心数据模型与动作（启停/重载/授权撤销/本地包安装卸载）、Solid 面板与模态 launcher |
+| `src/components/sidebarLeft/tabs/settings.tsx`、`emoticonsDropdown/index.ts`、`chat/topbar.ts`、`sidebarLeft/index.ts`、`sidebarRight/tabs/sharedMedia.tsx`、`popups/indexTsx.tsx` | 7 个 UI 区域接入点（原实现为 fallback） |
+| `src/tests/pluginP3b.test.tsx` | 7 条 P3b slot/面板/插件中心/权限/持久化测试 |
+| `docs/plugin-p3b-ui-panels-plugin-center.md` | P3b 文档 |
+
+验证（2026-12-19）：`pluginP3b` 7/7 + 既有 11 个回归文件 183/183 = **190/190 通过**；隔离 `tsc --noEmit` **0 error**（临时 tsconfig/stub 提交前已清理）；UI 接入文件隔离类型检查 0 新增错误（整图余 5 条既有无关错误）。
 
 ---
 
@@ -441,13 +457,14 @@ renderers / ui.* (ui.chat.*, ui.composer.*, ui.sidebar.*, ui.popups.*, ...)
 
 ### P3 — 其余领域 / 媒体 / 通话 / Stories / 商业化
 - [x] P3a：真实业务领域服务插件化（9 个 `svc.*`：media/stickers/search/stories/calls/notifications/drafts/filters/contacts；trusted 服务 + 真实 helpers 桥接 + 缓存/去重/并发/节流/状态机/持久化/失败降级；`ui.settings.domains` 状态行与配置树禁用降级；`domains` bundle；19 条新测试，合计 183/183），详见 `docs/plugin-p3a-domains.md`。
+- [x] P3b：UI 面板插件化与插件中心（7 个新 slot / 14 个内置 UI 插件覆盖设置页分类与分区、表情贴纸选择器标签、聊天顶栏工具、左侧栏菜单、右侧资料头部操作、弹窗关闭按钮；插件中心面板列出内置/外部插件状态与 `ResolvedPluginPlan` 诊断/来源，持久化启停/重载、外部权限显式确认授予/撤销、本地外部包安装卸载；7 条新测试，合计 190/190），详见 `docs/plugin-p3b-ui-panels-plugin-center.md`。
 - [ ] 其余领域继续拆：`news.*`、`files.docs/photos/webdocs`、`bots/inline-bots/attach-menu`、`group-calls/rtmp/conference`、`payments/gifts/stars/wallet/boosts`、`games`、`ai.*`、`api.*` 细拆、`lang/themes` 等（P3a 已覆盖 media/stickers/search/stories/calls/notifications/drafts/filters/contacts）。
-- UI：`mediaViewer/mediaEditor/pdfViewer/mediaPeek`、`stories` viewer、`calls` UI、`emoticonsDropdown`、`folderTags/forumTab/communities/news`、`wallet/stars/gifts/premium`、`widgetSandbox`。
+- UI 继续拆：`mediaViewer/mediaEditor/pdfViewer/mediaPeek`、`stories` viewer、`calls` UI、`folderTags/forumTab/communities/news`、`wallet/stars/gifts/premium`、`widgetSandbox`（`emoticonsDropdown` 标签、设置页分类/分区、聊天顶栏/左侧栏菜单/资料头部/弹窗关闭已在 P3b 插件化）。
 - 每个 UI 插件提供 Solid root 生命周期挂点（`createRoot`/`dispose` 由 fiber 驱动）。
 
 ### P4 — 第三方插件生态（External Plugin Runtime & SDK）
 - [x] P4a/P2b：外部插件最小运行时 MVP（manifest/SDK v0、默认拒绝的 capability 权限模型、Worker + QuickJS 沙箱、私有限额 KV/settings/少量事件、声明式 UI 边界、本地包安装、两个示例插件与 26 条新测试），详见 `docs/plugin-p2b-external-runtime.md`。
-- [ ] P4b：外部 SDK 稳定化、静态 HTTPS 签名索引（Ed25519/SHA-256、`origin/integrity/signature` + `verifyPackage` 扩展位已预留）、权限审批/安装 UI、KV 持久化与版本回滚。
+- [ ] P4b：外部 SDK 稳定化、静态 HTTPS 签名索引（Ed25519/SHA-256、`origin/integrity/signature` + `verifyPackage` 扩展位已预留）、KV 持久化与版本回滚（P3b 已提供本地包安装/卸载与权限查看/显式授予/撤销 UI；市场签名索引/远程安装/持久化配额与版本回滚仍未做）。
 - [ ] P4c（可选）：市场/审核/配置同步后端、遥测开关；GPL 合规与 Telegram ToS 审查。
 - 未开放且 v0 永久禁止：任意网络、消息发送、聊天历史、联系人、账号 session、DOM 访问、插件互调/动态安装。
 
@@ -485,6 +502,7 @@ renderers / ui.* (ui.chat.*, ui.composer.*, ui.sidebar.*, ui.popups.*, ...)
 - **P1 服务缝（已有）**：`pluginServices.test.tsx` 9 条覆盖服务定义/无环图、9 个 provider 独立闭包加载与懒代理、rootScope 缺失或抛错兜底、`inject` pending 与恢复、单服务启停/重载清理、兼容层与渲染器不受影响、配置/URL 排除、Provider 替换；结果 9/9 通过（2026-12-18）。
 - **P1.5 / P2a（已有）**：`pluginP15.test.tsx` 27 条（可见性分级、分层配置与安全回退、事件三域）；`pluginUI.test.tsx` 19 条 + `pluginUIToolbar.test.ts` 2 条 + `bubbleImportedForward.test.ts` 增补 2 条（slot 注册/排序/启停/失败回落/权限、声明式安全渲染、Solid 热更新、主题变量、真实 `MessageRender`/`ChatBubbles`/工具栏接入与回落）；结果 P2a 合计 138/138 通过（2026-12-19）。
 - **P3a 领域服务（已有）**：`pluginP3a.test.tsx` 19 条覆盖 9 个领域定义/依赖图/配置/启停/重载/降级、媒体缓存与并发、贴纸/搜索/故事/通话/通知/草稿/文件夹/联系人真实逻辑、UI `ui.settings.domains` 状态行与 rootScope 抛错兜底；结果 P3a 合计 183/183 通过（2026-12-19）。
+- **P3b 面板与插件中心（已有）**：`pluginP3b.test.tsx` 7 条覆盖 7 个新 slot/14 个内置 UI 插件启停与失败回落、插件中心模型（plan 诊断/来源、分组、外部权限、本地包安装卸载）、撤权即时失效、配置 patch 持久化启停与 URL 层优先级、Solid 插件中心面板（二次确认授予/撤销/切换/安装/卸载）与模态 launcher；结果 P3b 合计 190/190 通过（2026-12-19）。
 - **后续 CI**：
   - 插件契约测试：每个 `def.*` 的 provider 套件（同一接口多个 provider 可换）；
   - 渲染器快照/差分（同一消息在默认渲染 vs 插件渲染的布局高度/滚动锚点）；

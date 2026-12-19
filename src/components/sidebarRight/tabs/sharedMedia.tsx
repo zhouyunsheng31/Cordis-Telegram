@@ -1,4 +1,5 @@
 import {Component, createRoot} from 'solid-js';
+import {resolveKeyedSlotNode} from '@/plugin/tweb/uiPanelSlots';
 import rootScope, {BroadcastEvents} from '@lib/rootScope';
 import AppSearchSuper, {isCounterDrivenMediaTab, SearchSuperMediaCounters, SearchSuperMediaTab, SearchSuperMediaType, SearchSuperType} from '@components/appSearchSuper';
 import {getSharedMediaFilters, getSharedMediaInputFilter, SearchSuperMediaInputFilter} from '@components/sharedMediaFilters';
@@ -58,6 +59,7 @@ const SharedMedia: Component = () => {
   const {HotReloadGuard, apiManagerProxy, appImManager} = useHotReloadGuard();
   let hideButtonMenu = false;
   let updateButtonMenuVisibility = () => {};
+  let editBtn: HTMLElement;
 
   const getHistoryStorage = (peerId: PeerId, threadId?: number) => {
     return (historiesStorage[peerId] ??= {})[threadId] ??= {};
@@ -83,7 +85,7 @@ const SharedMedia: Component = () => {
     ]);
 
     return () => {
-      editBtn.classList.add('hide');
+      editBtn?.classList.add('hide');
       tab.searchSuper.cleanupHTML();
       tab.container.classList.toggle('can-add-members', canViewMembers && hasInviteRights);
     };
@@ -149,7 +151,7 @@ const SharedMedia: Component = () => {
     }
 
     const callback = () => {
-      editBtn.classList.toggle('hide', !show);
+      editBtn?.classList.toggle('hide', !show);
     };
 
     return manual ? callback : callback();
@@ -426,7 +428,6 @@ const SharedMedia: Component = () => {
 
   const titleI18n = new I18n.IntlElement();
   const transitionFirstItem = makeTransitionItem(titleI18n.element, true, tab.title);
-  const editBtn = ButtonIcon('edit', {ariaLabel: 'Edit'});
 
   let lastMediaTabType: SearchSuperMediaTab['type'];
   const mediaFilters = {
@@ -516,19 +517,38 @@ const SharedMedia: Component = () => {
       peerId: tab.peerId
     })
   ];
-  const btnMenu = ButtonMenuToggle({
+  const buildProfileEditButton = () => ButtonIcon('edit', {ariaLabel: 'Edit'});
+  const buildProfileMenuButton = () => ButtonMenuToggle({
     listenerSetter: tab.listenerSetter,
     direction: 'bottom-left',
     buttons: btnMenuButtons,
     buttonOptions: {ariaLabel: 'MultiAccount.More'}
   });
-  updateButtonMenuVisibility = createButtonMenuVisibility(
-    btnMenu,
-    btnMenuButtons,
-    () => hideButtonMenu
-  );
+  // * P3b UI slot `profile.actions`: plugin owns the header action button;
+  // * disabled/missing plugin falls back to the original button builder.
+  const profileActionHostComponents = {
+    profileActionButton: (props: Record<string, any>) => {
+      if(props?.action === 'edit') return buildProfileEditButton();
+      if(props?.action === 'menu') return buildProfileMenuButton();
+      return null;
+    }
+  };
+  const resolveProfileAction = (action: string, fallback: () => HTMLElement): HTMLElement | null => {
+    const resolution = resolveKeyedSlotNode('profile.actions', action, {hostComponents: profileActionHostComponents});
+    if(resolution.found) return resolution.node as HTMLElement | null;
+    return fallback();
+  };
+  editBtn = resolveProfileAction('edit', buildProfileEditButton);
+  const btnMenu = resolveProfileAction('menu', buildProfileMenuButton);
+  if(btnMenu) {
+    updateButtonMenuVisibility = createButtonMenuVisibility(
+      btnMenu,
+      btnMenuButtons,
+      () => hideButtonMenu
+    );
+  }
 
-  transitionFirstItem.element.append(editBtn);
+  if(editBtn) transitionFirstItem.element.append(editBtn);
 
   enum TitleIndex {
     Profile = 0,
@@ -577,7 +597,8 @@ const SharedMedia: Component = () => {
     transitionSharedMedia
   ].map(({element}) => element));
 
-  tab.header.append(transitionContainer, btnMenu);
+  tab.header.append(transitionContainer);
+  if(btnMenu) tab.header.append(btnMenu);
 
   const HEADER_HEIGHT = 56;
   const ADDITIONAL_OFFSET = 16;
@@ -653,7 +674,7 @@ const SharedMedia: Component = () => {
     }
   }, {listenerSetter: tab.listenerSetter});
 
-  attachClickEvent(editBtn, async() => {
+  if(editBtn) attachClickEvent(editBtn, async() => {
     let editTab: InstanceType<typeof AppEditChatTab> | InstanceType<typeof AppEditContactTab> | InstanceType<typeof AppEditTopicTab> | InstanceType<typeof AppEditBotTab>;
     const {peerId, threadId} = tab;
     if(threadId && await tab.managers.appPeersManager.isForum(peerId)) {

@@ -34,6 +34,7 @@ import isTargetAnInput from '@helpers/dom/isTargetAnInput';
 import placeCaretAtEnd from '@helpers/dom/placeCaretAtEnd';
 import updateScrollRegionFocusable from '@helpers/dom/scrollRegion';
 import createPressHold, {PressHold} from '@helpers/dom/pressHold';
+import {createSlotFirstAccessor, renderSolidSlotNode} from '@/plugin/tweb/UISlotSolid';
 
 export type PopupButton = {
   text?: HTMLElement | DocumentFragment | Text,
@@ -629,7 +630,7 @@ PopupElement.CloseButton = (props: {
     }
   };
 
-  return context.register('closeButton', (
+  const buildCloseButton = () => (
     <button
       class={classNames('btn-icon popup-close', props.class)}
       onClick={handleClick}
@@ -639,6 +640,23 @@ PopupElement.CloseButton = (props: {
         <div class={classNames('animated-close-icon', props.canGoBack && 'state-back')} />
       </Show>
     </button>
+  );
+
+  // * P3b UI slot `popup.closeButton`: plugin claims the popup close/back
+  // * button via the `popupCloseButton` host component; disabled/missing
+  // * plugins fall back to the original Solid button.
+  const closeSlot = createSlotFirstAccessor('popup.closeButton', () => ({
+    canGoBack: !!props.canGoBack,
+    hasBackClick: !!props.onBackClick,
+    hostComponents: {
+      popupCloseButton: () => renderSolidSlotNode(() => buildCloseButton())
+    }
+  }));
+
+  return context.register('closeButton', (
+    <Show when={closeSlot()} keyed fallback={buildCloseButton()}>
+      {(entry: any) => entry.node}
+    </Show>
   ));
 };
 

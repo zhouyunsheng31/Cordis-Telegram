@@ -149,3 +149,17 @@ export function resolveSlotTokens<Ctx = any>(slot: string, ctx: Ctx): Record<str
 }
 
 export type {UISlotContribution, UISlotRegistry};
+
+export type SlotRawResult = {
+  contribution: UISlotContribution;
+  output: any;
+};
+
+/** Resolve the highest-priority matching contribution and return its raw output (DOM or host object). */
+export function resolveSlotFirstRaw<Ctx = any>(slot: string, ctx: Ctx): SlotRawResult | undefined {
+  const registry = getUISlotRegistry();
+  if(!registry) return undefined;
+  const resolution = registry.resolveFirst(slot, ctx);
+  if(!resolution) return undefined;
+  return {contribution: resolution.contribution, output: resolution.output};
+}

@@ -35,7 +35,12 @@ export function bootTwebPlugins(options: Partial<PluginHostOptions> = {}): Promi
     setActivePluginHost(host);
 
     if(typeof window !== 'undefined') {
-      (window as any).__twebPlugins = host.createDebugApi();
+      const api = host.createDebugApi();
+      api.openPluginCenter = async () => {
+        const mod = await import('./tweb/pluginCenterLauncher');
+        return mod.openPluginCenter(host);
+      };
+      (window as any).__twebPlugins = api;
       host.log('info', 'plugin kernel ready; inspect with window.__twebPlugins.help()');
     }
 

@@ -44,6 +44,7 @@ import {Accessor, createSignal, Setter} from 'solid-js';
 import {getChatInputEditor} from '@components/chat/inputEditor/registry';
 import {hotReloadGuard} from '@lib/solidjs/hotReloadGuardProvider';
 import {EMOJI_TEXT_COLOR, EMOTICONSSTICKERGROUP} from '@components/emoticonsDropdown/constants';
+import {collectKeyedSlotNodes} from '@/plugin/tweb/uiPanelSlots';
 
 
 export interface EmoticonsTab {
@@ -69,7 +70,30 @@ const scrollOptions: Partial<ScrollOptions> = {
   transitionFunction: easing,
   maxDistance: 150
 };
-const renderEmojiDropdownElement = (): HTMLDivElement => {
+type EmojiDropdownTabDef = {
+  key: string;
+  className: string;
+  icon: Icon;
+  tabId: number;
+  ariaLabel: LangPackKey;
+};
+
+const EMOJI_DROPDOWN_TABS: EmojiDropdownTabDef[] = [
+  {key: 'search', className: 'search justify-self-start', icon: 'search', tabId: -1, ariaLabel: 'Search'},
+  {key: 'emoji', className: 'emoji', icon: 'smile', tabId: 0, ariaLabel: 'Emoji'},
+  {key: 'stickers', className: 'stickers', icon: 'stickers_face', tabId: 1, ariaLabel: 'AccDescr.Stickers'},
+  {key: 'gifs', className: 'gifs', icon: 'gifs', tabId: 2, ariaLabel: 'AccDescr.Gifs'},
+  {key: 'delete', className: 'delete justify-self-end', icon: 'deleteleft', tabId: -1, ariaLabel: 'AccDescr.DeleteLastCharacter'}
+];
+
+const createEmojiDropdownTab = (def: EmojiDropdownTabDef): HTMLElement => Tabs.MenuIconTab({
+  icon: def.icon,
+  class: `emoji-tabs-${def.className}`,
+  tab: def.tabId,
+  label: I18n.format(def.ariaLabel, true)
+});
+
+export const renderEmojiDropdownElement = (): HTMLDivElement => {
   const div = document.createElement('div');
   div.innerHTML =
     `<div class="emoji-dropdown" style="display: none;">
@@ -77,22 +101,26 @@ const renderEmojiDropdownElement = (): HTMLDivElement => {
         <div class="tabs-container"></div>
       </div>
     </div>`;
-  const a: [string, Icon, number, LangPackKey][] = [
-    ['search justify-self-start', 'search', -1, 'Search'],
-    ['emoji', 'smile', 0, 'Emoji'],
-    ['stickers', 'stickers_face', 1, 'AccDescr.Stickers'],
-    ['gifs', 'gifs', 2, 'AccDescr.Gifs'],
-    ['delete justify-self-end', 'deleteleft', -1, 'AccDescr.DeleteLastCharacter']
-  ];
   const d = div.firstElementChild as HTMLDivElement;
+  // * P3b UI slot `emoticons.tabs`: plugin-owned tab buttons, fallback = original tabs.
+  const hostComponents = {
+    emoticonsTabButton: (props: Record<string, any>) => {
+      const def = EMOJI_DROPDOWN_TABS.find((item) => item.key === props.tab);
+      return def ? createEmojiDropdownTab(def) : null;
+    }
+  };
+  const children = collectKeyedSlotNodes(
+    'emoticons.tabs',
+    EMOJI_DROPDOWN_TABS.map((def) => def.key),
+    {hostComponents},
+    (key) => {
+      const def = EMOJI_DROPDOWN_TABS.find((item) => item.key === key);
+      return def ? createEmojiDropdownTab(def) : null;
+    }
+  );
   d.append(Tabs.Menu({
     class: 'emoji-tabs emoticons-menu no-stripe',
-    children: a.map(([className, icon, tabId, ariaLabel]) => Tabs.MenuIconTab({
-      icon,
-      class: `emoji-tabs-${className}`,
-      tab: tabId,
-      label: I18n.format(ariaLabel, true)
-    }))
+    children: children as any
   }) as HTMLElement);
   return d;
 }

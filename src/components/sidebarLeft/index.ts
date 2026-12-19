@@ -122,6 +122,7 @@ import IS_CONFERENCE_CALL_SUPPORTED from '@environment/conferenceCallSupport';
 import IS_CALL_SUPPORTED from '@environment/callSupport';
 import {bindManagersToSession} from '@lib/accounts/bindManagersToAccount';
 import verifyMenuItem from '@helpers/verifyMenuItem';
+import {pickKeyedSlotValue} from '@/plugin/tweb/uiPanelSlots';
 import {isWalletAvailable, isWalletReleased} from '@lib/wallet/release';
 
 
@@ -738,6 +739,87 @@ export class AppSidebarLeft extends SidebarSlider {
       createSubmenu: () => this.createNewChatsSubmenu()
     });
 
+    // * P3b UI slot `sidebar.menu`: each original entry is a keyed contribution;
+    // * disabled/missing plugins fall back to the original item object.
+    const menuItemFactories: Record<string, () => ButtonMenuItemOptions & {verify?: () => boolean | Promise<boolean>}> = {
+      savedMessages: () => ({
+        icon: 'savedmessages',
+        text: 'SavedMessages',
+        onClick: () => {
+          setTimeout(() => { // menu doesn't close if no timeout (lol)
+            appImManager.setPeer({
+              peerId: appImManager.myId
+            });
+          }, 0);
+        },
+        separator: true
+      }),
+      archive: () => btnArchive as any,
+      news: () => ({
+        iconElement: newspaperMenuIcon(),
+        text: 'News',
+        onClick: () => {
+          const session = getAccountSession();
+          setTimeout(() => this.openNews(session), 0);
+        },
+        verify: () => isNewsAvailable() && !mediaSizes.isLessThanFloatingLeftSidebar
+      }),
+      stories: () => ({
+        icon: 'stories',
+        text: 'MyStories.Title',
+        onClick: () => {
+          closeTabsBefore(() => {
+            this.createTab(AppMyStoriesTab).open(AppMyStoriesTab.getInitArgs());
+          });
+        },
+        verify: () => !TEST_NO_STORIES
+      }),
+      contacts: () => ({
+        icon: 'user',
+        text: 'Contacts',
+        onClick: onContactsClick
+      }),
+      wallet: () => ({
+        icon: 'wallet',
+        text: 'WalletAttachMoney',
+        new: true,
+        onClick: () => {
+          import('@components/wallet').then(({default: showWalletPopup}) => showWalletPopup());
+        },
+        verify: async() => isWalletReleased() && isWalletAvailable(await apiManagerProxy.getAppConfig())
+      }),
+      calls: () => ({
+        icon: 'phone',
+        text: 'Calls',
+        onClick: () => {
+          closeTabsBefore(() => {
+            this.createTab(AppCallsTab).open();
+          });
+        },
+        verify: () => IS_CALL_SUPPORTED || IS_CONFERENCE_CALL_SUPPORTED
+      }),
+      settings: () => ({
+        id: 'settings',
+        icon: 'settings',
+        text: 'Settings',
+        separator: true,
+        onClick: () => {
+          closeTabsBefore(() => {
+            this.createTab(AppSettingsTab).open();
+          });
+        }
+      })
+    };
+    const sidebarMenuKeys = ['savedMessages', 'archive', 'news', 'stories', 'contacts', 'wallet', 'calls', 'settings'] as const;
+    const sidebarMenuHostComponents = {
+      sidebarMenuItem: (props: Record<string, any>) => {
+        const factory = menuItemFactories[props?.item];
+        return factory ? factory() : null;
+      }
+    };
+    const slottedMenuItems = sidebarMenuKeys
+      .map((key) => pickKeyedSlotValue('sidebar.menu', key, {hostComponents: sidebarMenuHostComponents}, () => menuItemFactories[key]()))
+      .filter(Boolean);
     const menuButtons: (ButtonMenuItemOptions & {verify?: () => boolean | Promise<boolean>})[] = [{
       icon: 'plus',
       text: 'MultiAccount.AddAccount',
@@ -746,66 +828,7 @@ export class AppSidebarLeft extends SidebarSlider {
         const totalAccounts = await AccountController.getTotalAccounts();
         return totalAccounts < MAX_ACCOUNTS && !!(await AccountController.getFreeAccountNumber());
       }
-    }, newSubmenu, {
-      icon: 'savedmessages',
-      text: 'SavedMessages',
-      onClick: () => {
-        setTimeout(() => { // menu doesn't close if no timeout (lol)
-          appImManager.setPeer({
-            peerId: appImManager.myId
-          });
-        }, 0);
-      },
-      separator: true
-    }, btnArchive, {
-      iconElement: newspaperMenuIcon(),
-      text: 'News',
-      onClick: () => {
-        const session = getAccountSession();
-        setTimeout(() => this.openNews(session), 0);
-      },
-      verify: () => isNewsAvailable() && !mediaSizes.isLessThanFloatingLeftSidebar
-    }, {
-      icon: 'stories',
-      text: 'MyStories.Title',
-      onClick: () => {
-        closeTabsBefore(() => {
-          this.createTab(AppMyStoriesTab).open(AppMyStoriesTab.getInitArgs());
-        });
-      },
-      verify: () => !TEST_NO_STORIES
-    }, {
-      icon: 'user',
-      text: 'Contacts',
-      onClick: onContactsClick
-    }, {
-      icon: 'wallet',
-      text: 'WalletAttachMoney',
-      new: true,
-      onClick: () => {
-        import('@components/wallet').then(({default: showWalletPopup}) => showWalletPopup());
-      },
-      verify: async() => isWalletReleased() && isWalletAvailable(await apiManagerProxy.getAppConfig())
-    }, {
-      icon: 'phone',
-      text: 'Calls',
-      onClick: () => {
-        closeTabsBefore(() => {
-          this.createTab(AppCallsTab).open();
-        });
-      },
-      verify: () => IS_CALL_SUPPORTED || IS_CONFERENCE_CALL_SUPPORTED
-    }, {
-      id: 'settings',
-      icon: 'settings',
-      text: 'Settings',
-      separator: true,
-      onClick: () => {
-        closeTabsBefore(() => {
-          this.createTab(AppSettingsTab).open();
-        });
-      }
-    }, moreSubmenu];
+    }, newSubmenu, ...slottedMenuItems, moreSubmenu];
 
     const filteredButtons = menuButtons.filter(Boolean);
     const filteredButtonsSliced = filteredButtons.slice();
@@ -857,9 +880,13 @@ export class AppSidebarLeft extends SidebarSlider {
         }
 
         const targetIdx = buttons.findIndex((btn) => btn.id === 'settings');
-        buttons[targetIdx].separator = !!attachMenuBotsButtons.length;
-        buttons.splice(targetIdx, 0, ...attachMenuBotsButtons);
-        buttons[targetIdx].separator = true;
+        if(targetIdx !== -1) {
+          buttons[targetIdx].separator = !!attachMenuBotsButtons.length;
+          buttons.splice(targetIdx, 0, ...attachMenuBotsButtons);
+          buttons[targetIdx].separator = true;
+        } else {
+          buttons.push(...attachMenuBotsButtons);
+        }
 
         const [accountNumbers, notificationsCount] = await Promise.all([
           AccountController.getAccountNumbers(),

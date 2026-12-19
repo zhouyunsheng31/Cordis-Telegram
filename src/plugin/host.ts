@@ -20,7 +20,8 @@ import {notifyPluginHostChanged} from './runtime';
 import {
   DEFAULT_PLUGIN_CONFIG,
   normalizeConfigInput,
-  resolvePluginConfig
+  resolvePluginConfig,
+  writePluginConfigPatch
 } from './config';
 import {
   deepCloneConfig,
@@ -426,6 +427,56 @@ export class TwebPluginHost implements PluginHostLike {
     record.config = this.resolveConfigFor(record);
     if(record.enabled) return this.reload(id);
     this.notify();
+    return true;
+  }
+
+  /**
+   * P3b: re-resolve the layered plan (profile/bundles/remote/patch/storage/
+   * URL/safe-mode) and synchronize the running plugin records with it.
+   */
+  async refreshPlan(): Promise<ResolvedPluginPlan> {
+    this.invalidatePlan();
+    const plan = this.getPlan();
+    if(!this.booted || this.disposed) return plan;
+    if(!plan.kernelEnabled) {
+      for(const record of [...this.plugins.values()].reverse()) {
+        if(record.enabled) await this.disable(record.manifest.id);
+      }
+      this.notify();
+      return plan;
+    }
+    const desired = new Set(plan.enabled);
+    for(const record of [...this.plugins.values()].reverse()) {
+      if(record.enabled && !desired.has(record.manifest.id)) {
+        await this.disable(record.manifest.id);
+      }
+    }
+    for(const id of plan.order) {
+      const record = this.plugins.get(id);
+      if(!record) continue;
+      if(record.enabled && record.fiber) continue;
+      await this.enable(id);
+    }
+    this.notify();
+    return this.getPlan();
+  }
+
+  /**
+   * P3b: enable/disable a plugin and persist the choice into the local config
+   * patch layer (`localStorage['tweb.plugins.config']` by default), so reloads
+   * and future boots keep it while higher layers (URL/safe-mode/session
+   * overlay) still win through the normal plan resolution.
+   */
+  async setPluginEnabled(id: string, enabled: boolean, options: {persist?: boolean; storage?: Storage} = {}): Promise<boolean> {
+    const record = this.plugins.get(id);
+    if(!record) return false;
+    if(options.persist === false) {
+      return enabled ? this.enable(id) : this.disable(id);
+    }
+    const storage = options.storage ?? this.options.storage ?? (typeof localStorage !== 'undefined' ? localStorage : undefined);
+    const written = writePluginConfigPatch([{id, enabled, disabled: !enabled, config: {}}], storage);
+    if(!written) throw new Error('plugin config patch storage is unavailable');
+    await this.refreshPlan();
     return true;
   }
 
@@ -1181,6 +1232,7 @@ export class TwebPluginHost implements PluginHostLike {
         '  .visibility(tok) .eventDomains() service/event visibility policy\n' +
         '  .canAccessService(id, tok)  visibility check for a plugin\n' +
         '  .external.install/add/list   external plugin runtime (QuickJS sandbox)\n' +
+        '  .openPluginCenter()          open the Plugin Center panel (settings row too)\n' +
         '  .logs(n?)                   recent kernel log lines\n' +
         '  .emit(name, ...args)        dispatch a Cordis event'
       );

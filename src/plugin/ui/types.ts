@@ -155,6 +155,35 @@ export type SettingsPageSlotContext = UISlotContextBase & {
   key: string;
 };
 
+export type SettingsSubtabSlotContext = UISlotContextBase & {
+  key: string;
+};
+
+export type SettingsSectionSlotContext = UISlotContextBase & {
+  key: string;
+};
+
+export type EmoticonsTabsSlotContext = UISlotContextBase & {
+  key: string;
+};
+
+export type ChatTopbarToolsSlotContext = UISlotContextBase & {
+  key: string;
+};
+
+export type SidebarMenuSlotContext = UISlotContextBase & {
+  key: string;
+};
+
+export type ProfileActionsSlotContext = UISlotContextBase & {
+  key: string;
+};
+
+export type PopupCloseButtonSlotContext = UISlotContextBase & {
+  canGoBack?: boolean;
+  hasBackClick?: boolean;
+};
+
 export type ThemeTokensSlotContext = UISlotContextBase & {
   themeName: string;
   isNight: boolean;
@@ -178,6 +207,13 @@ export interface UISlotContexts {
   'sidebar.section': SidebarSectionSlotContext;
   'sidebar.section.extra': UISlotContextBase;
   'settings.page': SettingsPageSlotContext;
+  'settings.subtab': SettingsSubtabSlotContext;
+  'settings.section': SettingsSectionSlotContext;
+  'emoticons.tabs': EmoticonsTabsSlotContext;
+  'chat.topbar.tools': ChatTopbarToolsSlotContext;
+  'sidebar.menu': SidebarMenuSlotContext;
+  'profile.actions': ProfileActionsSlotContext;
+  'popup.closeButton': PopupCloseButtonSlotContext;
   'theme.tokens': ThemeTokensSlotContext;
 }
 
@@ -306,6 +342,54 @@ export const BUILTIN_UI_SLOT_DEFINITIONS: readonly UISlotDefinition[] = [
     kind: 'first',
     keyed: true,
     contextFields: ['key']
+  },
+  {
+    name: 'settings.subtab',
+    description: '设置页分类条目（keyed first：notifications/data/privacy/general/folders/stickers/speakers；禁用插件回落原条目）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key']
+  },
+  {
+    name: 'settings.section',
+    description: '设置页主分区（keyed first：wallet/premium；额外 key 追加显示；禁用插件回落原分区）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key']
+  },
+  {
+    name: 'emoticons.tabs',
+    description: '表情/贴纸选择器标签按钮（keyed first：search/emoji/stickers/gifs/delete）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key']
+  },
+  {
+    name: 'chat.topbar.tools',
+    description: '聊天顶栏操作按钮（keyed first：search/logFilters/more）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key']
+  },
+  {
+    name: 'sidebar.menu',
+    description: '左侧栏工具菜单条目（keyed first：savedMessages/archive/news/stories/contacts/wallet/calls/settings）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key']
+  },
+  {
+    name: 'profile.actions',
+    description: '右侧资料/聊天信息面板头部操作（keyed first：edit/menu）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key']
+  },
+  {
+    name: 'popup.closeButton',
+    description: '弹窗容器关闭/返回按钮（first：命中接管，未命中回落原 popup-close 按钮）。',
+    kind: 'first',
+    contextFields: ['canGoBack', 'hasBackClick']
   },
   {
     name: 'theme.tokens',

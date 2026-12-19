@@ -42,12 +42,14 @@ import {splitGrams} from '@components/wallet/format';
 import {isWalletAvailable, isWalletReleased} from '@lib/wallet/release';
 import {createKeyedSlotAccessor, renderSolidSlotNode} from '@/plugin/tweb/UISlotSolid';
 import {collectDomainStatus} from '@/plugin/tweb/domainStatusBridge';
+import {openPluginCenter} from '@/plugin/tweb/pluginCenterLauncher';
 
 const WALLET_BALANCE_SHOWN_FROM = 10_000_000;
 /** the Money row's "New" goes four weeks after the wallet came out, 2026-09-29 (Android TextCell.applyNewSpanTimed) */
 const WALLET_NEW_UNTIL = 1790679020 + 4 * 7 * 86400;
 
 type SubTabConfig = {
+  key: string;
   icon: Icon;
   text: LangPackKey;
   tabConstructor: SliderSuperTabConstructable;
@@ -56,6 +58,7 @@ type SubTabConfig = {
 };
 
 const makeSubTabConfig = (
+  key: string,
   icon: Icon,
   text: LangPackKey,
   tabConstructor: SliderSuperTabConstructable,
@@ -67,6 +70,7 @@ const makeSubTabConfig = (
     getInitArgs = () => [g(fromTab)];
   }
   return {
+    key,
     icon,
     text,
     tabConstructor,
@@ -216,13 +220,13 @@ const Settings = () => {
   attachClickEvent(searchBtn, openSearch, {listenerSetter: tab.listenerSetter});
 
   const subTabConfigs: SubTabConfig[] = [
-    makeSubTabConfig('bell_filled', 'AccountSettings.Notifications', hotReloadGuard.tabs.AppNotificationsTab, tab),
-    makeSubTabConfig('data_filled', 'DataSettings', hotReloadGuard.tabs.AppDataAndStorageTab, tab),
-    makeSubTabConfig('key_filled', 'AccountSettings.PrivacyAndSecurity', hotReloadGuard.tabs.AppPrivacyAndSecurityTab, tab),
-    makeSubTabConfig('general_filled', 'Telegram.GeneralSettingsViewController', hotReloadGuard.tabs.AppGeneralSettingsTab, tab),
-    makeSubTabConfig('limit_folders_filled', 'AccountSettings.Filters', hotReloadGuard.tabs.AppChatFoldersTab, tab),
-    makeSubTabConfig('reactions_filled', 'StickersName', hotReloadGuard.tabs.AppStickersAndEmojiTab, tab),
-    makeSubTabConfig('speaker_filled', 'AccountSettings.SpeakersAndCamera', hotReloadGuard.tabs.AppSpeakersAndCameraTab, tab)
+    makeSubTabConfig('notifications', 'bell_filled', 'AccountSettings.Notifications', hotReloadGuard.tabs.AppNotificationsTab, tab),
+    makeSubTabConfig('data', 'data_filled', 'DataSettings', hotReloadGuard.tabs.AppDataAndStorageTab, tab),
+    makeSubTabConfig('privacy', 'key_filled', 'AccountSettings.PrivacyAndSecurity', hotReloadGuard.tabs.AppPrivacyAndSecurityTab, tab),
+    makeSubTabConfig('general', 'general_filled', 'Telegram.GeneralSettingsViewController', hotReloadGuard.tabs.AppGeneralSettingsTab, tab),
+    makeSubTabConfig('folders', 'limit_folders_filled', 'AccountSettings.Filters', hotReloadGuard.tabs.AppChatFoldersTab, tab),
+    makeSubTabConfig('stickers', 'reactions_filled', 'StickersName', hotReloadGuard.tabs.AppStickersAndEmojiTab, tab),
+    makeSubTabConfig('speakers', 'speaker_filled', 'AccountSettings.SpeakersAndCamera', hotReloadGuard.tabs.AppSpeakersAndCameraTab, tab)
   ];
 
   const onSubTabClick = (item: SubTabConfig) => async() => {
@@ -236,6 +240,22 @@ const Settings = () => {
       });
     }
   };
+
+  // * P3b UI slots: settings sub-tab rows (keyed first; fallback = original row).
+  const settingsSubtabRows = createKeyedSlotAccessor('settings.subtab', () => ({
+    hostComponents: {
+      settingsSubtabRow: (props: Record<string, any>) => {
+        const item = subTabConfigs.find((config) => config.key === props.subtab);
+        if(!item) return null;
+        return renderSolidSlotNode(() => (
+          <Row clickable={onSubTabClick(item)}>
+            <Row.Icon icon={item.icon} />
+            <Row.Title>{i18n(item.text)}</Row.Title>
+          </Row>
+        ));
+      }
+    }
+  }));
 
   let authorizations: Authorization.authorization[] | undefined;
   let authorizationTTLDays: number | undefined;
@@ -339,6 +359,68 @@ const Settings = () => {
     onAvatarReady: (promise) => promiseCollector.collect(promise)
   }, SolidJSHotReloadGuardProvider);
 
+  // * P3b settings.section slot: wallet / premium own the original Solid trees.
+  const settingsSections = createKeyedSlotAccessor('settings.section', () => ({
+    hostComponents: {
+      settingsSection: (props: Record<string, any>) => {
+        if(props.section === 'wallet') {
+          return renderSolidSlotNode(() => (
+            <Section>
+              <Row clickable={() => import('@components/wallet').then(({default: showWalletPopup}) => showWalletPopup())}>
+                <Row.Icon icon="gram_filled" />
+                <Row.Title
+                  titleRight={walletBalance() && <>
+                    {walletBalance().whole}
+                    <span style={{'font-size': 'calc(13em / 17)'}}>{walletBalance().fraction}</span>
+                  </>}
+                  titleRightSecondary
+                >
+                  {i18n('WalletAttachMoney')}
+                  <Show when={walletNew()}><span class="row-title-badge">{i18n('New')}</span></Show>
+                </Row.Title>
+              </Row>
+            </Section>
+          ));
+        }
+        if(props.section === 'premium') {
+          return renderSolidSlotNode(() => (
+            <Section>
+              <Row clickable={() => hotReloadGuard.showPremiumPopup()}>
+                <Row.Icon icon="premium_badge" />
+                <Row.Title>{i18n('Premium.Boarding.Title')}</Row.Title>
+              </Row>
+              <Row clickable={() => hotReloadGuard.showBusinessPopup()}>
+                <Row.Icon icon="business_filled" />
+                <Row.Title>{i18n('TelegramBusiness')}</Row.Title>
+              </Row>
+              <Show when={!!stars()}>
+                <Row clickable={() => hotReloadGuard.showStarsPopup()}>
+                  <Row.Icon icon="star_circle_filled" />
+                  <Row.Title titleRight={'' + stars()} titleRightSecondary>
+                    {i18n('MenuTelegramStars')}
+                  </Row.Title>
+                </Row>
+              </Show>
+              <Show when={hasTonTransactions() || String(starsTon()) !== '0'}>
+                <Row clickable={() => hotReloadGuard.showStarsPopup({ton: true})}>
+                  <Row.Icon icon="gram_filled" />
+                  <Row.Title titleRight={formatNanoton(starsTon())} titleRightSecondary>
+                    {i18n('MenuTelegramStarsTon')}
+                  </Row.Title>
+                </Row>
+              </Show>
+              <Row clickable={() => showSendGiftPicker()}>
+                <Row.Icon icon="gift_filled" />
+                <Row.Title>{i18n('Chat.Menu.SendGift')}</Row.Title>
+              </Row>
+            </Section>
+          ));
+        }
+        return null;
+      }
+    }
+  }));
+
   lottieLoader.loadLottieWorkers();
 
   const [experimentalOn, setExperimentalOn] = createSignal(getKeptFlags().size > 0);
@@ -385,6 +467,16 @@ const Settings = () => {
             );
           });
         }
+        if(props.row === 'pluginCenter') {
+          return renderSolidSlotNode(() => (
+            <Row clickable={() => openPluginCenter()}>
+              <Row.Icon icon="settings_filled" />
+              <Row.Title titleRight="内置 + 外部" titleRightSecondary>
+                Plugin Center
+              </Row.Title>
+            </Row>
+          ));
+        }
         return null;
       }
     }
@@ -423,31 +515,42 @@ const Settings = () => {
       </InlinePortal>
       {peerProfileElement}
       <Show when={walletAvailable()}>
-        <Section>
-          <Row clickable={() => import('@components/wallet').then(({default: showWalletPopup}) => showWalletPopup())}>
-            <Row.Icon icon="gram_filled" />
-            <Row.Title
-              titleRight={walletBalance() && <>
-                {walletBalance().whole}
-                <span style={{'font-size': 'calc(13em / 17)'}}>{walletBalance().fraction}</span>
-              </>}
-              titleRightSecondary
-            >
-              {i18n('WalletAttachMoney')}
-              <Show when={walletNew()}><span class="row-title-badge">{i18n('New')}</span></Show>
-            </Row.Title>
-          </Row>
-        </Section>
+        <Show when={settingsSections().byKey['wallet']} keyed fallback={(
+          <Section>
+            <Row clickable={() => import('@components/wallet').then(({default: showWalletPopup}) => showWalletPopup())}>
+              <Row.Icon icon="gram_filled" />
+              <Row.Title
+                titleRight={walletBalance() && <>
+                  {walletBalance().whole}
+                  <span style={{'font-size': 'calc(13em / 17)'}}>{walletBalance().fraction}</span>
+                </>}
+                titleRightSecondary
+              >
+                {i18n('WalletAttachMoney')}
+                <Show when={walletNew()}><span class="row-title-badge">{i18n('New')}</span></Show>
+              </Row.Title>
+            </Row>
+          </Section>
+        )}>
+          {(entry: any) => entry.node}
+        </Show>
       </Show>
       <Section>
         <div class="profile-buttons">
           <For each={subTabConfigs}>
             {(item) => (
-              <Row clickable={onSubTabClick(item)}>
-                <Row.Icon icon={item.icon} />
-                <Row.Title>{i18n(item.text)}</Row.Title>
-              </Row>
+              <Show when={settingsSubtabRows().byKey[item.key]} keyed fallback={(
+                <Row clickable={onSubTabClick(item)}>
+                  <Row.Icon icon={item.icon} />
+                  <Row.Title>{i18n(item.text)}</Row.Title>
+                </Row>
+              )}>
+                {(entry: any) => entry.node}
+              </Show>
             )}
+          </For>
+          <For each={settingsSubtabRows().entries.filter((entry) => entry.node && !subTabConfigs.some((item) => item.key === entry.key))}>
+            {(entry) => entry.node}
           </For>
           <Row clickable={onDevicesClick}>
             <Row.Icon icon="devices_filled" />
@@ -479,37 +582,44 @@ const Settings = () => {
         </div>
       </Section>
       <Show when={!premiumBlocked()}>
-        <Section>
-          <Row clickable={() => hotReloadGuard.showPremiumPopup()}>
-            <Row.Icon icon="premium_badge" />
-            <Row.Title>{i18n('Premium.Boarding.Title')}</Row.Title>
-          </Row>
-          <Row clickable={() => hotReloadGuard.showBusinessPopup()}>
-            <Row.Icon icon="business_filled" />
-            <Row.Title>{i18n('TelegramBusiness')}</Row.Title>
-          </Row>
-          <Show when={!!stars()}>
-            <Row clickable={() => hotReloadGuard.showStarsPopup()}>
-              <Row.Icon icon="star_circle_filled" />
-              <Row.Title titleRight={'' + stars()} titleRightSecondary>
-                {i18n('MenuTelegramStars')}
-              </Row.Title>
+        <Show when={settingsSections().byKey['premium']} keyed fallback={(
+          <Section>
+            <Row clickable={() => hotReloadGuard.showPremiumPopup()}>
+              <Row.Icon icon="premium_badge" />
+              <Row.Title>{i18n('Premium.Boarding.Title')}</Row.Title>
             </Row>
-          </Show>
-          <Show when={hasTonTransactions() || String(starsTon()) !== '0'}>
-            <Row clickable={() => hotReloadGuard.showStarsPopup({ton: true})}>
-              <Row.Icon icon="gram_filled" />
-              <Row.Title titleRight={formatNanoton(starsTon())} titleRightSecondary>
-                {i18n('MenuTelegramStarsTon')}
-              </Row.Title>
+            <Row clickable={() => hotReloadGuard.showBusinessPopup()}>
+              <Row.Icon icon="business_filled" />
+              <Row.Title>{i18n('TelegramBusiness')}</Row.Title>
             </Row>
-          </Show>
-          <Row clickable={() => showSendGiftPicker()}>
-            <Row.Icon icon="gift_filled" />
-            <Row.Title>{i18n('Chat.Menu.SendGift')}</Row.Title>
-          </Row>
-        </Section>
+            <Show when={!!stars()}>
+              <Row clickable={() => hotReloadGuard.showStarsPopup()}>
+                <Row.Icon icon="star_circle_filled" />
+                <Row.Title titleRight={'' + stars()} titleRightSecondary>
+                  {i18n('MenuTelegramStars')}
+                </Row.Title>
+              </Row>
+            </Show>
+            <Show when={hasTonTransactions() || String(starsTon()) !== '0'}>
+              <Row clickable={() => hotReloadGuard.showStarsPopup({ton: true})}>
+                <Row.Icon icon="gram_filled" />
+                <Row.Title titleRight={formatNanoton(starsTon())} titleRightSecondary>
+                  {i18n('MenuTelegramStarsTon')}
+                </Row.Title>
+              </Row>
+            </Show>
+            <Row clickable={() => showSendGiftPicker()}>
+              <Row.Icon icon="gift_filled" />
+              <Row.Title>{i18n('Chat.Menu.SendGift')}</Row.Title>
+            </Row>
+          </Section>
+        )}>
+          {(entry: any) => entry.node}
+        </Show>
       </Show>
+      <For each={settingsSections().entries.filter((entry) => entry.node && entry.key !== 'wallet' && entry.key !== 'premium')}>
+        {(entry) => entry.node}
+      </For>
       <Show when={sidebarSections().byKey['help']} keyed fallback={(
         <Section>
           <Row clickable={openTelegramFaq}>

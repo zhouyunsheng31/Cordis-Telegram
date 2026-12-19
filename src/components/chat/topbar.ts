@@ -79,6 +79,7 @@ import getAddBotToChatAction from '@appManagers/utils/bots/getAddBotToChatAction
 import canReportBot from '@appManagers/utils/bots/canReportBot';
 import joinChat from '@components/chat/joinChat';
 import verifyMenuItem from '@helpers/verifyMenuItem';
+import {resolveKeyedSlotNode} from '@/plugin/tweb/uiPanelSlots';
 
 type ButtonToVerify = {element?: HTMLElement, verify: () => boolean | Promise<boolean>};
 
@@ -127,6 +128,68 @@ export default class ChatTopbar {
 
     this.menuButtons = [];
     this.buttonsToVerify = [];
+  }
+
+  /** Original top bar tool builders (also exposed to the `chat.topbar.tools` host bridge). */
+  private createMoreButton(): HTMLElement | null {
+    if(!this.menuButtons.length) return null;
+    return ButtonMenuToggle({
+      buttonOptions: {ariaLabel: 'MultiAccount.More'},
+      listenerSetter: this.listenerSetter,
+      direction: 'bottom-left',
+      buttons: this.menuButtons,
+      positionPadding: {top: 7},
+      onOpenBefore: async() => {
+        const hasAutoDeleteButton = await this.chat.canManageAutoDelete();
+        if(!hasAutoDeleteButton) return;
+
+        const period = await this.chat.getAutoDeletePeriod().then(ackedResult => ackedResult.result);
+        this.autoDeleteBtnMenuOptions.iconElement = createAutoDeleteIcon(period);
+      },
+      onOpen: async(e, element) => {
+        const deleteButton = this.deleteChatBtnMenuOptions;
+        if(deleteButton?.element) {
+          const deleteButtonText = await this.managers.appPeersManager.getDeleteButtonText(this.chat.monoforumThreadId || this.peerId);
+          deleteButton.element.lastChild.replaceWith(i18n(deleteButtonText));
+        }
+
+        this.autoDeleteBtnMenuOptions.onOpen?.();
+      },
+      onClose: () => {
+        this.autoDeleteBtnMenuOptions.onClose?.();
+      }
+    });
+  }
+
+  private createTopbarToolDefault(button: string): HTMLElement | null {
+    switch(button) {
+      case 'search':
+        return ButtonIcon('search', {ariaLabel: 'Search'});
+      case 'logFilters':
+        return ButtonIcon('filter', {ariaLabel: 'AdminRecentActionsFilters.ByType'});
+      case 'more':
+        return this.createMoreButton();
+      default:
+        return null;
+    }
+  }
+
+  /**
+   * P3b UI slot `chat.topbar.tools` (keyed first): plugin contributes the
+   * button through the `chatTopbarButton` host component; disabled/missing
+   * plugins fall back to the original button builder.
+   */
+  private createSlottedTopbarTool(button: string): HTMLElement | null {
+    const hostComponents = {
+      chatTopbarButton: (props: Record<string, any>) => {
+        const key = typeof props?.button === 'string' ? props.button : '';
+        if(key !== 'search' && key !== 'logFilters' && key !== 'more') return null;
+        return this.createTopbarToolDefault(key);
+      }
+    };
+    const resolution = resolveKeyedSlotNode('chat.topbar.tools', button, {hostComponents});
+    if(resolution.found) return resolution.node as HTMLElement | null;
+    return this.createTopbarToolDefault(button);
   }
 
   public construct() {
@@ -179,34 +242,7 @@ export default class ChatTopbar {
 
     this.plates = createTopbarPlates(this, this.chat, this.managers);
 
-    if(this.menuButtons.length) {
-      this.btnMore = ButtonMenuToggle({
-        buttonOptions: {ariaLabel: 'MultiAccount.More'},
-        listenerSetter: this.listenerSetter,
-        direction: 'bottom-left',
-        buttons: this.menuButtons,
-        positionPadding: {top: 7},
-        onOpenBefore: async() => {
-          const hasAutoDeleteButton = await this.chat.canManageAutoDelete();
-          if(!hasAutoDeleteButton) return;
-
-          const period = await this.chat.getAutoDeletePeriod().then(ackedResult => ackedResult.result);
-          this.autoDeleteBtnMenuOptions.iconElement = createAutoDeleteIcon(period);
-        },
-        onOpen: async(e, element) => {
-          const deleteButton = this.deleteChatBtnMenuOptions;
-          if(deleteButton?.element) {
-            const deleteButtonText = await this.managers.appPeersManager.getDeleteButtonText(this.chat.monoforumThreadId || this.peerId);
-            deleteButton.element.lastChild.replaceWith(i18n(deleteButtonText));
-          }
-
-          this.autoDeleteBtnMenuOptions.onOpen?.();
-        },
-        onClose: () => {
-          this.autoDeleteBtnMenuOptions.onClose?.();
-        }
-      });
-    }
+    this.btnMore = this.createSlottedTopbarTool('more') as HTMLElement;
 
     this.chatUtils.append(...[
       this.btnCall,
@@ -855,15 +891,19 @@ export default class ChatTopbar {
         !!(await this.managers.appMessagesManager.getWelcomeMessagesCount(this.peerId))
     });
 
-    this.btnSearch = ButtonIcon('search', {ariaLabel: 'Search'});
-    this.attachClickEvent(this.btnSearch, (e) => {
-      this.chat.initSearch();
-    }, true);
+    this.btnSearch = this.createSlottedTopbarTool('search') as HTMLButtonElement;
+    if(this.btnSearch) {
+      this.attachClickEvent(this.btnSearch, (e) => {
+        this.chat.initSearch();
+      }, true);
+    }
 
-    this.btnLogFilters = ButtonIcon('filter', {ariaLabel: 'AdminRecentActionsFilters.ByType'});
-    this.attachClickEvent(this.btnLogFilters, () => {
-      this.onFilterActionsClick();
-    });
+    this.btnLogFilters = this.createSlottedTopbarTool('logFilters') as HTMLButtonElement;
+    if(this.btnLogFilters) {
+      this.attachClickEvent(this.btnLogFilters, () => {
+        this.onFilterActionsClick();
+      });
+    }
   }
 
   public addContact() {

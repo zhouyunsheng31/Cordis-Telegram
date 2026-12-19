@@ -4,12 +4,31 @@ import {BUBBLE_UI_PLUGINS, bubbleTimePlugin, bubbleEditedPlugin, bubbleViewsPlug
 import {COMPOSER_UI_PLUGINS, composerToolbarFormattingPlugin, composerToolbarInsertPlugin, composerToolbarAiPlugin} from './composer';
 import {SETTINGS_UI_PLUGINS, sidebarSectionHelpPlugin, settingsDomainsPlugin, settingsLanguagePlugin, settingsShortcutsPlugin} from './settings';
 import {THEME_UI_PLUGINS, themeTokensPlugin} from './theme';
+import {
+  PANEL_UI_PLUGINS,
+  settingsSubtabsAccountPlugin,
+  settingsSubtabsDataPlugin,
+  settingsSectionWalletPlugin,
+  settingsSectionPremiumPlugin,
+  emoticonsTabsCorePlugin,
+  emoticonsTabsMediaPlugin,
+  chatTopbarSearchPlugin,
+  chatTopbarMenuPlugin,
+  sidebarMenuMainPlugin,
+  sidebarMenuDiscoveryPlugin,
+  profileActionEditPlugin,
+  profileActionMenuPlugin,
+  popupClosePlugin
+} from './panels';
+import {settingsPluginCenterPlugin} from './pluginCenter';
 
 export const UI_PLUGINS: BuiltinPlugin[] = [
   ...BUBBLE_UI_PLUGINS,
   ...COMPOSER_UI_PLUGINS,
   ...SETTINGS_UI_PLUGINS,
-  ...THEME_UI_PLUGINS
+  ...THEME_UI_PLUGINS,
+  ...PANEL_UI_PLUGINS,
+  settingsPluginCenterPlugin
 ];
 
 // * keep UI_PLUGINS in the stable id order exposed to plans/tests
@@ -21,6 +40,7 @@ export {
   COMPOSER_UI_PLUGINS,
   SETTINGS_UI_PLUGINS,
   THEME_UI_PLUGINS,
+  PANEL_UI_PLUGINS,
   bubbleTimePlugin,
   bubbleEditedPlugin,
   bubbleViewsPlugin,
@@ -33,5 +53,19 @@ export {
   settingsLanguagePlugin,
   settingsShortcutsPlugin,
   sidebarSectionHelpPlugin,
-  themeTokensPlugin
+  themeTokensPlugin,
+  settingsPluginCenterPlugin,
+  settingsSubtabsAccountPlugin,
+  settingsSubtabsDataPlugin,
+  settingsSectionWalletPlugin,
+  settingsSectionPremiumPlugin,
+  emoticonsTabsCorePlugin,
+  emoticonsTabsMediaPlugin,
+  chatTopbarSearchPlugin,
+  chatTopbarMenuPlugin,
+  sidebarMenuMainPlugin,
+  sidebarMenuDiscoveryPlugin,
+  profileActionEditPlugin,
+  profileActionMenuPlugin,
+  popupClosePlugin
 };
