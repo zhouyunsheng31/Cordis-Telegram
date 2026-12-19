@@ -8,18 +8,33 @@
  * update it synchronously without calling the model.
  */
 
-import {createContext, createMemo, createSignal, For, Match, onCleanup, Show, Switch, useContext} from 'solid-js';
+import {createContext, createMemo, createSignal, For, Match, onCleanup, Show, Switch, useContext, type Accessor} from 'solid-js';
 import {Dynamic, render} from 'solid-js/web';
 import type {A2UISurface} from '../surface';
 import {coerceTextFieldValue} from '../numeric';
 import {computeBudgetSummary, formatMoney, nextListItemId} from './compute';
-import {isPlainObject} from '../protocol';
+import {isPlainObject, type EvalScope} from '../protocol';
+
+type ScopeProps = {
+  item: Accessor<any>;
+  index: Accessor<number>;
+  key: string;
+};
 
 type NodeProps = {
   id: string;
   depth: number;
   seen: string[];
+  scope?: ScopeProps;
 };
+
+function scopeOf(props: NodeProps): EvalScope | undefined {
+  const scope = props.scope;
+  if(!scope) return undefined;
+  return {hasItem: true, item: scope.item(), index: scope.index(), key: scope.key};
+}
+
+const MAX_REPEAT_ITEMS = 100;
 
 type SurfaceContextValue = {
   controller: A2UISurface;
@@ -99,31 +114,38 @@ function SurfaceNode(props: NodeProps) {
     return ctx.controller.getComponent(props.id);
   });
   const type = () => spec()?.component;
+  const visible = createMemo(() => {
+    ctx.revision();
+    return ctx.controller.isVisible(spec(), scopeOf(props));
+  });
   return (
-    <Show when={spec()} fallback={<ErrorCard message={`缺少子组件：${props.id}`}/>}>
-      <Show when={props.depth <= 14} fallback={<ErrorCard message="组件嵌套超过深度上限"/>}>
-        <Show when={!props.seen.includes(props.id)} fallback={<ErrorCard message={`检测到循环引用：${props.id}`}/>}>
-          <Switch fallback={<ErrorCard message={`未注册组件：${String(type())}`}/>}>
-            <Match when={type() === 'Column'}><ColumnNode id={props.id} depth={props.depth} seen={props.seen}/></Match>
-            <Match when={type() === 'Row'}><RowNode id={props.id} depth={props.depth} seen={props.seen}/></Match>
-            <Match when={type() === 'Card'}><CardNode id={props.id} depth={props.depth} seen={props.seen}/></Match>
-            <Match when={type() === 'Heading'}><HeadingNode id={props.id} depth={props.depth} seen={props.seen}/></Match>
-            <Match when={type() === 'Text'}><TextNode id={props.id} depth={props.depth} seen={props.seen}/></Match>
-            <Match when={type() === 'Badge'}><BadgeNode id={props.id} depth={props.depth} seen={props.seen}/></Match>
-            <Match when={type() === 'Button'}><ButtonNode id={props.id} depth={props.depth} seen={props.seen}/></Match>
-            <Match when={type() === 'TextField'}><TextFieldNode id={props.id} depth={props.depth} seen={props.seen}/></Match>
-            <Match when={type() === 'Divider'}><DividerNode id={props.id} depth={props.depth} seen={props.seen}/></Match>
-            <Match when={type() === 'Progress'}><ProgressNode id={props.id} depth={props.depth} seen={props.seen}/></Match>
-            <Match when={type() === 'Slider'}><SliderNode id={props.id} depth={props.depth} seen={props.seen}/></Match>
-            <Match when={type() === 'SegmentedControl'}><SegmentedControlNode id={props.id} depth={props.depth} seen={props.seen}/></Match>
-            <Match when={type() === 'NumberField'}><NumberFieldNode id={props.id} depth={props.depth} seen={props.seen}/></Match>
-            <Match when={type() === 'BudgetSummary'}><BudgetSummaryNode id={props.id} depth={props.depth} seen={props.seen}/></Match>
-            <Match when={type() === 'Table'}><TableNode id={props.id} depth={props.depth} seen={props.seen}/></Match>
-            <Match when={type() === 'List'}><ListNode id={props.id} depth={props.depth} seen={props.seen}/></Match>
+    <Show when={visible()}>
+      <Show when={spec()} fallback={<ErrorCard message={`缺少子组件：${props.id}`}/>}>
+        <Show when={props.depth <= 14} fallback={<ErrorCard message="组件嵌套超过深度上限"/>}>
+          <Show when={!props.seen.includes(props.id)} fallback={<ErrorCard message={`检测到循环引用：${props.id}`}/>}>
+            <Switch fallback={<ErrorCard message={`未注册组件：${String(type())}`}/>}>
+            <Match when={type() === 'Column'}><ColumnNode id={props.id} depth={props.depth} seen={props.seen} scope={props.scope}/></Match>
+            <Match when={type() === 'Row'}><RowNode id={props.id} depth={props.depth} seen={props.seen} scope={props.scope}/></Match>
+            <Match when={type() === 'Card'}><CardNode id={props.id} depth={props.depth} seen={props.seen} scope={props.scope}/></Match>
+            <Match when={type() === 'Heading'}><HeadingNode id={props.id} depth={props.depth} seen={props.seen} scope={props.scope}/></Match>
+            <Match when={type() === 'Text'}><TextNode id={props.id} depth={props.depth} seen={props.seen} scope={props.scope}/></Match>
+            <Match when={type() === 'Badge'}><BadgeNode id={props.id} depth={props.depth} seen={props.seen} scope={props.scope}/></Match>
+            <Match when={type() === 'Button'}><ButtonNode id={props.id} depth={props.depth} seen={props.seen} scope={props.scope}/></Match>
+            <Match when={type() === 'TextField'}><TextFieldNode id={props.id} depth={props.depth} seen={props.seen} scope={props.scope}/></Match>
+            <Match when={type() === 'Divider'}><DividerNode id={props.id} depth={props.depth} seen={props.seen} scope={props.scope}/></Match>
+            <Match when={type() === 'Progress'}><ProgressNode id={props.id} depth={props.depth} seen={props.seen} scope={props.scope}/></Match>
+            <Match when={type() === 'Slider'}><SliderNode id={props.id} depth={props.depth} seen={props.seen} scope={props.scope}/></Match>
+            <Match when={type() === 'SegmentedControl'}><SegmentedControlNode id={props.id} depth={props.depth} seen={props.seen} scope={props.scope}/></Match>
+            <Match when={type() === 'NumberField'}><NumberFieldNode id={props.id} depth={props.depth} seen={props.seen} scope={props.scope}/></Match>
+            <Match when={type() === 'BudgetSummary'}><BudgetSummaryNode id={props.id} depth={props.depth} seen={props.seen} scope={props.scope}/></Match>
+            <Match when={type() === 'Table'}><TableNode id={props.id} depth={props.depth} seen={props.seen} scope={props.scope}/></Match>
+            <Match when={type() === 'List'}><ListNode id={props.id} depth={props.depth} seen={props.seen} scope={props.scope}/></Match>
+            <Match when={type() === 'Repeat'}><RepeatNode id={props.id} depth={props.depth} seen={props.seen} scope={props.scope}/></Match>
           </Switch>
         </Show>
       </Show>
     </Show>
+  </Show>
   );
 }
 
@@ -136,7 +158,7 @@ function NodeChildren(props: NodeProps) {
   };
   return (
     <For each={children()}>
-      {(childId) => <SurfaceNode id={childId} depth={props.depth + 1} seen={[...props.seen, props.id]}/>}
+      {(childId) => <SurfaceNode id={childId} depth={props.depth + 1} seen={[...props.seen, props.id]} scope={props.scope}/>}
     </For>
   );
 }
@@ -156,7 +178,7 @@ function ColumnNode(props: NodeProps) {
       data-component-version={specVersion(spec())}
       style={{gap: `${gap()}px`}}
     >
-      <NodeChildren id={props.id} depth={props.depth} seen={props.seen}/>
+      <NodeChildren id={props.id} depth={props.depth} seen={props.seen} scope={props.scope}/>
     </div>
   );
 }
@@ -177,7 +199,7 @@ function RowNode(props: NodeProps) {
       data-component-version={specVersion(spec())}
       style={{gap: `${gap()}px`}}
     >
-      <NodeChildren id={props.id} depth={props.depth} seen={props.seen}/>
+      <NodeChildren id={props.id} depth={props.depth} seen={props.seen} scope={props.scope}/>
     </div>
   );
 }
@@ -195,7 +217,7 @@ function CardNode(props: NodeProps) {
       data-component="Card"
       data-component-version={specVersion(spec())}
     >
-      <NodeChildren id={props.id} depth={props.depth} seen={props.seen}/>
+      <NodeChildren id={props.id} depth={props.depth} seen={props.seen} scope={props.scope}/>
     </div>
   );
 }
@@ -207,7 +229,7 @@ function HeadingNode(props: NodeProps) {
     return ctx.controller.getComponent(props.id) || {};
   };
   const level = () => clampNum(spec().level, 2, 1, 3);
-  const value = () => textOf(ctx.controller.resolveValue(spec().text));
+  const value = () => textOf(ctx.controller.resolveValue(spec().text, scopeOf(props)));
   return (
     <Show when={level() === 1} fallback={
       <Show when={level() === 3} fallback={
@@ -228,13 +250,13 @@ function TextNode(props: NodeProps) {
     return ctx.controller.getComponent(props.id) || {};
   };
   const value = () => {
-    const raw = textOf(ctx.controller.resolveValue(spec().text));
+    const raw = textOf(ctx.controller.resolveValue(spec().text, scopeOf(props)));
     if(!raw) return '';
-    const prefix = textOf(ctx.controller.resolveValue(spec().prefix));
-    const suffix = textOf(ctx.controller.resolveValue(spec().suffix));
+    const prefix = textOf(ctx.controller.resolveValue(spec().prefix, scopeOf(props)));
+    const suffix = textOf(ctx.controller.resolveValue(spec().suffix, scopeOf(props)));
     return `${prefix}${raw}${suffix}`;
   };
-  const toneValue = () => ctx.controller.resolveValue(spec().tone);
+  const toneValue = () => ctx.controller.resolveValue(spec().tone, scopeOf(props));
   const tone = () => ['muted', 'accent', 'success', 'warning', 'danger'].includes(toneValue()) ? ` a2ui-text--${toneValue()}` : '';
   const size = () => spec().size === 'caption' ? ' a2ui-text--caption' : '';
   return (
@@ -256,8 +278,8 @@ function BadgeNode(props: NodeProps) {
     ctx.revision();
     return ctx.controller.getComponent(props.id) || {};
   };
-  const value = () => textOf(ctx.controller.resolveValue(spec().text));
-  const toneValue = () => ctx.controller.resolveValue(spec().tone);
+  const value = () => textOf(ctx.controller.resolveValue(spec().text, scopeOf(props)));
+  const toneValue = () => ctx.controller.resolveValue(spec().tone, scopeOf(props));
   const tone = () => ['accent', 'success', 'warning', 'danger'].includes(toneValue()) ? ` a2ui-badge--${toneValue()}` : '';
   return (
     <span
@@ -292,15 +314,15 @@ function ButtonNode(props: NodeProps) {
     const action = eventAction();
     return typeof action?.name === 'string' ? action.name : '';
   };
-  const label = () => textOf(ctx.controller.resolveValue(spec().text)) || '继续';
+  const label = () => textOf(ctx.controller.resolveValue(spec().text, scopeOf(props))) || '继续';
   const variant = () => ['tonal', 'danger', 'text'].includes(spec().variant) ? spec().variant : 'primary';
-  const disabled = () => Boolean(ctx.controller.resolveValue(spec().disabled)) || (!hostAction() && !eventName());
+  const disabled = () => Boolean(ctx.controller.resolveValue(spec().disabled, scopeOf(props))) || !hostAction() && !eventName();
   const resolvedContext = () => {
     const action = rawAction();
     if(!action) return {};
-    if(hostAction()) return ctx.controller.resolveDeep(action.context || {});
+    if(hostAction()) return ctx.controller.resolveDeep(action.context || {}, scopeOf(props));
     const event = isPlainObject(action.event) ? action.event : action;
-    return ctx.controller.resolveDeep(event?.context || {});
+    return ctx.controller.resolveDeep(event?.context || {}, scopeOf(props));
   };
   const signature = () => `${hostAction() ? `host:${hostAction()!.host}` : eventName()}|${JSON.stringify(resolvedContext())}`;
   const [pendingSig, setPendingSig] = createSignal<string | null>(null);
@@ -341,7 +363,7 @@ function ButtonNode(props: NodeProps) {
     if(submitting()) {
       if(hostAction()) return '已复制';
       const busy = spec().busyText;
-      return busy ? textOf(ctx.controller.resolveValue(busy)) : '分析中…';
+      return busy ? textOf(ctx.controller.resolveValue(busy, scopeOf(props))) : '分析中…';
     }
     return label();
   };
@@ -373,7 +395,7 @@ function TextFieldNode(props: NodeProps) {
   const binding = () => bindingPath(spec().value);
   const modelValue = () => {
     const path = binding();
-    return path ? ctx.controller.getData(path) : ctx.controller.resolveValue(spec().value);
+    return path ? ctx.controller.getData(path) : ctx.controller.resolveValue(spec().value, scopeOf(props));
   };
   const numeric = () => ctx.controller.resolveNumericFieldIntent(props.id, binding(), spec(), modelValue());
   const [focused, setFocused] = createSignal(false);
@@ -432,12 +454,12 @@ function ProgressNode(props: NodeProps) {
     return ctx.controller.getComponent(props.id) || {};
   };
   const value = () => {
-    const raw = Number(ctx.controller.resolveValue(spec().value));
+    const raw = Number(ctx.controller.resolveValue(spec().value, scopeOf(props)));
     return Number.isFinite(raw) ? Math.min(100, Math.max(0, raw)) : 0;
   };
-  const label = () => textOf(ctx.controller.resolveValue(spec().label));
+  const label = () => textOf(ctx.controller.resolveValue(spec().label, scopeOf(props)));
   const showValue = () => spec().showValue !== false;
-  const toneValue = () => ctx.controller.resolveValue(spec().tone);
+  const toneValue = () => ctx.controller.resolveValue(spec().tone, scopeOf(props));
   const tone = () => ['success', 'warning', 'danger'].includes(toneValue()) ? ` iui-progress--${toneValue()}` : '';
   return (
     <div
@@ -474,7 +496,7 @@ function SliderNode(props: NodeProps) {
   const binding = () => bindingPath(spec().value);
   const value = () => {
     const path = binding();
-    const raw = path ? ctx.controller.getData(path) : ctx.controller.resolveValue(spec().value);
+    const raw = path ? ctx.controller.getData(path) : ctx.controller.resolveValue(spec().value, scopeOf(props));
     const number = Number(raw);
     return Number.isFinite(number) ? number : clampNum(raw, 0, -1e9, 1e9);
   };
@@ -486,7 +508,7 @@ function SliderNode(props: NodeProps) {
   const step = () => Math.max(1e-9, clampNum(spec().step, 1, 1e-9, 1e9));
   const label = () => spec().label ? String(spec().label) : '';
   const unit = () => spec().unit ? String(spec().unit) : '';
-  const disabled = () => Boolean(ctx.controller.resolveValue(spec().disabled));
+  const disabled = () => Boolean(ctx.controller.resolveValue(spec().disabled, scopeOf(props)));
   const ark = useLazyArk('slider');
   return (
     <div class="iui-control iui-control--slider" data-node-id={props.id} data-component="Slider" data-component-version={specVersion(spec())}>
@@ -525,7 +547,7 @@ function SegmentedControlNode(props: NodeProps) {
   };
   const binding = () => bindingPath(spec().value);
   const rawOptions = () => {
-    const value = ctx.controller.resolveValue(spec().options);
+    const value = ctx.controller.resolveValue(spec().options, scopeOf(props));
     return Array.isArray(value) ? value : [];
   };
   const options = () => rawOptions().map((option: any) => {
@@ -540,7 +562,7 @@ function SegmentedControlNode(props: NodeProps) {
   });
   const currentRaw = () => {
     const path = binding();
-    return path ? ctx.controller.getData(path) : ctx.controller.resolveValue(spec().value);
+    return path ? ctx.controller.getData(path) : ctx.controller.resolveValue(spec().value, scopeOf(props));
   };
   const selectedKey = () => {
     const current = currentRaw();
@@ -548,7 +570,7 @@ function SegmentedControlNode(props: NodeProps) {
     return found ? found.key : '';
   };
   const label = () => spec().label ? String(spec().label) : '';
-  const disabled = () => Boolean(ctx.controller.resolveValue(spec().disabled));
+  const disabled = () => Boolean(ctx.controller.resolveValue(spec().disabled, scopeOf(props)));
   const ark = useLazyArk('segmentedControl');
   return (
     <div class="iui-control iui-control--segmented" data-node-id={props.id} data-component="SegmentedControl" data-component-version={specVersion(spec())}>
@@ -586,7 +608,7 @@ function NumberFieldNode(props: NodeProps) {
   const binding = () => bindingPath(spec().value);
   const modelValue = () => {
     const path = binding();
-    const raw = path ? ctx.controller.getData(path) : ctx.controller.resolveValue(spec().value);
+    const raw = path ? ctx.controller.getData(path) : ctx.controller.resolveValue(spec().value, scopeOf(props));
     if(raw === '' || raw === null || raw === undefined) return '' as const;
     const number = Number(raw);
     return Number.isFinite(number) ? number : '';
@@ -596,7 +618,7 @@ function NumberFieldNode(props: NodeProps) {
   const min = () => spec().min !== undefined ? clampNum(spec().min, 0, -1e9, 1e9) : undefined;
   const max = () => spec().max !== undefined ? clampNum(spec().max, 0, -1e9, 1e9) : undefined;
   const step = () => spec().step !== undefined ? clampNum(spec().step, 1, 1e-9, 1e9) : 1;
-  const disabled = () => Boolean(ctx.controller.resolveValue(spec().disabled));
+  const disabled = () => Boolean(ctx.controller.resolveValue(spec().disabled, scopeOf(props)));
   const ark = useLazyArk('numberField');
   return (
     <div class="iui-control iui-control--number" data-node-id={props.id} data-component="NumberField" data-component-version={specVersion(spec())}>
@@ -705,7 +727,7 @@ function TableNode(props: NodeProps) {
     return ctx.controller.getComponent(props.id) || {};
   };
   const columns = () => {
-    const raw = ctx.controller.resolveValue(spec().columns);
+    const raw = ctx.controller.resolveValue(spec().columns, scopeOf(props));
     if(!Array.isArray(raw)) return [];
     return raw.map((column: any) => {
       if(typeof column === 'string') return {key: column, label: column, align: 'start'};
@@ -721,7 +743,7 @@ function TableNode(props: NodeProps) {
     });
   };
   const rows = () => {
-    const raw = ctx.controller.resolveDeep(spec().rows);
+    const raw = ctx.controller.resolveDeep(spec().rows, scopeOf(props));
     if(!Array.isArray(raw)) return [];
     return raw.filter((row: any) => isPlainObject(row));
   };
@@ -773,7 +795,7 @@ function ListNode(props: NodeProps) {
   const bindPath = () => typeof spec().bind === 'string' ? spec().bind : bindingPath(spec().items);
   const items = () => {
     const path = bindPath();
-    const raw = path ? ctx.controller.getData(path) : ctx.controller.resolveValue(spec().items);
+    const raw = path ? ctx.controller.getData(path) : ctx.controller.resolveValue(spec().items, scopeOf(props));
     if(!Array.isArray(raw)) return [];
     return raw.filter((item: any) => isPlainObject(item));
   };
@@ -785,10 +807,10 @@ function ListNode(props: NodeProps) {
   const noteField = () => typeof spec().itemNoteField === 'string' ? spec().itemNoteField : '';
   const filterValue = () => {
     if(spec().filter === undefined) return 'all';
-    const value = ctx.controller.resolveValue(spec().filter);
+    const value = ctx.controller.resolveValue(spec().filter, scopeOf(props));
     return typeof value === 'string' && value ? value : 'all';
   };
-  const hideDone = () => Boolean(ctx.controller.resolveValue(spec().hideDone));
+  const hideDone = () => Boolean(ctx.controller.resolveValue(spec().hideDone, scopeOf(props)));
   const visibleIds = () => {
     const filter = filterValue();
     const hide = hideDone();
@@ -966,6 +988,121 @@ function ListNode(props: NodeProps) {
           {spec().addLabel ? String(spec().addLabel) : '添加'}
         </button>
       </div>
+    </div>
+  );
+}
+
+type RepeatEntry = {
+  key: string;
+  item: Accessor<any>;
+  setItem: (value: any) => void;
+  index: Accessor<number>;
+  setIndex: (value: number) => void;
+};
+
+function RepeatNode(props: NodeProps) {
+  const ctx = useSurface();
+  const spec = () => {
+    ctx.revision();
+    return ctx.controller.getComponent(props.id) || {};
+  };
+  const keyField = () => typeof spec().keyField === 'string' && spec().keyField ? spec().keyField : 'id';
+  const items = () => {
+    const raw = ctx.controller.resolveValue(spec().items, scopeOf(props));
+    if(!Array.isArray(raw)) return [];
+    if(raw.length > MAX_REPEAT_ITEMS) {
+      ctx.controller.recordDiagnostic({kind: 'repeat', message: `Repeat items 超过上限 ${MAX_REPEAT_ITEMS}，已截断`});
+      return raw.slice(0, MAX_REPEAT_ITEMS);
+    }
+    return raw;
+  };
+  const emptyText = () => {
+    if(typeof spec().emptyText === 'string') return spec().emptyText;
+    return '暂无条目';
+  };
+  const cache = new Map<string, RepeatEntry>();
+  const entries = createMemo<RepeatEntry[]>(() => {
+    ctx.revision();
+    const list = items();
+    const field = keyField();
+    const used = new Map<string, number>();
+    const next: RepeatEntry[] = [];
+    for(let i = 0; i < list.length; i++) {
+      const item = list[i];
+      let base: string;
+      if(isPlainObject(item) && item[field] !== undefined && item[field] !== null &&
+        (typeof item[field] === 'string' || typeof item[field] === 'number')) {
+        base = String(item[field]);
+      } else {
+        base = String(i);
+      }
+      const count = (used.get(base) ?? 0) + 1;
+      used.set(base, count);
+      const key = count === 1 ? base : `${base}#${count}`;
+      let entry = cache.get(key);
+      if(!entry) {
+        const [itemAccessor, setItem] = createSignal<any>(item);
+        const [indexAccessor, setIndex] = createSignal<number>(i);
+        entry = {
+          key,
+          item: itemAccessor,
+          setItem: (value: any) => setItem(() => value),
+          index: indexAccessor,
+          setIndex: (value: number) => setIndex(value)
+        };
+        cache.set(key, entry);
+      } else {
+        entry.setItem(item);
+        entry.setIndex(i);
+      }
+      next.push(entry);
+    }
+    const nextKeys = new Set(next.map((entry) => entry.key));
+    for(const key of [...cache.keys()]) {
+      if(!nextKeys.has(key)) cache.delete(key);
+    }
+    return next;
+  });
+  onCleanup(() => cache.clear());
+  return (
+    <div
+      class="iui-repeat"
+      data-node-id={props.id}
+      data-component="Repeat"
+      data-component-version={specVersion(spec())}
+      data-key-field={keyField()}
+      data-item-count={String(entries().length)}
+    >
+      <Show
+        when={entries().length > 0}
+        fallback={<div class="iui-repeat__empty" data-role="repeat-empty">{emptyText()}</div>}
+      >
+        <For each={entries()}>
+          {(entry) => {
+            const childScope: ScopeProps = {
+              item: entry.item,
+              index: entry.index,
+              key: entry.key
+            };
+            return (
+              <div
+                class="iui-repeat__item"
+                data-repeat-item="true"
+                data-key={entry.key}
+                data-index={String(entry.index())}
+                data-item-index={String(entry.index())}
+              >
+                <NodeChildren
+                  id={props.id}
+                  depth={props.depth}
+                  seen={props.seen}
+                  scope={childScope}
+                />
+              </div>
+            );
+          }}
+        </For>
+      </Show>
     </div>
   );
 }

@@ -149,6 +149,16 @@ export type MessageRenderContext = {
   readonly chatType?: string;
   /** Whether the message is outgoing. */
   readonly isOut?: boolean;
+  /** Same as isOut, explicit sender-is-me flag for content gating. */
+  readonly fromMe?: boolean;
+  /** Derived from message.fwd_from / fwdFromId / forwarded. */
+  readonly forwarded?: boolean;
+  /** Sender peer id when known (message.fromId). */
+  readonly fromId?: any;
+  /** Forward source peer id when known (message.fwdFromId). */
+  readonly fwdFromId?: any;
+  /** Via-bot peer id when known (message.viaBotId). */
+  readonly viaBotId?: any;
   /** Message date (unix seconds). */
   readonly date?: number;
   /** Channel post views when present. */

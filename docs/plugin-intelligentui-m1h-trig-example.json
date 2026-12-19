@@ -1,0 +1,25 @@
+{
+  "version": "1.0",
+  "id": "reply-trig-unit-circle",
+  "revision": 1,
+  "blocks": [
+    {
+      "id": "b1",
+      "kind": "markdown",
+      "text": "拖动单位圆上的点（或圆内任意位置），观察 **sin / cos / tan** 如何随角度变化（三角函数按弧度计算，界面同时显示角度制）。拖动与读数全部在本地完成，不调用模型。"
+    },
+    {
+      "id": "b2",
+      "kind": "html",
+      "title": "可拖动单位圆：sin / cos / tan",
+      "fallback": "单位圆交互演示：拖动圆上的点改变角度，实时显示 sin、cos、tan；点按钮后在宿主确认摘要才会发送当前角度。",
+      "height": 320,
+      "html": "<!doctype html><html><head><meta charset=\"utf-8\"><style>\nbody{margin:8px;font:12px sans-serif;color:#222}svg{width:250px;height:250px;touch-action:none;float:left;margin-right:10px}.g{overflow:hidden}.r{display:flex;justify-content:space-between;padding:3px 7px;margin:3px 0;border-radius:6px;background:#eee}button{margin-top:5px;padding:6px 9px;border:0;border-radius:6px;background:#39c;color:#fff}\n</style></head><body>\n<svg id=s viewBox=\"0 0 280 280\"><g stroke=#bbb fill=none><path d=\"M10 140H270M140 10V270\"/><circle cx=140 cy=140 r=90 stroke=#666/></g><path id=co stroke=#39c stroke-width=3/><path id=si stroke=#e64 stroke-width=3/><path id=ta stroke=#85f stroke-width=2/><path id=ra stroke=#111 stroke-width=2/><circle id=p r=8 fill=#39c/></svg>\n<div class=g><div class=r><span>角度</span><b id=deg>0°</b></div><div class=r><span>弧度</span><b id=rad>0.00</b></div><div class=r><span>sin</span><b id=sin>0.000</b></div><div class=r><span>cos</span><b id=cos>1.000</b></div><div class=r><span>tan</span><b id=tan>0.000</b></div><button id=send>把当前角度发给助手</button></div>\n<script>\nvar c=140,R=90,A=0,D=Math.PI/180,G=function(i){return document.getElementById(i)},s=G('s'),p=G('p'),ra=G('ra'),co=G('co'),si=G('si'),ta=G('ta'),o=[G('deg'),G('rad'),G('sin'),G('cos'),G('tan')];\nfunction U(){var a=A,x=Math.cos(a),y=Math.sin(a),t=Math.abs(x)<1e-6?null:y/x,px=(c+R*x).toFixed(1),py=(c-R*y).toFixed(1);\np.setAttribute('cx',px);p.setAttribute('cy',py);\nra.setAttribute('d','M140 140L'+px+' '+py);\nco.setAttribute('d','M140 140H'+px);\nsi.setAttribute('d','M'+px+' 140V'+py);\nta.setAttribute('d','M230 140V'+(c-Math.max(-180,Math.min(180,(t||0)*R))).toFixed(1));\no[0].textContent=Math.round(a/D)+'°';o[1].textContent=a.toFixed(2);o[2].textContent=y.toFixed(3);o[3].textContent=x.toFixed(3);o[4].textContent=t==null?'未定义':t.toFixed(3)}\nfunction E(e){var b=s.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*280,y=(e.clientY-b.top)/b.height*280,a=Math.atan2(c-y,x-c);A=a<0?a+2*Math.PI:a;U()}\nvar d=0;\ns.onpointerdown=function(e){d=1;try{s.setPointerCapture(e.pointerId)}catch(_){}E(e);e.preventDefault()};\ns.onpointermove=function(e){if(d){E(e);e.preventDefault()}};\ns.onpointerup=s.onpointercancel=function(){d=0};\nG('send').onclick=function(){if(window.twebSubmit)window.twebSubmit({deg:Math.round(A/D),rad:+A.toFixed(3),sin:+Math.sin(A).toFixed(3),cos:+Math.cos(A).toFixed(3),tan:Math.abs(Math.cos(A))<1e-6?null:+Math.tan(A).toFixed(3)})};\nU();\n</script></body></html>"
+    },
+    {
+      "id": "b3",
+      "kind": "markdown",
+      "text": "**观察**：角度接近 90° 时 cos 趋近 0，tan 急剧增大并在 90° 无定义。点「把当前角度发给助手」不会直接发送——宿主先弹出确认摘要，确认后才会把当前角度发回对话。"
+    }
+  ]
+}

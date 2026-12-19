@@ -57,6 +57,7 @@ jobs:
             src/tests/pluginKernel.test.tsx \
             src/tests/pluginIntelligentUIM0.test.tsx \
             src/tests/pluginIntelligentUIM1.test.tsx \
+            src/tests/pluginIntelligentUIM1H.test.tsx \
             src/tests/pluginServices.test.tsx \
             src/tests/pluginP15.test.tsx \
             src/tests/pluginUI.test.tsx \

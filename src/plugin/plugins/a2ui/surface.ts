@@ -30,12 +30,11 @@ import {
   isPlainObject,
   mergeSurfaceState,
   reduceSurface,
-  resolveDeep,
-  resolveValue,
   setByPointer,
   type A2UISurfaceState,
   type ParsedA2UI
 } from './protocol';
+import {resolveDeep as resolveDeepDynamic, resolveValue as resolveValueDynamic, type EvalScope, type ResolveOptions} from './dynamic';
 import {
   computeBudgetSummary,
   formatCopyTemplate,
@@ -195,6 +194,8 @@ export class A2UISurface {
   submissions: StructuredSubmission[] = [];
   hostEvents: HostActionPayload[] = [];
   derivedCache = new Map<string, BudgetComputation>();
+  diagnostics: Array<{kind: string; message: string; expr?: string; at: number}> = [];
+  private diagnosticKeys = new Set<string>();
   disposed = false;
   /** Whether this surface uses the Solid + Ark UI dynamic layer. */
   intelligent: boolean;
@@ -326,12 +327,45 @@ export class A2UISurface {
     return this.derivedCache.get(componentId);
   }
 
-  resolveValue(value: any): any {
-    return resolveValue(value, this.dataModel);
+  recordDiagnostic(diagnostic: {kind: string; message: string; expr?: string}): void {
+    if(!diagnostic || typeof diagnostic.message !== 'string') return;
+    const key = `${diagnostic.kind}|${diagnostic.expr ?? ''}|${diagnostic.message}`;
+    if(this.diagnosticKeys.has(key)) return;
+    this.diagnosticKeys.add(key);
+    if(this.diagnostics.length >= 40) return;
+    this.diagnostics.push({
+      kind: String(diagnostic.kind ?? 'dynamic'),
+      message: diagnostic.message,
+      expr: diagnostic.expr,
+      at: Date.now()
+    });
   }
 
-  resolveDeep(value: any): any {
-    return resolveDeep(value, this.dataModel);
+  getDiagnostics(): Array<{kind: string; message: string; expr?: string; at: number}> {
+    return this.diagnostics.map((entry) => ({...entry}));
+  }
+
+  private resolveOptions(scope?: EvalScope): ResolveOptions {
+    const hasScope = !!scope && (scope.hasItem === true || scope.item !== undefined || scope.index !== undefined || scope.key !== undefined);
+    const normalized = hasScope ? {...scope, hasItem: true} : undefined;
+    return {
+      scope: normalized,
+      onDiagnostic: (diagnostic) => this.recordDiagnostic(diagnostic)
+    };
+  }
+
+  resolveValue(value: any, scope?: EvalScope): any {
+    return resolveValueDynamic(value, this.dataModel, this.resolveOptions(scope));
+  }
+
+  resolveDeep(value: any, scope?: EvalScope): any {
+    return resolveDeepDynamic(value, this.dataModel, this.resolveOptions(scope));
+  }
+
+  /** Resolve an arbitrary component `visible` DynamicBoolean prop (default true). */
+  isVisible(spec: Record<string, any> | null | undefined, scope?: EvalScope): boolean {
+    if(!isPlainObject(spec) || !Object.prototype.hasOwnProperty.call(spec, 'visible') || spec.visible === undefined) return true;
+    return Boolean(this.resolveValue(spec.visible, scope));
   }
 
   private recomputeDerived(): void {
@@ -352,7 +386,7 @@ export class A2UISurface {
     for(const [id, spec] of this.components) {
       if(!isPlainObject(spec) || spec.component !== 'TextField') continue;
       const path = bindingPath(spec.value);
-      const raw = path ? getByPointer(this.dataModel, path) : resolveValue(spec.value, this.dataModel);
+      const raw = path ? getByPointer(this.dataModel, path) : this.resolveValue(spec.value);
       const numeric = this.resolveNumericFieldIntent(id, path, spec, raw);
       if(!numeric || !path || typeof raw !== 'string') continue;
       const normalized = coerceTextFieldValue(raw, true);
@@ -694,6 +728,7 @@ export class A2UISurface {
     const spec = this.components.get(id);
     if(!spec) return this.errorCard(`缺少子组件：${id}`);
     if(seen.has(id)) return this.errorCard(`检测到循环引用：${id}`);
+    if(!this.isVisible(spec)) return null;
     const type = spec.component;
     const definition = this.catalog.components?.[type];
     if(!definition) return this.errorCard(`未注册组件：${String(type)}`);
@@ -743,7 +778,7 @@ export class A2UISurface {
       return {
         typeKey, node,
         update: (spec) => {
-          const value = textOf(resolveValue(spec.text, self.dataModel));
+          const value = textOf(self.resolveValue(spec.text));
           node.textContent = value;
           node.style.display = value ? '' : 'none';
         }
@@ -755,11 +790,11 @@ export class A2UISurface {
       return {
         typeKey, node,
         update: (spec) => {
-          const value = textOf(resolveValue(spec.text, self.dataModel));
-          const prefix = textOf(resolveValue(spec.prefix, self.dataModel));
-          const suffix = textOf(resolveValue(spec.suffix, self.dataModel));
+          const value = textOf(self.resolveValue(spec.text));
+          const prefix = textOf(self.resolveValue(spec.prefix));
+          const suffix = textOf(self.resolveValue(spec.suffix));
           const full = value ? `${prefix}${value}${suffix}` : '';
-          const toneValue = resolveValue(spec.tone, self.dataModel);
+          const toneValue = self.resolveValue(spec.tone);
           const tone = ['muted', 'accent', 'success', 'warning', 'danger'].includes(toneValue) ? ` a2ui-text--${toneValue}` : '';
           const size = spec.size === 'caption' ? ' a2ui-text--caption' : '';
           node.className = `a2ui-text${tone}${size}${spec.bold ? ' a2ui-text--bold' : ''}${spec.mono ? ' a2ui-text--mono' : ''}`;
@@ -774,8 +809,8 @@ export class A2UISurface {
       return {
         typeKey, node,
         update: (spec) => {
-          const value = textOf(resolveValue(spec.text, self.dataModel));
-          const toneValue = resolveValue(spec.tone, self.dataModel);
+          const value = textOf(self.resolveValue(spec.text));
+          const toneValue = self.resolveValue(spec.tone);
           const tone = ['accent', 'success', 'warning', 'danger'].includes(toneValue) ? ` a2ui-badge--${toneValue}` : '';
           node.className = `a2ui-badge${tone}`;
           node.textContent = value;
@@ -797,26 +832,26 @@ export class A2UISurface {
         const rawAction = isPlainObject(specNow.action) ? specNow.action : null;
         if(!rawAction) return;
         if(typeof rawAction.host === 'string' && rawAction.host) {
-          const context = resolveDeep(rawAction.context || {}, self.dataModel);
+          const context = self.resolveDeep(rawAction.context || {});
           void self.triggerHostAction(rawAction, context, {origin: 'user', actionId: id});
           return;
         }
         const action = isPlainObject(rawAction.event) ? rawAction.event : rawAction;
         const eventName = typeof action?.name === 'string' ? action.name : undefined;
         if(!eventName) return;
-        const context = resolveDeep(action?.context || {}, self.dataModel);
+        const context = self.resolveDeep(action?.context || {});
         self.triggerAction(eventName, context, {origin: 'user', actionId: id});
       });
       return {
         typeKey, node,
         update: (spec) => {
-          const value = textOf(resolveValue(spec.text, self.dataModel)) || '继续';
+          const value = textOf(self.resolveValue(spec.text)) || '继续';
           const rawAction = isPlainObject(spec.action) ? spec.action : null;
           const isHost = !!rawAction && typeof rawAction.host === 'string' && !!rawAction.host;
           const action = rawAction && isPlainObject(rawAction.event) ? rawAction.event : rawAction;
           const eventName = isHost ? `host:${rawAction!.host}` : (typeof action?.name === 'string' ? action.name : undefined);
           const variant = ['tonal', 'danger', 'text'].includes(spec.variant) ? spec.variant : 'primary';
-          const disabled = Boolean(resolveValue(spec.disabled, self.dataModel)) || !eventName;
+          const disabled = Boolean(self.resolveValue(spec.disabled)) || !eventName;
           node.className = `a2ui-btn a2ui-btn--${variant}`;
           node.dataset.action = eventName || 'none';
           node.disabled = disabled;
@@ -846,7 +881,7 @@ export class A2UISurface {
         typeKey, node,
         update: (spec) => {
           binding = bindingPath(spec.value);
-          const rawValue = binding ? getByPointer(self.dataModel, binding) : resolveValue(spec.value, self.dataModel);
+          const rawValue = binding ? getByPointer(self.dataModel, binding) : self.resolveValue(spec.value);
           numeric = self.resolveNumericFieldIntent(id, binding, spec, rawValue);
           let display = rawValue;
           if(binding && numeric && typeof rawValue === 'string') {
@@ -895,9 +930,9 @@ export class A2UISurface {
       return {
         typeKey, node,
         update: (spec) => {
-          const raw = Number(resolveValue(spec.value, self.dataModel));
+          const raw = Number(self.resolveValue(spec.value));
           const value = Number.isFinite(raw) ? Math.min(100, Math.max(0, raw)) : 0;
-          const label = textOf(resolveValue(spec.label, self.dataModel));
+          const label = textOf(self.resolveValue(spec.label));
           const showValue = spec.showValue !== false;
           labelEl.textContent = label;
           valueEl.textContent = `${Math.round(value)}%`;

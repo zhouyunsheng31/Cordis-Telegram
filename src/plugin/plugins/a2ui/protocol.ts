@@ -1,9 +1,25 @@
 /*
- * A2UI v1.0-shaped wire payload helpers (POC subset).
+ * A2UI v1.0-shaped wire payload helpers (project subset).
  * Envelope: { "a2ui": { "version": "v1.0", "surfaceId": "...", "messages": [ ... ] } }
  * Messages: createSurface / updateComponents / updateDataModel / deleteSurface.
  * Also accepts a bare JSON object or a ```a2ui fenced block in a message.
+ * Intelligent UI envelope blocks use the single-layer block.a2ui
+ * `{version, surfaceId, catalogId, messages}` (a nested `{a2ui:{...}}` is
+ * accepted for compatibility).
  */
+import {
+  cloneJson,
+  getByPointer,
+  hasByPointer,
+  isPlainObject,
+  setByPointer,
+  unescapePointer
+} from './pointer';
+import {resolveDeep as resolveDeepDynamic, resolveValue as resolveValueDynamic, type ResolveOptions} from './dynamic';
+
+export {cloneJson, getByPointer, hasByPointer, isPlainObject, setByPointer, unescapePointer} from './pointer';
+export type {EvalScope, ResolveDiagnostic, ResolveOptions} from './dynamic';
+export type {ExprContext, ExprDiagnostic, ExprNode} from './expr';
 
 export type A2UIComponent = Record<string, any> & {id?: string; component?: string};
 
@@ -23,15 +39,6 @@ export type A2UISurfaceState = {
   deleted: boolean;
 };
 
-export function isPlainObject(value: unknown): value is Record<string, any> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
-export function cloneJson<T>(value: T): T {
-  if(value === undefined) return value;
-  return JSON.parse(JSON.stringify(value));
-}
-
 export function stripA2uiFence(text: string): string | null {
   if(typeof text !== 'string') return null;
   const trimmed = text.trim();
@@ -41,17 +48,10 @@ export function stripA2uiFence(text: string): string | null {
   return null;
 }
 
-export function parseA2UIPayload(text: string): ParsedA2UI | null {
-  const raw = stripA2uiFence(text);
-  if(!raw) return null;
-  let doc: any;
-  try {
-    doc = JSON.parse(raw);
-  } catch {
-    return null;
-  }
-  if(!isPlainObject(doc)) return null;
-  const body = isPlainObject(doc.a2ui) ? doc.a2ui : doc;
+/** Parse an already-decoded A2UI payload object (single layer or wrapped). */
+export function parseA2UIObject(input: any, raw?: string): ParsedA2UI | null {
+  if(!isPlainObject(input)) return null;
+  const body = isPlainObject(input.a2ui) ? input.a2ui : input;
   if(!body || typeof body !== 'object') return null;
 
   const rawMessages: any[] = Array.isArray(body.messages) ? body.messages : [body];
@@ -83,7 +83,20 @@ export function parseA2UIPayload(text: string): ParsedA2UI | null {
   }
 
   if(!surfaceId || ops.length === 0) return null;
-  return {surfaceId, catalogId, version, ops, raw};
+  return {surfaceId, catalogId, version, ops, raw: raw ?? JSON.stringify(input)};
+}
+
+export function parseA2UIPayload(text: string): ParsedA2UI | null {
+  const raw = stripA2uiFence(text);
+  if(!raw) return null;
+  let doc: any;
+  try {
+    doc = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if(!isPlainObject(doc)) return null;
+  return parseA2UIObject(doc, raw);
 }
 
 export function componentVersionOf(component: Record<string, any> | null | undefined): number | null {
@@ -116,7 +129,7 @@ export function applySurfaceOps(state: A2UISurfaceState, ops: Array<Record<strin
         state.components.set(component.id, component as A2UIComponent);
       }
     } else if(op.type === 'updateDataModel') {
-      if(!op.path) {
+      if(!op.path || op.path === '/') {
         if(op.value === null) state.dataModel = {};
         else if(isPlainObject(op.value)) state.dataModel = cloneJson(op.value);
       } else {
@@ -163,72 +176,10 @@ export function mergeSurfaceState(previous: A2UISurfaceState, parsed: ParsedA2UI
   return state;
 }
 
-export function hasByPointer(obj: any, pointer: string | undefined | null): boolean {
-  if(pointer === undefined || pointer === null || pointer === '') return true;
-  if(typeof pointer !== 'string' || !pointer.startsWith('/')) return false;
-  const keys = pointer.slice(1).split('/').map(unescapePointer);
-  let cursor = obj;
-  for(const key of keys) {
-    if(cursor === null || cursor === undefined || typeof cursor !== 'object') return false;
-    if(!(key in cursor)) return false;
-    cursor = cursor[key];
-  }
-  return true;
+export function resolveValue(value: any, dataModel: any, options?: ResolveOptions): any {
+  return resolveValueDynamic(value, dataModel, options);
 }
 
-export function unescapePointer(segment: string): string {
-  return String(segment).replace(/~1/g, '/').replace(/~0/g, '~');
-}
-
-export function getByPointer(obj: any, pointer: string | undefined | null): any {
-  if(pointer === undefined || pointer === null || pointer === '') return obj;
-  if(typeof pointer !== 'string' || !pointer.startsWith('/')) return undefined;
-  return pointer
-    .slice(1)
-    .split('/')
-    .map(unescapePointer)
-    .reduce((current, key) => (
-      current !== null && current !== undefined && typeof current === 'object' ? current[key] : undefined
-    ), obj);
-}
-
-export function setByPointer(obj: any, pointer: string, value: any): any {
-  if(typeof pointer !== 'string' || !pointer.startsWith('/')) return obj;
-  const keys = pointer.slice(1).split('/').map(unescapePointer);
-  let cursor = obj;
-  for(let i = 0; i < keys.length - 1; i++) {
-    const key = keys[i];
-    if(cursor[key] === null || typeof cursor[key] !== 'object') cursor[key] = {};
-    cursor = cursor[key];
-  }
-  const last = keys[keys.length - 1];
-  if(value === null || value === undefined) {
-    if(Array.isArray(cursor) && last === '-') cursor.pop();
-    else delete cursor[last];
-  } else if(last === '-' && Array.isArray(cursor)) {
-    cursor.push(value);
-  } else {
-    cursor[last] = value;
-  }
-  return obj;
-}
-
-export function resolveValue(value: any, dataModel: any): any {
-  if(Array.isArray(value)) return value.map((item) => resolveValue(item, dataModel));
-  if(isPlainObject(value)) {
-    if(Object.prototype.hasOwnProperty.call(value, '@path')) return getByPointer(dataModel, value['@path']);
-    return value;
-  }
-  return value;
-}
-
-export function resolveDeep(value: any, dataModel: any): any {
-  if(Array.isArray(value)) return value.map((item) => resolveDeep(item, dataModel));
-  if(isPlainObject(value)) {
-    if(Object.prototype.hasOwnProperty.call(value, '@path')) return getByPointer(dataModel, value['@path']);
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, resolveDeep(item, dataModel)])
-    );
-  }
-  return value;
+export function resolveDeep(value: any, dataModel: any, options?: ResolveOptions): any {
+  return resolveDeepDynamic(value, dataModel, options);
 }

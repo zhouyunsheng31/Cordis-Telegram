@@ -76,12 +76,34 @@ export function buildMessageRenderContext(
   const richMessage = base.richMessage ?? message?.rich_message;
   const peerId = base.peerId ?? message?.peerId;
   const peerType = typeof peerId === 'string' ? peerId.split(':')[0] : undefined;
+  const isOut = base.isOut ?? (
+    message?.pFlags?.out === true ||
+    message?.pFlags?.is_outgoing === true ||
+    message?.out === true ||
+    message?.isOut === true
+  );
+  const fwdFromId = base.fwdFromId ?? message?.fwdFromId ?? message?.fwd_from_id;
+  const forwarded = base.forwarded ?? Boolean(
+    message?.fwd_from ||
+    message?.fwdFrom ||
+    message?.forwarded === true ||
+    message?.fwd === true ||
+    (fwdFromId !== undefined && fwdFromId !== null)
+  );
+  const fromId = base.fromId ?? message?.fromId ?? message?.from_id;
+  const viaBotId = base.viaBotId ?? message?.viaBotId ?? message?.via_bot_id;
   return {
     ...base,
     text: base.text ?? '',
     message,
     peerId,
     mid: base.mid ?? message?.mid,
+    isOut,
+    fromMe: base.fromMe ?? isOut,
+    forwarded,
+    fromId,
+    fwdFromId,
+    viaBotId,
     messageId: base.messageId ??
       (peerId !== undefined && (base.mid ?? message?.mid) !== undefined ?
         `${peerId}:${base.mid ?? message?.mid}` :

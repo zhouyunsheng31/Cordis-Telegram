@@ -52,6 +52,23 @@ export type A2UIHostActionPayload = {
   origin: string;
 };
 
+export type IntelligentUIActionPayload = {
+  kind?: string;
+  source: string;
+  type: string;
+  action?: string;
+  messageId?: string;
+  blockId?: string;
+  title?: string;
+  payload?: any;
+  json?: string;
+  text?: string;
+  copied?: boolean;
+  confirmed?: boolean;
+  at: number;
+  [key: string]: any;
+};
+
 export type PluginMessageActionPayload = {
   text: string;
   peerId?: any;
@@ -102,6 +119,10 @@ declare module 'cordis' {
     'tweb/intelligent-ui-submission': (payload: A2UISubmission) => void;
     /** An Intelligent UI host action (e.g. copy config) was handled locally. */
     'tweb/intelligent-ui-host-action': (payload: A2UIHostActionPayload) => void;
+    /** Structured action from an Intelligent UI HTML sandbox block (after user confirmation for submit). */
+    'tweb/intelligent-ui-action': (payload: IntelligentUIActionPayload) => void;
+    /** Persistent session alias for Intelligent UI HTML block actions. */
+    'session/intelligent-ui-action': (payload: IntelligentUIActionPayload) => void;
     /** A plugin asked to send a text back to a chat. */
     'tweb/message-action': (payload: PluginMessageActionPayload) => void;
 

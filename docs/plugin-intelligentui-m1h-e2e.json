@@ -1,0 +1,122 @@
+{
+  "at": "2026-12-19T11:59:02.987Z",
+  "url": "http://127.0.0.1:5299/m1h-replay.html",
+  "chromium": "/root/.cache/ms-playwright/chromium-1259/chrome-linux64/chrome",
+  "checks": {
+    "boot": {
+      "pluginCount": 300,
+      "activeCount": 300,
+      "renderer": [
+        "a2ui"
+      ],
+      "blocks": [
+        [
+          "b1",
+          "markdown"
+        ],
+        [
+          "b2",
+          "html"
+        ],
+        [
+          "b3",
+          "markdown"
+        ]
+      ]
+    },
+    "iframeAttrs": {
+      "sandbox": "allow-scripts",
+      "allow": null,
+      "height": "320px",
+      "hasSrcdoc": true,
+      "noUnsafeEval": true
+    },
+    "initial": {
+      "deg": "0°",
+      "rad": "0.00",
+      "sin": "0.000",
+      "cos": "1.000",
+      "tan": "0.000",
+      "pt": [
+        "230.0",
+        "140.0"
+      ],
+      "circleD": "M140 140H230.0",
+      "sinD": "M230.0 140V140.0",
+      "tanD": "M230 140V140.0"
+    },
+    "sandboxIsolation": {
+      "parentDoc": "SecurityError",
+      "hasSubmit": true,
+      "hasCopy": true
+    },
+    "afterDrag": {
+      "deg": "90°",
+      "rad": "1.57",
+      "sin": "1.000",
+      "cos": "0.000",
+      "tan": "未定义",
+      "pt": [
+        "140.0",
+        "50.0"
+      ],
+      "circleD": "M140 140H140.0",
+      "sinD": "M140.0 140V50.0",
+      "tanD": "M230 140V140.0"
+    },
+    "confirmBefore": {
+      "sent": 0,
+      "actions": 0,
+      "summary": "将发送到对话：{\"deg\":90,\"rad\":1.571,\"sin\":1,\"cos\":0,\"tan\":null}",
+      "panel": true
+    },
+    "afterCancel": {
+      "sent": 0,
+      "actions": 0,
+      "panel": false
+    },
+    "afterConfirm": {
+      "sent": [
+        "[IntelligentUI:1:8801:b2] submit {\"deg\":90,\"rad\":1.571,\"sin\":1,\"cos\":0,\"tan\":null}"
+      ],
+      "actions": [
+        {
+          "type": "submit",
+          "action": "submit",
+          "source": "html",
+          "kind": "html",
+          "messageId": "1:8801",
+          "blockId": "b2",
+          "title": "可拖动单位圆：sin / cos / tan",
+          "payload": {
+            "deg": 90,
+            "rad": 1.571,
+            "sin": 1,
+            "cos": 0,
+            "tan": null
+          },
+          "json": "{\"deg\":90,\"rad\":1.571,\"sin\":1,\"cos\":0,\"tan\":null}",
+          "text": "[IntelligentUI:1:8801:b2] submit {\"deg\":90,\"rad\":1.571,\"sin\":1,\"cos\":0,\"tan\":null}",
+          "confirmed": true,
+          "at": 1797681549892
+        }
+      ],
+      "panel": false,
+      "status": "已发送",
+      "fallback": "单位圆交互演示：拖动圆上的点改变角度，实时显示 sin、cos、tan；点按钮后在宿主确认摘要才会发送当前角度。"
+    },
+    "afterCopy": {
+      "sent": 1,
+      "status": "已复制",
+      "copyActions": [
+        {
+          "text": "单位圆示例复制",
+          "copied": true
+        }
+      ]
+    }
+  },
+  "ok": true,
+  "consoleErrors": [],
+  "pageErrors": []
+}

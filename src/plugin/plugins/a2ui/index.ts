@@ -26,6 +26,9 @@ import {
   PROTOCOL_VERSION
 } from './catalog';
 import {parseA2UIPayload, type ParsedA2UI} from './protocol';
+import {parseIntelligentEnvelope, type IntelligentEnvelope} from './envelope';
+import {createEnvelopeController} from './envelopeView';
+import {HTML_SANDBOX_CSP} from './htmlBlock';
 import {A2UISurface, type HostActionPayload} from './surface';
 import type {StructuredSubmission} from './stateStore';
 
@@ -178,6 +181,41 @@ const STYLE = `
 .tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-list__add-input { flex: 1 1 auto; min-width: 0; height: 36px; }
 .tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-list__add-btn { flex: none; min-height: 36px; }
 .tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-ark-loading { font-size: 12px; opacity: .6; padding: 6px 2px; }
+/* ---- M1-H mixed envelope + free HTML sandbox + Repeat ---- */
+.tweb-plugin-message[data-plugin-renderer="a2ui"] .intelligent-ui-envelope { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-block { min-width: 0; }
+.tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-block__title { font-size: 12px; font-weight: 650; opacity: .78; margin: 0 2px 4px; }
+.tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-block__fallback { font-size: 11.5px; line-height: 1.45; opacity: .7; margin-top: 5px; padding: 0 2px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-block--unknown, .tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-html-block { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-html-block__title { font-size: 12px; font-weight: 650; opacity: .8; padding: 0 2px; }
+.tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-html-frame { width: 100%; border: 0; border-radius: 10px; background: rgba(127,127,127,.06); display: block; }
+.tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-html-gate { display: flex; flex-direction: column; gap: 7px; padding: 10px 12px; border-radius: 10px; background: rgba(230,161,0,.12); color: inherit; font-size: 12px; line-height: 1.45; }
+.tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-html-gate__note { font-weight: 600; color: #c98a00; }
+.tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-html-gate__summary { opacity: .82; }
+.tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-html-gate__run { align-self: flex-start; }
+.tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-html-block__status { min-height: 0; font-size: 11px; opacity: .75; padding: 0 2px; }
+.tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-html-block__status:empty { display: none; }
+.tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-html-confirm { display: flex; flex-direction: column; gap: 7px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(51,144,236,.35); background: rgba(51,144,236,.08); font-size: 12px; }
+.tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-html-confirm__title { font-weight: 650; }
+.tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-html-confirm__summary { opacity: .86; overflow-wrap: anywhere; }
+.tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-html-confirm__preview { margin: 0; padding: 6px 8px; border-radius: 8px; background: rgba(127,127,127,.12); font: 11px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 160px; overflow: auto; }
+.tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-html-confirm__actions { display: flex; justify-content: flex-end; gap: 6px; }
+.tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-block__markdown { font-size: 13.5px; line-height: 1.5; overflow-wrap: anywhere; }
+.tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-block__markdown .tweb-md-paragraph { margin: 0 0 4px; }
+.tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-block__markdown .tweb-md-paragraph:last-child { margin-bottom: 0; }
+.tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-block__markdown .tweb-md-heading { margin: 4px 0 2px; font-weight: 700; line-height: 1.25; }
+.tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-block__markdown .tweb-md-pre { margin: 4px 0; padding: 6px 8px; border-radius: 6px; overflow-x: auto; background: rgba(127,127,127,.16); font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; }
+.tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-block__markdown .tweb-md-code { padding: 1px 4px; border-radius: 4px; background: rgba(127,127,127,.18); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+.tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-block__markdown .tweb-md-quote { margin: 4px 0; padding: 2px 8px; border-left: 3px solid rgba(127,127,127,.5); }
+.tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-block__markdown .tweb-md-list { margin: 4px 0; padding-left: 20px; }
+.tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-block__markdown .tweb-md-link { color: #2f7fe0; text-decoration: underline; word-break: break-word; }
+.tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-block__markdown .tweb-md-table-wrap { overflow-x: auto; margin: 4px 0; }
+.tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-block__markdown table { border-collapse: collapse; width: 100%; }
+.tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-block__markdown th, .tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-block__markdown td { border: 1px solid rgba(127,127,127,.35); padding: 3px 6px; text-align: left; vertical-align: top; }
+.tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-repeat { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-repeat__item { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-repeat__empty { font-size: 12px; opacity: .62; padding: 6px 2px; }
+.tweb-plugin-message[data-plugin-renderer="a2ui"] .iui-block--a2ui .a2ui-mount { min-width: 0; }
 `;
 
 export function createA2UIRenderer(
@@ -188,18 +226,60 @@ export function createA2UIRenderer(
     onAction?: (payload: A2UIActionPayload, renderContext: MessageRenderContext) => void;
     onSubmission?: (submission: StructuredSubmission, renderContext: MessageRenderContext) => void;
     onHostAction?: (payload: A2UIHostActionPayload, renderContext: MessageRenderContext) => void;
+    onIntelligentAction?: (payload: Record<string, any>, renderContext: MessageRenderContext) => void;
   } = {}
 ): MessageRenderer {
   const sendActionAsMessage = config.sendActionAsMessage !== false;
   let cachedText: string | undefined;
+  let cachedMode: 'none' | 'legacy' | 'envelope' = 'none';
   let cachedParsed: ParsedA2UI | null = null;
+  let cachedEnvelope: IntelligentEnvelope | null = null;
 
-  const parseCached = (text: string): ParsedA2UI | null => {
+  const refreshCache = (text: string): 'none' | 'legacy' | 'envelope' => {
     if(text !== cachedText) {
       cachedText = text;
-      cachedParsed = parseA2UIPayload(text);
+      let envelope: IntelligentEnvelope | null = null;
+      try {
+        envelope = parseIntelligentEnvelope(text);
+      } catch {
+        envelope = null;
+      }
+      if(envelope) {
+        cachedEnvelope = envelope;
+        cachedParsed = null;
+        cachedMode = 'envelope';
+      } else {
+        cachedEnvelope = null;
+        cachedParsed = parseA2UIPayload(text);
+        cachedMode = cachedParsed ? 'legacy' : 'none';
+      }
     }
-    return cachedParsed;
+    return cachedMode;
+  };
+
+  const renderEnvelope = (renderContext: MessageRenderContext, envelope: IntelligentEnvelope) => {
+    const container = document.createElement('div');
+    container.className = 'a2ui-mount intelligent-ui-mount';
+    const handle = createEnvelopeController(renderContext, envelope, hooks, {sendActionAsMessage});
+    container.appendChild(handle.node);
+    return {
+      node: container,
+      update: (nextContext: MessageRenderContext) => {
+        let next: IntelligentEnvelope | null = null;
+        try {
+          next = parseIntelligentEnvelope(nextContext.text);
+        } catch {
+          next = null;
+        }
+        if(!next) return false;
+        if(next.id !== handle.getCurrentEnvelope().id) return false;
+        return handle.update(nextContext, next);
+      },
+      dispose: () => {
+        handle.dispose();
+        container.replaceChildren();
+      }
+    };
   };
 
   return {
@@ -207,10 +287,12 @@ export function createA2UIRenderer(
     title: 'A2UI / Intelligent UI',
     pluginId: 'a2ui',
     priority: typeof config.priority === 'number' ? config.priority : 100,
-    match: (renderContext) => !!parseCached(renderContext.text),
+    match: (renderContext) => refreshCache(renderContext.text) !== 'none',
     render: (renderContext) => {
-      const parsed = parseCached(renderContext.text);
-      if(!parsed) return undefined;
+      const mode = refreshCache(renderContext.text);
+      if(mode === 'envelope' && cachedEnvelope) return renderEnvelope(renderContext, cachedEnvelope);
+      if(mode !== 'legacy' || !cachedParsed) return undefined;
+      const parsed = cachedParsed;
 
       const container = document.createElement('div');
       container.className = 'a2ui-mount';
@@ -251,7 +333,7 @@ export function createA2UIRenderer(
         onSubmission: (submission) => {
           hooks.onSubmission?.(submission, renderContext);
         },
-        onHostAction: (payload: HostActionPayload) => {
+        onHostAction: (payload) => {
           hooks.onHostAction?.(payload, renderContext);
         }
       });
@@ -261,8 +343,9 @@ export function createA2UIRenderer(
       return {
         node: container,
         update: (nextContext: MessageRenderContext) => {
-          const nextParsed = parseA2UIPayload(nextContext.text);
-          if(!nextParsed) return false;
+          const nextMode = refreshCache(nextContext.text);
+          if(nextMode !== 'legacy' || !cachedParsed) return false;
+          const nextParsed = cachedParsed;
           if(nextParsed.surfaceId !== surface.surfaceId) return false;
           const nextCatalog = nextParsed.catalogId || surface.catalogId;
           if(isIntelligentCatalog(nextCatalog) !== surface.intelligent) return false;
@@ -305,6 +388,8 @@ export function apply(ctx: Context, config: Record<string, any> = {}): void {
       return getCatalogDefinition(catalogId);
     },
     parse: parseA2UIPayload,
+    parseEnvelope: parseIntelligentEnvelope,
+    htmlSandboxCsp: HTML_SANDBOX_CSP,
     listSurfaces(): A2UISurfaceSummary[] {
       return [...surfaces.values()].map((surface) => ({
         surfaceId: surface.surfaceId,
@@ -385,6 +470,10 @@ export function apply(ctx: Context, config: Record<string, any> = {}): void {
     onHostAction: (payload) => {
       ctx.emit('tweb/intelligent-ui-host-action', payload);
       ctx.emit('session/intelligent-ui-host-action', payload);
+    },
+    onIntelligentAction: (payload) => {
+      ctx.emit('tweb/intelligent-ui-action', payload as any);
+      ctx.emit('session/intelligent-ui-action', payload as any);
     }
   });
 
@@ -400,8 +489,8 @@ export function apply(ctx: Context, config: Record<string, any> = {}): void {
 export const manifest = {
   id: 'a2ui',
   name: 'A2UI / Intelligent UI 交互卡片渲染',
-  version: '0.2.0',
-  description: '识别 ```a2ui 或 {"a2ui":…}（v1.0 核心结构：createSurface/updateComponents/updateDataModel/deleteSurface）并渲染交互卡片；兼容旧 10 组件，新增 Slider/SegmentedControl/NumberField/BudgetSummary/Table/List 与本地数据绑定、草稿隔离、结构化提交。',
+  version: '0.3.0',
+  description: '识别旧 ```a2ui/{"a2ui":…} 交互卡片与 Intelligent UI 混排外层（markdown / 沙箱 HTML / A2UI 块）；支持 Slider/SegmentedControl/NumberField/BudgetSummary/Table/List/Repeat、@expr/visible/@item/@index、HTML CSP 沙箱与提交确认。',
   inject: ['messageRenderers'],
   order: 30,
   visibility: 'external' as const,
