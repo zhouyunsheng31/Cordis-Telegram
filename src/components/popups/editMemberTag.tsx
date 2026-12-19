@@ -50,7 +50,7 @@ export default async function showEditMemberTagPopup(options: EditMemberTagPopup
     };
 
     return (
-      <PopupElement class={styles.popup} managers={managers} closable initialFocus={() => inputField.input}>
+      <PopupElement class={styles.popup} managers={managers} closable popupKey="editMemberTag" initialFocus={() => inputField.input}>
         <PopupElement.Header>
           <PopupElement.CloseButton />
           <PopupElement.Title title="MemberTag.EditTitle" />

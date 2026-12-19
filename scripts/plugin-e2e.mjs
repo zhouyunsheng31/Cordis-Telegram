@@ -341,7 +341,16 @@ async function main() {
           'renderer.code-highlight', 'renderer.instant-view', 'renderer.quote', 'renderer.placeholder'
         ].every((id) => list.some((plugin) => plugin.id === id && plugin.enabled && plugin.state === 'active')),
         p5cActiveCount: list.filter((plugin) =>
-          /^ui\.(settings\.tab\.|popup\.body\.|composer\.attachMenu\.|mediaViewer\.toolbar\.|emoticons\.tabContent\.|chat\.contextMenu\.item\.)/.test(plugin.id) &&
+          (
+            /^ui\.(settings\.tab\.|composer\.attachMenu\.|mediaViewer\.toolbar\.|emoticons\.tabContent\.|chat\.contextMenu\.item\.)/.test(plugin.id) ||
+            ['starGift','stars','payment','sendGift','giftPremium','chooseGift','linkQrCode','forward','pickUser','chooseStory','stickers','createPoll','reportAd','storyViewers']
+              .some((key) => plugin.id === `ui.popup.body.${key}`)
+          ) &&
+          plugin.enabled && plugin.state === 'active'
+        ).length,
+        p5dActiveCount: list.filter((plugin) =>
+          (/^ui\.(mediaEditor\.|pdfViewer\.toolbar\.|stories\.viewer\.action\.|call\.control\.|groupCall\.control\.|wallet\.menu\.|wallet\.section\.|mediaPeek\.kind\.|passcodeLock\.action\.|memberTag\.field\.|folderTags\.tag\.|chatTips\.card\.|forumTab\.menu\.|news\.action\.|premium\.section\.|profile\.field\.|richMessageInput\.topbar\.)/.test(plugin.id) ||
+            ['ageVerification','birthday','boost','editMemberTag','contactDetails'].some((key) => plugin.id === `ui.popup.body.${key}`)) &&
           plugin.enabled && plugin.state === 'active'
         ).length,
         hasP5cPlugins: [
@@ -355,6 +364,20 @@ async function main() {
         p5cSlots: api.slots().filter((slot) =>
           ['sidebar.tab', 'popup.body', 'composer.attachMenu', 'mediaViewer.toolbar', 'emoticons.tabContent', 'chat.contextMenu.item'].includes(slot.name)
         ).length,
+        p5dSlots: api.slots().filter((slot) =>
+          ['mediaEditor.tabs', 'mediaEditor.topbar', 'pdfViewer.toolbar', 'stories.viewer.action', 'call.control', 'groupCall.control',
+            'wallet.menu', 'wallet.section', 'mediaPeek.kind', 'passcodeLock.action', 'memberTag.field', 'folderTags.tag',
+            'chatTips.card', 'forumTab.menu', 'news.action', 'premium.section', 'profile.field', 'richMessageInput.topbar'].includes(slot.name)
+        ).length,
+        hasP5dPlugins: [
+          'ui.mediaEditor.tab.crop', 'ui.mediaEditor.topbar.done', 'ui.pdfViewer.toolbar.download',
+          'ui.stories.viewer.action.pin', 'ui.call.control.mute', 'ui.groupCall.control.leave',
+          'ui.wallet.menu.keys', 'ui.wallet.section.parked', 'ui.mediaPeek.kind.gif',
+          'ui.passcodeLock.action.logout', 'ui.memberTag.field.preview', 'ui.folderTags.tag.list',
+          'ui.chatTips.card.stickers', 'ui.forumTab.menu.mute', 'ui.news.action.translate',
+          'ui.premium.section.optionsForm', 'ui.profile.field.phone', 'ui.richMessageInput.topbar.undo',
+          'ui.popup.body.boost'
+        ].every((id) => list.some((plugin) => plugin.id === id && plugin.enabled && plugin.state === 'active')),
         slots: api.slots().length,
         indexApi: typeof api.external?.index?.loadUrl === 'function',
         persistenceEnabled: api.external?.persistence?.().enabled === true,
@@ -362,22 +385,25 @@ async function main() {
       };
     });
     results.checks.boot = bootInfo;
-    assert(bootInfo.total >= 197, `expected >=197 builtin plugins, got ${bootInfo.total}`);
-    assert(bootInfo.total === 197, `expected 197 builtin plugins at P5.3, got ${bootInfo.total}`);
+    assert(bootInfo.total >= 269, `expected >=269 builtin plugins, got ${bootInfo.total}`);
+    assert(bootInfo.total === 269, `expected 269 builtin plugins at P5.4, got ${bootInfo.total}`);
     assert(bootInfo.enabled === bootInfo.total, `expected all enabled, got ${bootInfo.enabled}/${bootInfo.total}`);
-    assert(bootInfo.active === 197, `expected 197 active plugins at P5.3, got ${bootInfo.active}`);
+    assert(bootInfo.active === 269, `expected 269 active plugins at P5.4, got ${bootInfo.active}`);
     assert(bootInfo.kernelEnabled === true, 'kernel should be enabled');
     assert(bootInfo.hasBubbleTime, 'ui.bubble.time should be enabled');
     assert(bootInfo.hasPluginCenterEntry, 'ui.settings.pluginCenter should be enabled');
     assert(bootInfo.indexApi, 'external.index debug API should exist');
     assert(bootInfo.persistenceEnabled, 'browser boot should enable external persistence');
     assert(bootInfo.hasP5bPlugins, 'all P5.2 message render plugins should be active');
-    assert(bootInfo.slots >= 55, `expected >=55 UI slots, got ${bootInfo.slots}`);
-    assert(bootInfo.slots === 55, `expected 55 UI slots at P5.3, got ${bootInfo.slots}`);
+    assert(bootInfo.slots >= 73, `expected >=73 UI slots, got ${bootInfo.slots}`);
+    assert(bootInfo.slots === 73, `expected 73 UI slots at P5.4, got ${bootInfo.slots}`);
     assert(bootInfo.hasRendererIds.includes('code-highlight') && bootInfo.hasRendererIds.includes('quote'), 'P5.2 renderer ids should be registered');
     assert(bootInfo.hasP5cPlugins, 'representative P5.3 UI area plugins should be active');
     assert(bootInfo.p5cActiveCount === 69, `expected 69 active P5.3 UI area plugins, got ${bootInfo.p5cActiveCount}`);
     assert(bootInfo.p5cSlots === 6, `expected 6 P5.3 UI slots, got ${bootInfo.p5cSlots}`);
+    assert(bootInfo.p5dActiveCount === 72, `expected 72 active P5.4 UI area plugins, got ${bootInfo.p5dActiveCount}`);
+    assert(bootInfo.p5dSlots === 18, `expected 18 P5.4 UI slots, got ${bootInfo.p5dSlots}`);
+    assert(bootInfo.hasP5dPlugins, 'representative P5.4 UI area plugins should be active');
 
     // Dynamic disable -> reload persistence -> re-enable.
     const toggled = await page.evaluate(async () => {
@@ -694,14 +720,103 @@ async function main() {
     assert(p5cUrlFilter.generalEnabled === false && p5cUrlFilter.starsEnabled === false && p5cUrlFilter.mediaEnabled === false, 'P5.3 plugins should be disabled by URL');
     assert(p5cUrlFilter.downloadEnabled === false && p5cUrlFilter.emojiEnabled === false && p5cUrlFilter.contextReplyEnabled === false, 'all six P5.3 slot sample plugins should be disabled by URL');
     assert(p5cUrlFilter.sidebarTabContributions === 18 && !p5cUrlFilter.sidebarTabHasGeneral && p5cUrlFilter.sidebarTabHasPrivacy, 'sidebar.tab should lose only the disabled plugin contribution');
-    assert(p5cUrlFilter.popupBodyContributions === 12 && !p5cUrlFilter.popupBodyHasStars, 'popup.body should lose the disabled plugin contribution');
+    assert(p5cUrlFilter.popupBodyContributions === 17 && !p5cUrlFilter.popupBodyHasStars, 'popup.body should lose the disabled plugin contribution');
     assert(p5cUrlFilter.attachContributions === 12, 'composer.attachMenu should lose the disabled plugin contribution');
     assert(p5cUrlFilter.toolbarContributions === 7, 'mediaViewer.toolbar should lose the disabled plugin contribution');
     assert(p5cUrlFilter.emoticonsContributions === 2, 'emoticons.tabContent should lose the disabled plugin contribution');
     assert(p5cUrlFilter.contextMenuContributions === 12, 'chat.contextMenu.item should lose the disabled plugin contribution');
-    assert(p5cUrlFilter.slots === 55, `expected 55 slots in URL-filtered P5.3 page, got ${p5cUrlFilter.slots}`);
-    assert(p5cUrlFilter.activeCount === 191, `expected 191 active plugins after disabling 6, got ${p5cUrlFilter.activeCount}`);
+    assert(p5cUrlFilter.slots === 73, `expected 73 slots in URL-filtered P5.3 page, got ${p5cUrlFilter.slots}`);
+    assert(p5cUrlFilter.activeCount === 263, `expected 263 active plugins after disabling 6, got ${p5cUrlFilter.activeCount}`);
     await p5cContext.close();
+
+    /* 2d. P5.4 UI area URL filter: one keyed plugin per new slot is removed from URL. */
+    const p5dDisabledIds = [
+      'ui.mediaEditor.tab.crop',
+      'ui.mediaEditor.topbar.done',
+      'ui.pdfViewer.toolbar.download',
+      'ui.stories.viewer.action.pin',
+      'ui.call.control.mute',
+      'ui.groupCall.control.leave',
+      'ui.wallet.menu.keys',
+      'ui.wallet.section.parked',
+      'ui.mediaPeek.kind.gif',
+      'ui.passcodeLock.action.logout',
+      'ui.memberTag.field.input',
+      'ui.folderTags.tag.more',
+      'ui.chatTips.card.stickers',
+      'ui.forumTab.menu.mute',
+      'ui.news.action.translate',
+      'ui.premium.section.sponsoredToggle',
+      'ui.profile.field.phone',
+      'ui.richMessageInput.topbar.redo',
+      'ui.popup.body.boost'
+    ];
+    const p5dContext = await browser.newContext({viewport: {width: 1024, height: 720}});
+    const p5dPage = await newPage(p5dContext, 'p5d-url-filter');
+    await p5dPage.goto(baseUrl + '/?plugins=' + p5dDisabledIds.map((id) => '-' + id).join(','), {waitUntil: 'domcontentloaded', timeout: 60000});
+    await p5dPage.waitForFunction(() => !!window.__twebPlugins, undefined, {timeout: 30000});
+    const p5dUrlFilter = await p5dPage.evaluate((disabledIds) => {
+      const api = window.__twebPlugins;
+      const contribIds = (slot) => api.contributions(slot).map((c) => c.pluginId);
+      return {
+        disabledByUrl: disabledIds.every((id) => api.inspect(id)?.enabled === false),
+        mediaEditorTabs: contribIds('mediaEditor.tabs').length,
+        mediaEditorTopbar: contribIds('mediaEditor.topbar').length,
+        pdfViewerToolbar: contribIds('pdfViewer.toolbar').length,
+        storiesViewerAction: contribIds('stories.viewer.action').length,
+        callControl: contribIds('call.control').length,
+        groupCallControl: contribIds('groupCall.control').length,
+        walletMenu: contribIds('wallet.menu').length,
+        walletSection: contribIds('wallet.section').length,
+        mediaPeekKind: contribIds('mediaPeek.kind').length,
+        passcodeLockAction: contribIds('passcodeLock.action').length,
+        memberTagField: contribIds('memberTag.field').length,
+        folderTagsTag: contribIds('folderTags.tag').length,
+        chatTipsCard: contribIds('chatTips.card').length,
+        forumTabMenu: contribIds('forumTab.menu').length,
+        newsAction: contribIds('news.action').length,
+        premiumSection: contribIds('premium.section').length,
+        profileField: contribIds('profile.field').length,
+        richMessageInputTopbar: contribIds('richMessageInput.topbar').length,
+        popupBody: contribIds('popup.body').length,
+        auditDisabledContributions: [
+          'ui.mediaEditor.tab.crop', 'ui.mediaEditor.topbar.done', 'ui.pdfViewer.toolbar.download',
+          'ui.stories.viewer.action.pin', 'ui.call.control.mute', 'ui.groupCall.control.leave',
+          'ui.wallet.menu.keys', 'ui.wallet.section.parked', 'ui.mediaPeek.kind.gif',
+          'ui.passcodeLock.action.logout', 'ui.memberTag.field.input', 'ui.folderTags.tag.more',
+          'ui.chatTips.card.stickers', 'ui.forumTab.menu.mute', 'ui.news.action.translate',
+          'ui.premium.section.sponsoredToggle', 'ui.profile.field.phone', 'ui.richMessageInput.topbar.redo',
+          'ui.popup.body.boost'
+        ].every((id) => !api.list().find((plugin) => plugin.id === id && plugin.state === 'active')),
+        slots: api.slots().length,
+        activeCount: api.list().filter((p) => p.enabled && p.state === 'active').length
+      };
+    }, p5dDisabledIds);
+    results.checks.p5dUrlFilter = p5dUrlFilter;
+    assert(p5dUrlFilter.disabledByUrl, 'P5.4 plugins should all be disabled by URL');
+    assert(p5dUrlFilter.auditDisabledContributions, 'disabled P5.4 plugins should not be active');
+    assert(p5dUrlFilter.mediaEditorTabs === 4, `mediaEditor.tabs should have 4 contributions, got ${p5dUrlFilter.mediaEditorTabs}`);
+    assert(p5dUrlFilter.mediaEditorTopbar === 3, `mediaEditor.topbar should have 3, got ${p5dUrlFilter.mediaEditorTopbar}`);
+    assert(p5dUrlFilter.pdfViewerToolbar === 3, `pdfViewer.toolbar should have 3, got ${p5dUrlFilter.pdfViewerToolbar}`);
+    assert(p5dUrlFilter.storiesViewerAction === 5, `stories.viewer.action should have 5, got ${p5dUrlFilter.storiesViewerAction}`);
+    assert(p5dUrlFilter.callControl === 5, `call.control should have 5, got ${p5dUrlFilter.callControl}`);
+    assert(p5dUrlFilter.groupCallControl === 3, `groupCall.control should have 3, got ${p5dUrlFilter.groupCallControl}`);
+    assert(p5dUrlFilter.walletMenu === 4, `wallet.menu should have 4, got ${p5dUrlFilter.walletMenu}`);
+    assert(p5dUrlFilter.walletSection === 2, `wallet.section should have 2, got ${p5dUrlFilter.walletSection}`);
+    assert(p5dUrlFilter.mediaPeekKind === 3, `mediaPeek.kind should have 3, got ${p5dUrlFilter.mediaPeekKind}`);
+    assert(p5dUrlFilter.passcodeLockAction === 1, `passcodeLock.action should have 1, got ${p5dUrlFilter.passcodeLockAction}`);
+    assert(p5dUrlFilter.memberTagField === 1, `memberTag.field should have 1, got ${p5dUrlFilter.memberTagField}`);
+    assert(p5dUrlFilter.folderTagsTag === 1, `folderTags.tag should have 1, got ${p5dUrlFilter.folderTagsTag}`);
+    assert(p5dUrlFilter.chatTipsCard === 2, `chatTips.card should have 2, got ${p5dUrlFilter.chatTipsCard}`);
+    assert(p5dUrlFilter.forumTabMenu === 3, `forumTab.menu should have 3, got ${p5dUrlFilter.forumTabMenu}`);
+    assert(p5dUrlFilter.newsAction === 4, `news.action should have 4, got ${p5dUrlFilter.newsAction}`);
+    assert(p5dUrlFilter.premiumSection === 1, `premium.section should have 1, got ${p5dUrlFilter.premiumSection}`);
+    assert(p5dUrlFilter.profileField === 2, `profile.field should have 2, got ${p5dUrlFilter.profileField}`);
+    assert(p5dUrlFilter.richMessageInputTopbar === 2, `richMessageInput.topbar should have 2, got ${p5dUrlFilter.richMessageInputTopbar}`);
+    assert(p5dUrlFilter.popupBody === 17, `popup.body should have 17, got ${p5dUrlFilter.popupBody}`);
+    assert(p5dUrlFilter.slots === 73, `expected 73 slots in URL-filtered P5.4 page, got ${p5dUrlFilter.slots}`);
+    assert(p5dUrlFilter.activeCount === 269 - p5dDisabledIds.length, `expected ${269 - p5dDisabledIds.length} active plugins after disabling ${p5dDisabledIds.length}, got ${p5dUrlFilter.activeCount}`);
+    await p5dContext.close();
 
     /* ------------------------------------------------------------------ */
     /* 3. Safe mode: ?plugins=0 never loads the kernel.                    */
@@ -735,6 +850,7 @@ async function main() {
       pluginCenter: center,
       urlFilter,
       p5cUrlFilter,
+      p5dUrlFilter,
       pluginsOff,
       screenshots: results.screenshots,
       consoleErrorCount: allConsoleErrors.length,

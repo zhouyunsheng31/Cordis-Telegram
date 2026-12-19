@@ -14,6 +14,7 @@ import Section from '@components/section';
 import MediaHeader from '@components/mediaHeader';
 import {bindManagersToSession} from '@lib/accounts/bindManagersToAccount';
 import toastError from '@components/toastError';
+import {P5dSlotHost} from '@/plugin/tweb/P5dSlotHost';
 
 const className = 'popup-gift-premium';
 
@@ -64,15 +65,22 @@ export default async function showGiftPremiumPopup(peerId: PeerId, giftOptions: 
               <MediaHeader.Subtitle>{i18n('GiftTelegramPremiumDescription', [peerTitle])}</MediaHeader.Subtitle>
             </MediaHeader>
             <Section>
-              <PremiumOptionsForm
-                periodOptions={giftOptions}
-                name="gift-months"
-                titleForOption={(giftOption) => {
-                  const isYears = !(giftOption.months % 12);
-                  return i18n(isYears ? 'Years' : 'Months', [isYears ? giftOption.months / 12 : giftOption.months]);
-                }}
-                subtitleForOption={(giftOption) => i18n('PricePerMonth', [wrapCurrency(+giftOption.amount / giftOption.months)])}
-                onOption={setSelectedOption}
+              <P5dSlotHost
+                slot="premium.section"
+                slotKey="optionsForm"
+                hostComponent="premiumSection"
+                fallback={() => (
+                  <PremiumOptionsForm
+                    periodOptions={giftOptions}
+                    name="gift-months"
+                    titleForOption={(giftOption) => {
+                      const isYears = !(giftOption.months % 12);
+                      return i18n(isYears ? 'Years' : 'Months', [isYears ? giftOption.months / 12 : giftOption.months]);
+                    }}
+                    subtitleForOption={(giftOption) => i18n('PricePerMonth', [wrapCurrency(+giftOption.amount / giftOption.months)])}
+                    onOption={setSelectedOption}
+                  />
+                )}
               />
             </Section>
           </PopupElement.Body>

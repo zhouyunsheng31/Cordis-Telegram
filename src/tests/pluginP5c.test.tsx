@@ -72,7 +72,7 @@ afterEach(async() => {
 
 const SLOT_CONTRIBUTION_COUNTS: Array<[string, string, number]> = [
   ['sidebar.tab', 'tabContent', SETTINGS_TAB_SPECS.length],
-  ['popup.body', 'popupBody', POPUP_BODY_SPECS.length],
+  ['popup.body', 'popupBody', POPUP_BODY_SPECS.length + 5],
   ['composer.attachMenu', 'attachMenuItem', ATTACH_MENU_UI_SPECS.length],
   ['mediaViewer.toolbar', 'mediaViewerToolbarButton', MEDIA_VIEWER_TOOLBAR_SPECS.length],
   ['emoticons.tabContent', 'emoticonsTabContent', EMOTICONS_TAB_CONTENT_SPECS.length],
@@ -80,10 +80,10 @@ const SLOT_CONTRIBUTION_COUNTS: Array<[string, string, number]> = [
 ];
 
 describe('P5c UI area plugin catalog', () => {
-  test('defines 55 slots with 6 new keyed P5c slots and boots all 69 new plugins', async() => {
+  test('defines 73 slots with 6 new keyed P5c slots and boots all 69 new plugins', async() => {
     const registry = new UISlotRegistry();
     const byName = Object.fromEntries(registry.listSlots().map((slot) => [slot.name, slot]));
-    expect(registry.listSlots()).toHaveLength(55);
+    expect(registry.listSlots()).toHaveLength(73);
     for(const [name] of SLOT_CONTRIBUTION_COUNTS) {
       const slot = byName[name];
       expect(slot, name).toBeTruthy();

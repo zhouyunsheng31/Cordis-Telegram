@@ -5,6 +5,7 @@ import {requestRAF} from '@helpers/solid/requestRAF';
 import I18n, {LangPackKey} from '@lib/langPack';
 import Modes from '@config/modes';
 import {createEffect, createSignal, untrack} from 'solid-js';
+import {applyMediaEditorTabSlots} from '@/plugin/tweb/p5dIntegrations';
 
 
 type ConfigItem = {
@@ -33,7 +34,7 @@ export default function Tabs() {
   let container: HTMLDivElement;
   let underline: HTMLDivElement;
 
-  const tabs = config.map((item) => ({
+  const tabs = applyMediaEditorTabSlots(config.map((item) => ({
     ...item,
     element: (
       <div class="media-editor__tabs-item" classList={{'media-editor__tabs-item--active': editorState.currentTab === item.key}}>
@@ -50,7 +51,7 @@ export default function Tabs() {
         />
       </div>
     ) as HTMLElement
-  }));
+  })), {editorState});
 
   function onTabClick(key: string) {
     editorState.currentTab = key;
@@ -58,7 +59,7 @@ export default function Tabs() {
 
   createEffect(() => {
     const activeTab = tabs.find((tab) => tab.key === editorState.currentTab);
-    if(activeTab) {
+    if(activeTab && container && underline) {
       const targetBR = activeTab.element.getBoundingClientRect();
       const containerBR = container.getBoundingClientRect();
       underline.style.setProperty('--left', targetBR.left + targetBR.width / 2 - containerBR.left + 'px');

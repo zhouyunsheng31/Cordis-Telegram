@@ -26,6 +26,7 @@ import MediaHeader from '@components/mediaHeader';
 import SponsoredToggle from '@components/premium/sponsoredToggle';
 import {hotReloadGuard} from '@lib/solidjs/hotReloadGuardProvider';
 import {bindManagersToSession} from '@lib/accounts/bindManagersToAccount';
+import {P5dSlotHost} from '@/plugin/tweb/P5dSlotHost';
 
 export function getGiftDetails(data: PremiumPromoData) {
   const gift = data.gift;
@@ -90,9 +91,17 @@ export default function PromoSlide(props: {
         <HeaderImage data={props.data} active={props.active} />
         <Heading data={props.data} onClose={props.onClose} />
         <Show when={withOptions()}>
-          <PremiumOptionsForm
-            periodOptions={props.data.premiumPromo.period_options}
-            onOption={props.onSelectPeriod}
+          <P5dSlotHost
+            slot="premium.section"
+            slotKey="optionsForm"
+            hostComponent="premiumSection"
+            context={() => ({data: props.data})}
+            fallback={() => (
+              <PremiumOptionsForm
+                periodOptions={props.data.premiumPromo.period_options}
+                onOption={props.onSelectPeriod}
+              />
+            )}
           />
         </Show>
         <div class="popup-premium-features-container">
@@ -106,7 +115,13 @@ export default function PromoSlide(props: {
           </Show>
         </div>
         <Show when={props.data.type === 'business' && props.data.isPremiumActive}>
-          <SponsoredToggle managers={props.data.managers} />
+          <P5dSlotHost
+            slot="premium.section"
+            slotKey="sponsoredToggle"
+            hostComponent="premiumSection"
+            context={() => ({data: props.data})}
+            fallback={() => <SponsoredToggle managers={props.data.managers} />}
+          />
         </Show>
       </div>
     </div>

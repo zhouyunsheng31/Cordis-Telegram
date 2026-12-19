@@ -2,8 +2,8 @@
 
 > 仓库：`zhouyunsheng31/Cordis-Telegram`（原 `zhouyunsheng31/tweb`，fork 自 `morethanwords/tweb`，GPL-3.0）
 > 分支：`plugin-kernel`
-> 制定：2026-12-19（方妍定为 P5「完成插件化」；本文件为 P5 总计划，P5.1/P5a、P5.2/P5b 与 P5.3/P5c 已落地）
-> 相关文档：`docs/plugin-architecture.md`（≈300 插件蓝图）、`docs/plugin-p5a-finer-plugins.md`（P5.1 交付）、`docs/plugin-p5c-ui-areas.md`（P5.3 交付）、P0–P4b 各阶段文档
+> 制定：2026-12-19（方妍定为 P5「完成插件化」；本文件为 P5 总计划，P5.1/P5a、P5.2/P5b、P5.3/P5c 与 P5.4/P5d 已落地）
+> 相关文档：`docs/plugin-architecture.md`（≈300 插件蓝图）、`docs/plugin-p5a-finer-plugins.md`（P5.1 交付）、`docs/plugin-p5c-ui-areas.md`（P5.3 交付）、`docs/plugin-p5d-ui-remaining.md`（P5.4 交付）、P0–P4b 各阶段文档
 
 ---
 
@@ -11,23 +11,25 @@
 
 **总目标：完成 Cordis-Telegram 的插件化**——把蓝图（`docs/plugin-architecture.md` §3：16 内核 + 114 领域服务 + 170 UI ≈ 300 插件）逐项落成可独立启停、可配置、可重载、失败可回落的真实 Cordis 插件；业务代码收缩为最小启动壳；外部插件 SDK/权限/安全完成验收；最终全量类型检查、构建、测试与真实浏览器 E2E 全绿并重新部署上线。
 
-**P5.3 完成时基线（2026-12-19）：**
+**P5.4 完成时基线（2026-12-19）：**
 
 | 指标 | 数值 |
 |---|---|
-| 内置 active 插件 | **197**（`app-bridge` 1 + P1 `svc.*` 9 + 领域 37 + 渲染器 7 + UI **143**；其中 P5.2 新增 UI 20 + 渲染器 4，P5.3 新增 UI 69） |
+| 内置 active 插件 | **269**（`app-bridge` 1 + P1 `svc.*` 9 + 领域 37 + 渲染器 7 + UI **215**；P5.4 新增 UI 72：18 个新 keyed slot 的 67 个插件 + 既有 `popup.body` 新增 5 个 key） |
 | 领域服务 token | **46**（P1 9 + P3a 9 + P5.1 28；全部 trusted） |
-| UI slot | **55**（P2a 13 + P3b 7 + P5.1 7 + P5.2 22 + P5.3 6）；内置 UI 插件 143（P2a 12 + P3b 15 + P5.1 27 + P5.2 20 + P5.3 69） |
+| UI slot | **73**（P2a 13 + P3b 7 + P5.1 7 + P5.2 22 + P5.3 6 + P5.4 18）；内置 UI 插件 215（P2a 12 + P3b 15 + P5.1 27 + P5.2 20 + P5.3 69 + P5.4 72） |
 | 消息渲染器插件 | **7**（`markdown` / `latex` / `a2ui` / `renderer.code-highlight` / `renderer.instant-view` / `renderer.quote` / `renderer.placeholder`） |
 | 消息渲染扩展点 | 20 个 `bubble.*`/`date.separator` 部件 slot + `message.parts` / `message.shell`；`MessageRenderContext` 扩展 entities/media/attachments/peer/richMessage 等只读字段 |
 | P5.3 UI 大区域 | **6 个新 keyed slot / 69 个 external 声明式插件**：`sidebar.tab`（19 设置/侧栏子页）、`popup.body`（13 弹窗主体）、`composer.attachMenu`（13 附件菜单项）、`mediaViewer.toolbar`（8 媒体查看器按钮）、`emoticons.tabContent`（3 面板内容）、`chat.contextMenu.item`（13 消息上下文菜单项） |
+| P5.4 剩余 UI 区域 | **18 个新 keyed slot / 72 个 external 声明式插件**：媒体编辑器（tabs 5 + topbar 4）、PDF 查看器 4、故事查看器菜单 6、通话控件 6、群通话控件 4、钱包（menu 5 + section 3）、mediaPeek 类型 4、锁屏 2、成员标签 2、文件夹标签 2、聊天提示卡片 3、论坛/社群菜单 4、新闻 5、Premium 区块 2、资料页字段 3、富消息顶栏 3、`popup.body` 新增 5；辅助桥 `p5dIntegrations.ts` + `P5dSlotHost.tsx` |
 | 外部运行时 | P2b/P4b 已落地：QuickJS Worker 沙箱、Capability Broker、IndexedDB 持久化、Ed25519 签名索引、插件中心、E2E 脚本 |
-| 测试 | 插件相关 19 个测试文件 **271/271** 通过（既有 17 文件基线 262 + P5.3 新增 `pluginP5c` 6 + `pluginP5cUI` 3 = 9） |
+| 测试 | 插件相关 21 个测试文件 **282/282** 通过（既有 19 文件 271 + P5.4 新增 `pluginP5d` 9 + `pluginP5dUI` 2 = 11） |
 | 类型检查 | 全量 `tsc --noEmit`（TS 7.0.2）**0 error** |
-| 构建 | `vite build` 成功（`copyPublicDir:false`，产物 `dist/`）+ `check-bundle-mangling` 通过 |
-| 覆盖表/脚本 | `docs/plugin-p5-coverage.json` **54 行**（P5.2 46 + P5.3 `p5c-ui` 8；overall implemented 38 / merged 16 / dropped 0）；`scripts/plugin-coverage.mjs --strict` 通过；`ui.chat.context-menu` 由 merged 更新为 implemented（13 插件 + `chat.contextMenu.item`） |
-| 蓝图覆盖 | 内核 16：内建/已实现 10+；领域 114：46 个服务 token（约 60% 语义覆盖，helper 级）；UI 170：55 slot / **143 插件**（插件数约 84%，slot 约 32%） |
+| 构建 | `vite build` 成功（`copyPublicDir:false`，产物 `dist/`）+ `check-bundle-mangling` 通过（460 chunks） |
+| 覆盖表/脚本 | `docs/plugin-p5-coverage.json` **73 行**（P5.2 46 + P5.3 `p5c-ui` 8 + P5.4 `p5d-ui` 19；overall implemented 57 / merged 16 / dropped 0）；`scripts/plugin-coverage.mjs --strict` 通过（0 警告） |
+| 蓝图覆盖 | 内核 16：内建/已实现 10+；领域 114：46 个服务 token（约 60% 语义覆盖，helper 级）；UI 170：73 slot / **215 插件**（插件数约 126%，slot 约 43%） |
 
+> P5.3 历史基线：内置 active 197 / slot 55 / UI 插件 143 / 渲染器 7 / 19 个测试文件 271 条，覆盖表 54 行，详见 `docs/plugin-p5c-ui-areas.md`。
 > P5.2 历史基线：内置 active 128 / slot 49 / UI 插件 74 / 渲染器 7 / 17 个测试文件 262 条，覆盖表 46 行（P5.2 切片），详见 `docs/plugin-p5b-message-render.md`。
 > P5.1 历史基线：内置 active 104 / slot 27 / 渲染器 3 / 15 个测试文件 220 条，详见 `docs/plugin-p5a-finer-plugins.md`。
 
@@ -128,7 +130,11 @@ P5.5 验收要求（建议用脚本统计，纳入 coverage/CI）：
 7. **dev/sandbox 插件**（`popupSandbox/bubbleSandbox/widgetSandbox/iconLibrary`）：`ui.dev.*` 在覆盖表标 `implemented`（默认按 profile 禁用）或 `dropped`（仅 dev 工具）。
 - 原则：大面板 UI 插件走**懒加载 chunk**；每个新 slot 先做 host 桥接回落，再加默认启用的声明式插件（默认一致）；新 slot 对外部包默认关闭（未映射权限）。
 
-### P5.4 外部 SDK / 示例 / 文档与安全验收
+### P5.4 剩余 UI 区域插件化（已完成 ✅）
+
+结果（2026-12-19 落地，详见 `docs/plugin-p5d-ui-remaining.md`、`docs/plugin-p5-coverage.md`）：新增 **18 个 keyed UI slot** 与 **72 个 external 声明式 UI 插件**（含既有 `popup.body` 新增 5 个弹窗主体）；覆盖媒体编辑器 tabs/topbar、PDF 查看器工具、故事查看器菜单、1v1 通话与群通话控件、钱包主屏菜单/区块、mediaPeek 类型开关、密码锁屏操作、成员标签、文件夹标签、空聊天提示卡片、社群/论坛菜单、新闻入口/帖子菜单、Premium 内部区块、资料页字段、富消息编辑器顶栏；真实接入对应组件（默认全开委托原实现、禁用/出错回落原 UI、`show:false` 隐藏；新 slot 不向外部包开放权限）；辅助桥 `src/plugin/tweb/p5dIntegrations.ts` + `P5dSlotHost.tsx`。active 197→**269**，slot 55→**73**；新增 `pluginP5d`（9）+ `pluginP5dUI`（2）= 11 条测试，21 文件 **282/282** 通过；全量 `tsc --noEmit` 0 error；`vite build` + bundle check 通过；`plugin-coverage.mjs --strict` 通过（73 行，`p5d-ui` 19 行，0 警告）；真实 Chromium E2E 验证 269 active / 73 slots / 18 新 slot / 72 新插件 / P5d URL 禁用 19 个插件后 250 active 且各 slot 贡献减 1，0 page/console error（结果在 `docs/plugin-p4b-e2e-results.json`）。
+
+### P5.5 外部 SDK / 示例 / 文档与安全验收（原 P5.4 计划，顺延）
 
 1. **SDK v1**：外部 SDK 稳定 API（版本承诺、类型、错误码），更新 `docs/plugin-p2b-external-runtime.md` / `sdk/external/*`；提供脚手架/打包示例。
 2. **示例扩展**：在 `examples/external-plugins/` 增加 3–5 个覆盖消息渲染器、声明式 UI slot、工具栏命令、KV 配额、事件订阅的示例包；外部包 E2E。
@@ -137,7 +143,7 @@ P5.5 验收要求（建议用脚本统计，纳入 coverage/CI）：
 5. **性能预算**：内核 chunk 体积门禁、`?plugins=0` 不下载内核、首屏/消息渲染基准（无插件 vs 全开 vs 单插件）、renderer 候选缓存与 slot 解析缓存、懒加载预算。
 6. **文档**：外部开发指南、权限目录、示例说明、常见坑、版本/迁移说明。
 
-### P5.5 总验收 + 上线
+### P5.6 总验收 + 上线（原 P5.5 计划，顺延为 P5.5 合并后的最终验收）
 
 1. 生成覆盖清单与 `scripts/plugin-coverage.mjs` 报告：蓝图 ≈300 条全部 implemented/merged/dropped，未分类 0；active 插件计数与覆盖表一致；
 2. 全量 `tsc --noEmit` 0 error；`vite build` 成功 + bundle mangling 检查；插件套件 + 全量 vitest 全绿；Chromium E2E 全场景（默认/`?plugins=0`/单插件禁用/外部包/权限/持久化/签名索引）0 error；
@@ -198,7 +204,7 @@ P5.5 验收要求（建议用脚本统计，纳入 coverage/CI）：
 | 对话框存储/过滤器/隐私/杂项（6） | `svc.privacy`、`svc.dialogs`（helper 级）、`svc.search-index`、`svc.text-utils` 等 | `svc.dialogs` 剩余（`utils/dialogs` 其余 15 项中的 `createBotforumTopicFromAction`/`dialogsSelectionActions`/`getDialogsPaginationOffsets`/`isFolderListKnown`/`setDialogIndex`/`topicsSelectionActions`）、`svc.storages.indexeddb`、`svc.storages.cache`、`svc.storages.runtime`、`svc.tinyld` — `src/lib/tinyld`(3)、`src/lib/storage.ts`、`commonStateStorage.ts`、`stateStorage.ts`、`encryptedStorageLayer.ts` |
 | 其他未拆 helper / lib（可选细分） | helper 级已覆盖约 60 个（text/emoji/theme/shortcuts/settingsSearch/searchIndex 等） | `src/helpers/*` 其余约 140 个（`date*`、`formatBytes*`、`audio*`、`video*`、`voiceRecorder*`、`canvas*`、`color` 余项、`parseVcard` 已封、`chatBackgroundStore`、`mediaProgressTicker` 等）、`src/lib/richTextProcessor`(59)、`src/lib/customEmoji` 剩余、`src/lib/widgetSandbox`(346，外部沙箱引擎，不拆)、`src/lib/bootSnapshot`(8)、`src/lib/debug`(6)、`src/lib/solidjs`(6) |
 
-### 4.3 UI 区域（蓝图 170；P5.3 后已 55 slot / 143 插件，剩余约 27 大类/深化项）
+### 4.3 UI 区域（蓝图 170；P5.4 后已 73 slot / 215 插件；下表为 P5.3 时快照，P5.4 已覆盖 stories 菜单、call/groupCall 控件、wallet 主屏菜单/区块、mediaEditor/pdfViewer/mediaPeek、mediaPeek 类型、passcodeLock、memberTag、folderTags、chatTips、forumTab 菜单、news 入口/菜单、premium 区块、profile 字段、richMessageInput 顶栏与 5 个新增弹窗主体，剩余见 `docs/plugin-p5d-ui-remaining.md` §4）
 
 按 `src/components` 目录（文件数）：
 
@@ -232,7 +238,7 @@ P5.5 验收要求（建议用脚本统计，纳入 coverage/CI）：
 
 ## 5. 建议下一批优先级（P5.4，P5.3 完成后更新）
 
-1. **P5.3 已完成**（2026-12-19）：6 个 keyed slot + 69 个 UI 区域插件（设置子页 19、弹窗主体 13、附件菜单 13、媒体查看器工具栏 8、emoticons 内容 3、消息菜单 13），active 197 / slot 55，详见 `docs/plugin-p5c-ui-areas.md`。下一批 UI 深化可选：故事 viewer/editor/ring、通话/群通话控制、钱包/Stars/礼物页面内部、媒体编辑器/PDF、资料页字段、消息顶栏/提示条、其余弹窗、dev sandbox。
+1. **P5.4（本批）已完成**（2026-12-19）：18 个 keyed slot + 72 个 UI 区域插件（媒体编辑器 9、PDF 4、故事菜单 6、通话 6、群通话 4、钱包 8、mediaPeek 4、锁屏 2、成员标签 2、文件夹标签 2、聊天提示 3、论坛菜单 4、新闻 5、Premium 2、资料页 3、富消息顶栏 3、新增弹窗主体 5），active 269 / slot 73，详见 `docs/plugin-p5d-ui-remaining.md`。P5.5 可继续：stories 发布/编辑器/ring、rtmp、wallet 子屏幕/stars 页面/stargifts、premium 轮播、communities 管理、foldersTabs/archive、wrappers、chat 提示条、dev sandbox 与全蓝图覆盖补全。
 2. **领域服务剩余高价值组**（可并行）：消息子域（ids/scheduled/forwards/pins/media）、文件子域（webdocs/webpages/avatars/transcription/music）、聊天管理（participants/invites/usernames）、group-calls/rtmp、langpack/themes、ai.tones/dictation、profiles/business/widgets、storages.indexeddb/cache、api/network（先纯封装可测部分，信令留后）。
 3. **P5.4 基础**：外部 SDK v1 + 示例扩展、**全蓝图 ≈300 条覆盖表补全**（把当前 P5.2 切片扩展到所有蓝图行，`scripts/plugin-coverage.mjs --strict` 进 CI）、性能预算/懒加载（内核 chunk、消息渲染基准）、真实 Chromium E2E 扩展（默认 vs `?plugins=0` vs 单插件禁用截图对比、消息渲染新 slot 视觉回归、外部包/权限/持久化/签名索引）、安全与合规审查。
 4. **P5.5 总验收 + 上线**：全量测试/类型/构建/E2E 全绿、业务代码最小启动壳扫描、部署与线上冒烟。

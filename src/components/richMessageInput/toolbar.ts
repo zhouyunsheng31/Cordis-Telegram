@@ -27,6 +27,7 @@ import preserveEditorSelectionOnToolbarButton from '@components/chat/inputEditor
 import showRichMessageLocationPicker from '@components/popups/richMessageLocation';
 import {appendToolbarSlotButtons} from '@components/richMessageInput/toolbarSlots';
 import {runExternalToolbarCommand} from '@/plugin/tweb/externalRuntimeBridge';
+import {resolveRichMessageInputTopbarButton} from '@/plugin/tweb/p5dIntegrations';
 
 type MessageInputCodeLanguageOption = {
   custom?: boolean,
@@ -376,14 +377,14 @@ export default class EditorToolbar {
     this.history.classList.add('message-input-editor-toolbar-actions');
     this.history.setAttribute('aria-hidden', 'true');
 
-    this.undoButton = this.createButton(
+    this.undoButton = resolveRichMessageInputTopbarButton('undo', this.createButton(
       'undo',
       'KeyboardShortcuts.Action.Undo'
-    );
-    this.redoButton = this.createButton(
+    ), {});
+    this.redoButton = resolveRichMessageInputTopbarButton('redo', this.createButton(
       'redo',
       'KeyboardShortcuts.Action.Redo'
-    );
+    ), {});
     this.undoButton.disabled = true;
     this.redoButton.disabled = true;
     this.history.append(this.undoButton, this.redoButton);

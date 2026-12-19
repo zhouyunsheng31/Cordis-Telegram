@@ -16,6 +16,7 @@ import PeerTitle from '@components/peerTitle';
 import {InputInvoice, InputStorePaymentPurpose, PremiumGiftCodeOption, PrepaidGiveaway, StarsGiveawayOption, StarsGiveawayWinnersOption} from '@layer';
 import cancelEvent from '@helpers/dom/cancelEvent';
 import PremiumOptionsForm from '@components/premium/premiumOptionsForm';
+import {P5dSlotHost} from '@/plugin/tweb/P5dSlotHost';
 import showPickUserPopup from '@components/popups/pickUser';
 import {attachClickEvent} from '@helpers/dom/clickEvent';
 import toggleDisability from '@helpers/dom/toggleDisability';
@@ -312,15 +313,22 @@ export default async function showBoostsViaGiftsPopup(
       }
 
       const durationForm = (
-        <PremiumOptionsForm
-          periodOptions={options}
-          onOption={(option) => {
-            lastOptionIndex = options.indexOf(option);
-            setOption(option);
-          }}
-          checked={lastOptionIndex}
-          users={_count}
-          discountInTitle
+        <P5dSlotHost
+          slot="premium.section"
+          slotKey="optionsForm"
+          hostComponent="premiumSection"
+          fallback={() => (
+            <PremiumOptionsForm
+              periodOptions={options}
+              onOption={(option) => {
+                lastOptionIndex = options.indexOf(option);
+                setOption(option);
+              }}
+              checked={lastOptionIndex}
+              users={_count}
+              discountInTitle
+            />
+          )}
         />
       );
 

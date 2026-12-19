@@ -8,6 +8,7 @@ import {isNewsCovered, isNewsOpen, setNewsOpen} from '@components/news/openState
 import {isNewsAvailable} from '@components/news/access';
 import {createNewspaperIcon, NEWSPAPER_SCROLL} from '@components/news/newspaperIcon';
 import styles from '@components/news/headerToggle.module.scss';
+import {applyNewsHeaderToggleSlot} from '@/plugin/tweb/p5dIntegrations';
 
 const EASE = 'cubic-bezier(.45, 0, .3, 1)';
 
@@ -37,6 +38,8 @@ export default function createNewsHeaderToggle(options: {onOpen: () => void}) {
     if(shown() && !hotReloadGuard.appImManager.chat?.peerId) setNewsOpen(false);
     else options.onOpen();
   });
+
+  applyNewsHeaderToggleSlot(button, {onOpen: options.onOpen});
 
   createRoot(() => {
     createEffect(() => {

@@ -35,6 +35,7 @@ import createSourceFloatings from '@components/mediaViewer/sourceFloatings';
 import {STICKER_EFFECT_MULTIPLIER} from '@components/wrappers/sticker';
 import styles from '@components/mediaPeek/mediaPeek.module.scss';
 import {PEEK_HOLD_DELAY, setMediaPeekPress} from '@components/mediaPeek/press';
+import {isMediaPeekKindEnabled} from '@/plugin/tweb/p5dIntegrations';
 
 export type MediaPeekKind = 'sticker' | 'gif' | 'photo' | 'video';
 
@@ -92,15 +93,18 @@ let isBusy = false;
 
 function getMediaPeekKind(media: MediaPeekSource['media']): MediaPeekKind {
   if(media?._ === 'photo') {
-    return 'photo';
+    return isMediaPeekKindEnabled('photo', {media}) ? 'photo' : undefined;
   }
 
+  let kind: MediaPeekKind;
   switch(media?.type) {
     case 'sticker':
     case 'gif':
     case 'video':
-      return media.type;
+      kind = media.type;
+      break;
   }
+  return kind && isMediaPeekKindEnabled(kind, {media}) ? kind : undefined;
 }
 
 export async function getMediaPeekDocSource(element: HTMLElement): Promise<MediaPeekSource> {

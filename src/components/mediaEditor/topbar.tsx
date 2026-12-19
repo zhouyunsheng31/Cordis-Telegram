@@ -10,6 +10,7 @@ import ripple from '@components/ripple';
 import {HistoryItem, useMediaEditorContext} from '@components/mediaEditor/context';
 import {processHistoryItem} from '@components/mediaEditor/utils';
 import A11yButton from '@components/a11yButton';
+import {P5dSlotHost} from '@/plugin/tweb/P5dSlotHost';
 
 export default function Topbar(props: {onClose: () => void; onFinish: () => void}) {
   const {canFinish, mediaState, editorState} = useMediaEditorContext();
@@ -44,7 +45,7 @@ export default function Topbar(props: {onClose: () => void; onFinish: () => void
   }
 
   onMount(() => {
-    ripple(doneButton);
+    if(doneButton) ripple(doneButton);
 
     // * Ctrl+Y redoes off a Mac only: there it yanks in the text being typed
     const combos = ['Ctrl+KeyZ', 'Ctrl+Shift+KeyZ', ...(IS_APPLE ? [] : ['Ctrl+KeyY'])];
@@ -66,26 +67,52 @@ export default function Topbar(props: {onClose: () => void; onFinish: () => void
 
   return (
     <div class="media-editor__topbar">
-      <ButtonIconTsx icon="cross" onClick={props.onClose} aria-label={I18n.format('Close', true)} />
+      <P5dSlotHost
+        slot="mediaEditor.topbar"
+        slotKey="close"
+        hostComponent="mediaEditorTopbarButton"
+        context={() => ({editorState, mediaState})}
+        fallback={() => <ButtonIconTsx icon="cross" onClick={props.onClose} aria-label={I18n.format('Close', true)} />}
+      />
       <div class="media-editor__topbar-title">{i18n('Edit')}</div>
       <div class="media-editor__topbar-history-controls">
-        <ButtonIconTsx disabled={!mediaState.history.length} onClick={onUndo} icon="undo" aria-label={I18n.format('Undo', true)} />
-        <ButtonIconTsx disabled={!mediaState.redoHistory.length} onClick={onRedo} icon="redo" aria-label={I18n.format('KeyboardShortcuts.Action.Redo', true)} />
+        <P5dSlotHost
+          slot="mediaEditor.topbar"
+          slotKey="undo"
+          hostComponent="mediaEditorTopbarButton"
+          context={() => ({editorState, mediaState})}
+          fallback={() => <ButtonIconTsx disabled={!mediaState.history.length} onClick={onUndo} icon="undo" aria-label={I18n.format('Undo', true)} />}
+        />
+        <P5dSlotHost
+          slot="mediaEditor.topbar"
+          slotKey="redo"
+          hostComponent="mediaEditorTopbarButton"
+          context={() => ({editorState, mediaState})}
+          fallback={() => <ButtonIconTsx disabled={!mediaState.redoHistory.length} onClick={onRedo} icon="redo" aria-label={I18n.format('KeyboardShortcuts.Action.Redo', true)} />}
+        />
       </div>
-      <A11yButton
-        ref={(el: HTMLElement) => doneButton = el}
-        class="media-editor__topbar-done"
-        classList={{
-          'media-editor__topbar-done--disabled': !canFinish()
-        }}
-        disabled={!canFinish()}
-        aria-label={I18n.format('Done', true)}
-        onClick={() => {
-          if(canFinish()) props.onFinish();
-        }}
-      >
-        {i18n('Done')}
-      </A11yButton>
+      <P5dSlotHost
+        slot="mediaEditor.topbar"
+        slotKey="done"
+        hostComponent="mediaEditorTopbarButton"
+        context={() => ({editorState, mediaState})}
+        fallback={() => (
+          <A11yButton
+            ref={(el: HTMLElement) => doneButton = el}
+            class="media-editor__topbar-done"
+            classList={{
+              'media-editor__topbar-done--disabled': !canFinish()
+            }}
+            disabled={!canFinish()}
+            aria-label={I18n.format('Done', true)}
+            onClick={() => {
+              if(canFinish()) props.onFinish();
+            }}
+          >
+            {i18n('Done')}
+          </A11yButton>
+        )}
+      />
     </div>
   );
 }

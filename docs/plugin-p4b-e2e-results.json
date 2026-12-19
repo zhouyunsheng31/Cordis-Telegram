@@ -1,17 +1,17 @@
 {
-  "at": "2026-12-19T07:55:20.109Z",
+  "at": "2026-12-19T08:29:53.518Z",
   "node": "v24.24.0",
   "chromium": "/root/.cache/ms-playwright/chromium-1259/chrome-linux64/chrome",
-  "baseUrl": "http://127.0.0.1:42243",
+  "baseUrl": "http://127.0.0.1:35297",
   "build": {
     "distIndexBytes": 34437
   },
   "checks": {
     "boot": {
       "version": "0.2.0",
-      "total": 197,
-      "enabled": 197,
-      "active": 197,
+      "total": 269,
+      "enabled": 269,
+      "active": 269,
       "kernelEnabled": true,
       "profile": "standard",
       "hasBubbleTime": true,
@@ -27,9 +27,12 @@
       ],
       "hasP5bPlugins": true,
       "p5cActiveCount": 69,
+      "p5dActiveCount": 72,
       "hasP5cPlugins": true,
       "p5cSlots": 6,
-      "slots": 55,
+      "p5dSlots": 18,
+      "hasP5dPlugins": true,
+      "slots": 73,
       "indexApi": true,
       "persistenceEnabled": true,
       "bodyTitle": "Telegram Web"
@@ -53,7 +56,7 @@
       "record": {
         "pluginId": "org.example.word-count",
         "version": "1.0.0",
-        "installedAt": 1797666922850,
+        "installedAt": 1797668996233,
         "packageHash": "65def785ebb3f397ca683cb805f6bca2a763a99914879131a0bd23bac27539f6",
         "origin": {
           "kind": "local"
@@ -87,10 +90,10 @@
       ],
       "status": {
         "loaded": true,
-        "indexUrl": "http://127.0.0.1:42243/__e2e__/index.json",
-        "baseUrl": "http://127.0.0.1:42243/__e2e__/",
+        "indexUrl": "http://127.0.0.1:35297/__e2e__/index.json",
+        "baseUrl": "http://127.0.0.1:35297/__e2e__/",
         "indexId": "e2e-static",
-        "updatedAt": "2026-12-19T07:55:19.429Z",
+        "updatedAt": "2026-12-19T08:29:53.061Z",
         "sequence": 1,
         "entryCount": 1,
         "trustedKeyIds": [
@@ -132,12 +135,12 @@
         "record": {
           "pluginId": "org.e2e.signed",
           "version": "1.0.0",
-          "installedAt": 1797666925028,
+          "installedAt": 1797668998336,
           "packageHash": "5a2ff810bb6f86e4403e280e0ee39c2c908c2b3b5d6bbb42047e0ba7e9fa258d",
           "packageSha256": "c33e9cbc0e1b721767076d2eab0005cb1f34980b5c2d087ccc6f64288f127645",
           "origin": {
             "kind": "static-index",
-            "url": "http://127.0.0.1:42243/__e2e__/packages/signed.json",
+            "url": "http://127.0.0.1:35297/__e2e__/packages/signed.json",
             "indexEntryId": "org.e2e.signed@1.0.0"
           },
           "verification": {
@@ -166,8 +169,8 @@
     "pluginCenter": {
       "overlay": true,
       "root": true,
-      "summary": "kernel enabled · profile standard · layers manifestDefaults → buildDefaults → profile → localPatch → securityPolicy · 200/200 enabled · 3 external",
-      "builtinRows": 197,
+      "summary": "kernel enabled · profile standard · layers manifestDefaults → buildDefaults → profile → localPatch → securityPolicy · 272/272 enabled · 3 external",
+      "builtinRows": 269,
       "externalRows": 3,
       "externalIds": [
         "org.example.word-count",
@@ -183,8 +186,8 @@
       "disabledReason": "config:url",
       "bubbleTimeContributions": 0,
       "bubbleViewsEnabled": true,
-      "enabledCount": 196,
-      "totalCount": 197
+      "enabledCount": 268,
+      "totalCount": 269
     },
     "p5bUrlFilter": {
       "pollEnabled": false,
@@ -213,14 +216,39 @@
       "sidebarTabContributions": 18,
       "sidebarTabHasGeneral": false,
       "sidebarTabHasPrivacy": true,
-      "popupBodyContributions": 12,
+      "popupBodyContributions": 17,
       "popupBodyHasStars": false,
       "attachContributions": 12,
       "toolbarContributions": 7,
       "emoticonsContributions": 2,
       "contextMenuContributions": 12,
-      "slots": 55,
-      "activeCount": 191
+      "slots": 73,
+      "activeCount": 263
+    },
+    "p5dUrlFilter": {
+      "disabledByUrl": true,
+      "mediaEditorTabs": 4,
+      "mediaEditorTopbar": 3,
+      "pdfViewerToolbar": 3,
+      "storiesViewerAction": 5,
+      "callControl": 5,
+      "groupCallControl": 3,
+      "walletMenu": 4,
+      "walletSection": 2,
+      "mediaPeekKind": 3,
+      "passcodeLockAction": 1,
+      "memberTagField": 1,
+      "folderTagsTag": 1,
+      "chatTipsCard": 2,
+      "forumTabMenu": 3,
+      "newsAction": 4,
+      "premiumSection": 1,
+      "profileField": 2,
+      "richMessageInputTopbar": 2,
+      "popupBody": 17,
+      "auditDisabledContributions": true,
+      "slots": 73,
+      "activeCount": 250
     },
     "pluginsOff": {
       "hasApi": false,
@@ -239,6 +267,9 @@
     },
     {
       "label": "p5c-url-filter"
+    },
+    {
+      "label": "p5d-url-filter"
     },
     {
       "label": "plugins-off"

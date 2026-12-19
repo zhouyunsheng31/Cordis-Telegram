@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "scope": "P5.2 message render pipeline slice (ui.chat.* 24 + renderer.* 12 + P5.2 extra 10) + P5.3 UI area slice (settings tabs, popups, attach menu, media viewer toolbar, emoticons content, context menu items)",
+  "scope": "P5.2 message render pipeline slice + P5.3 UI area slice + P5.4 remaining UI regions slice (stories/call/groupCall/wallet/mediaEditor/pdfViewer/mediaPeek/passcodeLock/memberTag/folderTags/chatTips/forumTab/news/premium/profile/richMessageInput/popup bodies)",
   "groups": {
     "ui.chat": {
       "total": 24
@@ -13,6 +13,9 @@
     },
     "p5c-ui": {
       "total": 8
+    },
+    "p5d-ui": {
+      "total": 19
     }
   },
   "rows": [
@@ -779,6 +782,306 @@
       ],
       "services": [],
       "note": "Emoji/stickers/GIF dropdown panel containers keyed through emoticons.tabContent; default host returns original tab.container, disabled falls back, show:false hides."
+    },
+    {
+      "blueprintId": "p5d.mediaEditor.tabs",
+      "group": "p5d-ui",
+      "status": "implemented",
+      "plugins": [
+        "ui.mediaEditor.tab.adjustments",
+        "ui.mediaEditor.tab.crop",
+        "ui.mediaEditor.tab.text",
+        "ui.mediaEditor.tab.brush",
+        "ui.mediaEditor.tab.stickers"
+      ],
+      "slots": [
+        "mediaEditor.tabs"
+      ],
+      "services": [],
+      "note": "5 media editor tab entries keyed through mediaEditor.tabs; default host returns original tab DOM, disabled falls back, show:false hides the tab."
+    },
+    {
+      "blueprintId": "p5d.mediaEditor.topbar",
+      "group": "p5d-ui",
+      "status": "implemented",
+      "plugins": [
+        "ui.mediaEditor.topbar.close",
+        "ui.mediaEditor.topbar.undo",
+        "ui.mediaEditor.topbar.redo",
+        "ui.mediaEditor.topbar.done"
+      ],
+      "slots": [
+        "mediaEditor.topbar"
+      ],
+      "services": [],
+      "note": "4 media editor topbar controls keyed through mediaEditor.topbar; default host renders original button, disabled falls back, show:false hides."
+    },
+    {
+      "blueprintId": "p5d.pdfViewer.toolbar",
+      "group": "p5d-ui",
+      "status": "implemented",
+      "plugins": [
+        "ui.pdfViewer.toolbar.download",
+        "ui.pdfViewer.toolbar.findPrev",
+        "ui.pdfViewer.toolbar.findNext",
+        "ui.pdfViewer.toolbar.zoom"
+      ],
+      "slots": [
+        "pdfViewer.toolbar"
+      ],
+      "services": [],
+      "note": "4 PDF viewer tools keyed through pdfViewer.toolbar (error download button/menu item, search prev/next, zoom menu); default host returns original, disabled falls back, show:false hides/disables."
+    },
+    {
+      "blueprintId": "p5d.stories.viewer.action",
+      "group": "p5d-ui",
+      "status": "implemented",
+      "plugins": [
+        "ui.stories.viewer.action.album",
+        "ui.stories.viewer.action.speed",
+        "ui.stories.viewer.action.settings",
+        "ui.stories.viewer.action.pin",
+        "ui.stories.viewer.action.unpin",
+        "ui.stories.viewer.action.delete"
+      ],
+      "slots": [
+        "stories.viewer.action"
+      ],
+      "services": [],
+      "note": "6 stories viewer menu actions keyed through stories.viewer.action; host returns original menu item object, disabled falls back, show:false removes entry."
+    },
+    {
+      "blueprintId": "p5d.call.control",
+      "group": "p5d-ui",
+      "status": "implemented",
+      "plugins": [
+        "ui.call.control.camera",
+        "ui.call.control.screen",
+        "ui.call.control.mute",
+        "ui.call.control.hangup",
+        "ui.call.control.accept",
+        "ui.call.control.settings"
+      ],
+      "slots": [
+        "call.control"
+      ],
+      "services": [],
+      "note": "6 1:1 call controls keyed through call.control; default host renders original CallButton/header button, disabled falls back, show:false hides."
+    },
+    {
+      "blueprintId": "p5d.groupCall.control",
+      "group": "p5d-ui",
+      "status": "implemented",
+      "plugins": [
+        "ui.groupCall.control.camera",
+        "ui.groupCall.control.mute",
+        "ui.groupCall.control.settings",
+        "ui.groupCall.control.leave"
+      ],
+      "slots": [
+        "groupCall.control"
+      ],
+      "services": [],
+      "note": "4 group call control bar buttons keyed through groupCall.control; default host renders original CallButton, disabled falls back, show:false hides."
+    },
+    {
+      "blueprintId": "p5d.wallet.menu",
+      "group": "p5d-ui",
+      "status": "implemented",
+      "plugins": [
+        "ui.wallet.menu.currency",
+        "ui.wallet.menu.keys",
+        "ui.wallet.menu.apps",
+        "ui.wallet.menu.passcode",
+        "ui.wallet.menu.whatIsWallet"
+      ],
+      "slots": [
+        "wallet.menu"
+      ],
+      "services": [],
+      "note": "5 wallet main menu entries keyed through wallet.menu; host returns original menu option, disabled falls back, show:false removes entry."
+    },
+    {
+      "blueprintId": "p5d.wallet.section",
+      "group": "p5d-ui",
+      "status": "implemented",
+      "plugins": [
+        "ui.wallet.section.actions",
+        "ui.wallet.section.parked",
+        "ui.wallet.section.earnings"
+      ],
+      "slots": [
+        "wallet.section"
+      ],
+      "services": [],
+      "note": "3 wallet main screen sections keyed through wallet.section; default host delegates original JSX, disabled falls back, show:false hides."
+    },
+    {
+      "blueprintId": "p5d.mediaPeek.kind",
+      "group": "p5d-ui",
+      "status": "implemented",
+      "plugins": [
+        "ui.mediaPeek.kind.sticker",
+        "ui.mediaPeek.kind.gif",
+        "ui.mediaPeek.kind.photo",
+        "ui.mediaPeek.kind.video"
+      ],
+      "slots": [
+        "mediaPeek.kind"
+      ],
+      "services": [],
+      "note": "4 media peek kind switches keyed through mediaPeek.kind; host returns boolean, default enables all, disabled falls back, show:false disables press-hold peek for that kind."
+    },
+    {
+      "blueprintId": "p5d.passcodeLock.action",
+      "group": "p5d-ui",
+      "status": "implemented",
+      "plugins": [
+        "ui.passcodeLock.action.submit",
+        "ui.passcodeLock.action.logout"
+      ],
+      "slots": [
+        "passcodeLock.action"
+      ],
+      "services": [],
+      "note": "2 passcode lock screen actions keyed through passcodeLock.action; default host renders original controls, disabled falls back, show:false hides."
+    },
+    {
+      "blueprintId": "p5d.memberTag.field",
+      "group": "p5d-ui",
+      "status": "implemented",
+      "plugins": [
+        "ui.memberTag.field.preview",
+        "ui.memberTag.field.input"
+      ],
+      "slots": [
+        "memberTag.field"
+      ],
+      "services": [],
+      "note": "2 member tag editor parts keyed through memberTag.field; default host delegates original preview/input, disabled falls back, show:false hides."
+    },
+    {
+      "blueprintId": "p5d.folderTags.tag",
+      "group": "p5d-ui",
+      "status": "implemented",
+      "plugins": [
+        "ui.folderTags.tag.list",
+        "ui.folderTags.tag.more"
+      ],
+      "slots": [
+        "folderTags.tag"
+      ],
+      "services": [],
+      "note": "2 dialog folder tag parts keyed through folderTags.tag; default host delegates original tag list/more badge, disabled falls back, show:false hides."
+    },
+    {
+      "blueprintId": "p5d.chatTips.card",
+      "group": "p5d-ui",
+      "status": "implemented",
+      "plugins": [
+        "ui.chatTips.card.appearance",
+        "ui.chatTips.card.stickers",
+        "ui.chatTips.card.chats"
+      ],
+      "slots": [
+        "chatTips.card"
+      ],
+      "services": [],
+      "note": "3 empty-chat tip cards keyed through chatTips.card; host returns original card component, disabled falls back, show:false removes card."
+    },
+    {
+      "blueprintId": "p5d.forumTab.menu",
+      "group": "p5d-ui",
+      "status": "implemented",
+      "plugins": [
+        "ui.forumTab.menu.edit",
+        "ui.forumTab.menu.mute",
+        "ui.forumTab.menu.unmute",
+        "ui.forumTab.menu.newTopic"
+      ],
+      "slots": [
+        "forumTab.menu"
+      ],
+      "services": [],
+      "note": "4 community/forum header menu entries keyed through forumTab.menu; host returns original menu option, disabled falls back, show:false removes entry."
+    },
+    {
+      "blueprintId": "p5d.news.action",
+      "group": "p5d-ui",
+      "status": "implemented",
+      "plugins": [
+        "ui.news.action.headerToggle",
+        "ui.news.action.interesting",
+        "ui.news.action.notInterested",
+        "ui.news.action.translate",
+        "ui.news.action.share"
+      ],
+      "slots": [
+        "news.action"
+      ],
+      "services": [],
+      "note": "5 news sidebar toggle and post menu entries keyed through news.action; default host delegates original toggle/menu item, disabled falls back, show:false hides/removes."
+    },
+    {
+      "blueprintId": "p5d.premium.section",
+      "group": "p5d-ui",
+      "status": "implemented",
+      "plugins": [
+        "ui.premium.section.optionsForm",
+        "ui.premium.section.sponsoredToggle"
+      ],
+      "slots": [
+        "premium.section"
+      ],
+      "services": [],
+      "note": "2 premium/business internal sections keyed through premium.section; default host delegates original component, disabled falls back, show:false hides."
+    },
+    {
+      "blueprintId": "p5d.profile.field",
+      "group": "p5d-ui",
+      "status": "implemented",
+      "plugins": [
+        "ui.profile.field.phone",
+        "ui.profile.field.username",
+        "ui.profile.field.bio"
+      ],
+      "slots": [
+        "profile.field"
+      ],
+      "services": [],
+      "note": "3 profile main fields keyed through profile.field; host returns boolean, default shows all, disabled falls back, show:false hides field."
+    },
+    {
+      "blueprintId": "p5d.richMessageInput.topbar",
+      "group": "p5d-ui",
+      "status": "implemented",
+      "plugins": [
+        "ui.richMessageInput.topbar.undo",
+        "ui.richMessageInput.topbar.redo",
+        "ui.richMessageInput.topbar.expand"
+      ],
+      "slots": [
+        "richMessageInput.topbar"
+      ],
+      "services": [],
+      "note": "3 rich message input topbar buttons keyed through richMessageInput.topbar; default host returns original button, disabled falls back, show:false adds hide."
+    },
+    {
+      "blueprintId": "p5d.popup.body.extra",
+      "group": "p5d-ui",
+      "status": "implemented",
+      "plugins": [
+        "ui.popup.body.ageVerification",
+        "ui.popup.body.birthday",
+        "ui.popup.body.boost",
+        "ui.popup.body.editMemberTag",
+        "ui.popup.body.contactDetails"
+      ],
+      "slots": [
+        "popup.body"
+      ],
+      "services": [],
+      "note": "5 extra popup bodies wired through PopupElement popupKey into existing popup.body slot; default host delegates original children, disabled falls back, show:false hides body."
     }
   ]
 }

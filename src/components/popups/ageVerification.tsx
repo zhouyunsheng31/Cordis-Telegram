@@ -45,6 +45,7 @@ export async function showAgeVerificationPopup(options: {
       managers={managers}
       class={styles.popup}
       closable
+      popupKey="ageVerification"
       show={show()}
       onClose={() => !switchedToWebApp && options.onClose?.()}
       old

@@ -97,6 +97,7 @@ import ensureButtonSemantics from '@helpers/dom/ensureButtonSemantics';
 import {formatGramsBalance} from '@components/wallet/format';
 import {walletGramsInline} from '@components/wallet/gramsAmount';
 import type {WalletProfileCardOptions} from '@components/wallet/profileCardPopup';
+import {isProfileFieldEnabled} from '@/plugin/tweb/p5dIntegrations';
 
 export function getPeerProfileTitleKey(peer: {
   isTopic?: boolean,
@@ -2083,10 +2084,10 @@ PeerProfile.MainSection = () => {
 
   const rows = children(() => (
     <Show when={!(context.isBotforum && context.threadId)}>
-      <PeerProfile.Phone />
-      <PeerProfile.Username />
+      <Show when={isProfileFieldEnabled('phone', {peerId: context.peerId})}><PeerProfile.Phone /></Show>
+      <Show when={isProfileFieldEnabled('username', {peerId: context.peerId})}><PeerProfile.Username /></Show>
       <PeerProfile.Location />
-      <PeerProfile.Bio />
+      <Show when={isProfileFieldEnabled('bio', {peerId: context.peerId})}><PeerProfile.Bio /></Show>
       <PeerProfile.PeerId />
       <PeerProfile.Link />
       <PeerProfile.Birthday />

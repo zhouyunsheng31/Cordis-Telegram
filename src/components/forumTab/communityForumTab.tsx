@@ -29,6 +29,7 @@ import openCommunityPendingRequests
 from '@components/communities/openCommunityPendingRequests';
 import openCommunityLinkedChat
 from '@components/communities/openCommunityLinkedChat';
+import {applyForumMenuSlots} from '@/plugin/tweb/p5dIntegrations';
 
 
 export class CommunityForumTab extends ForumTab {
@@ -96,22 +97,26 @@ export class CommunityForumTab extends ForumTab {
   }) {
     const result = super.init(options);
 
-    const buttons: ButtonMenuItemOptionsVerifiable[] = [{
+    const rawButtons: Array<ButtonMenuItemOptionsVerifiable & {slotKey?: string}> = [{
       icon: 'edit',
+      slotKey: 'edit',
       text: 'Community.Edit',
       onClick: this.openEdit,
       verify: this.canEditCommunity
     }, {
       icon: 'mute',
+      slotKey: 'mute',
       text: 'ChatList.Context.Mute',
       onClick: this.openMute,
       verify: async() => !(await this.isMuted())
     }, {
       icon: 'unmute',
+      slotKey: 'unmute',
       text: 'ChatList.Context.Unmute',
       onClick: this.unmute,
       verify: this.isMuted
     }];
+    const buttons = applyForumMenuSlots(rawButtons, {peerId: this.peerId, communityId: this.peerId.toChatId()});
     const menu = ButtonMenuToggle({
       listenerSetter: this.listenerSetter,
       direction: 'bottom-left',

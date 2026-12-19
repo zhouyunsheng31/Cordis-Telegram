@@ -6,6 +6,7 @@ import type {Middleware} from '@helpers/middleware';
 import {isDialog} from '@appManagers/utils/dialogs/isDialog';
 import FolderTag, {FOLDER_TAG_MORE_COLOR} from '@components/folderTags/folderTag';
 import {fitFolderTags, getFolderTagMoreText, measureFolderTag} from '@components/folderTags/layout';
+import {P5dSlotHost} from '@/plugin/tweb/P5dSlotHost';
 import {
   getDialogFolderTags,
   getFolderTagColor,
@@ -84,12 +85,28 @@ export default function attachDialogFolderTags({
       after.after(container);
       insert(container, () => (
         <>
-          <For each={visibleTags()}>
-            {(filter) => <FolderTag color={getFolderTagColor(filter)} title={filter.title} />}
-          </For>
-          <Show when={fitted().more}>
-            <FolderTag color={FOLDER_TAG_MORE_COLOR} dir="ltr">{getFolderTagMoreText(fitted().more)}</FolderTag>
-          </Show>
+          <P5dSlotHost
+            slot="folderTags.tag"
+            slotKey="list"
+            hostComponent="folderTag"
+            context={() => ({filterId: context.filterId})}
+            fallback={() => (
+              <For each={visibleTags()}>
+                {(filter) => <FolderTag color={getFolderTagColor(filter)} title={filter.title} />}
+              </For>
+            )}
+          />
+          <P5dSlotHost
+            slot="folderTags.tag"
+            slotKey="more"
+            hostComponent="folderTag"
+            context={() => ({filterId: context.filterId})}
+            fallback={() => (
+              <Show when={fitted().more}>
+                <FolderTag color={FOLDER_TAG_MORE_COLOR} dir="ltr">{getFolderTagMoreText(fitted().more)}</FolderTag>
+              </Show>
+            )}
+          />
         </>
       ));
     };

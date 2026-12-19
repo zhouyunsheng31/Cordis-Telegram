@@ -136,6 +136,7 @@ import {attachContextMenuListener} from '@helpers/dom/attachContextMenuListener'
 import openBoosts from '@components/openBoosts';
 import type {StoryReplyMode} from '@appManagers/appStoriesManager';
 import {getServerTimeOffset} from '@stores/serverTime';
+import {applyStoriesActionSlots} from '@/plugin/tweb/p5dIntegrations';
 
 const STORY_HEADER_AVATAR_SIZE = 32;
 const STORY_SCALE_SMALL = 0.33;
@@ -2719,6 +2720,9 @@ const Stories = (props: {
     }
   });
 
+  (albumButton as any).slotKey = 'album';
+  (speedButton as any).slotKey = 'speed';
+
   const setHighQuality = (highQuality: boolean) => {
     setAppSettings('stories', 'highQuality', highQuality);
     setQuizHint({
@@ -2794,9 +2798,9 @@ const Stories = (props: {
 
   const menuButtonsWithSetup = [albumButton, speedButton, ...containedPacksButtons];
 
-  const btnMenu = ButtonMenuToggle({
-    buttons: [albumButton, speedButton, {
+  const actionButtons: Array<ButtonMenuItemOptionsVerifiable & {slotKey?: string}> = [albumButton, speedButton, {
       icon: 'settings',
+      slotKey: 'settings',
       text: 'StorySettings',
       onClick: () => {
         ignoreOnClose = true;
@@ -2805,21 +2809,25 @@ const Stories = (props: {
       verify: () => story?._ === 'storyItem' && rootScope.managers.appStoriesManager.canEditStorySettings(peerId, story.id)
     }, {
       icon: 'plusround',
+      slotKey: 'pin',
       text: 'Story.AddToProfile',
       onClick: () => togglePinned(true),
       verify: () => peerId === rootScope.myId && !(story as StoryItem.storyItem).pFlags?.pinned
     }, {
       icon: 'crossround',
+      slotKey: 'unpin',
       text: 'Story.RemoveFromProfile',
       onClick: () => togglePinned(false),
       verify: () => peerId === rootScope.myId && !!(story as StoryItem.storyItem).pFlags?.pinned
     }, {
       icon: 'plusround',
+      slotKey: 'pin',
       text: 'SaveToPosts',
       onClick: () => togglePinned(true),
       verify: () => !peerId.isUser() && !(story as StoryItem.storyItem).pFlags?.pinned && rootScope.managers.appStoriesManager.hasRights(peerId, story.id, 'pin')
     }, {
       icon: 'crossround',
+      slotKey: 'unpin',
       text: 'RemoveFromPosts',
       onClick: () => togglePinned(false),
       verify: () => !peerId.isUser() && !!(story as StoryItem.storyItem).pFlags?.pinned && rootScope.managers.appStoriesManager.hasRights(peerId, story.id, 'pin')
@@ -2981,6 +2989,7 @@ const Stories = (props: {
       verify: () => story?._ === 'storyItem' && !peerId.isUser() && canViewInteractions() && canReply()
     }, {
       icon: 'delete danger' as Icon,
+      slotKey: 'delete',
       text: 'Delete',
       onClick: async() => {
         const managers = bindManagersToSession(rootScope.managers);
@@ -3015,7 +3024,11 @@ const Stories = (props: {
         showStoryReport(props.state.peerId, [currentStory().id], onAnyPopupClose);
       },
       verify: () => !(story as StoryItem.storyItem).pFlags?.out && props.state.peerId !== CHANGELOG_PEER_ID
-    }, ...containedPacksButtons],
+    }, ...containedPacksButtons];
+  const menuButtons = applyStoriesActionSlots(actionButtons, {story, peerId, state: props.state});
+
+  const btnMenu = ButtonMenuToggle({
+    buttons: menuButtons,
     direction: 'bottom-left',
     positionPadding: {top: STORY_MENU_PADDING, bottom: STORY_MENU_PADDING},
     ...topMenuOptions,

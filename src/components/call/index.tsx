@@ -43,6 +43,8 @@ import qualityStyles from '@components/call/callQuality.module.scss';
 import {toastNew} from '@components/toast';
 import {createEffect, createSignal, on, onCleanup, onMount, Show, untrack, useContext} from 'solid-js';
 import createPressHold from '@helpers/dom/pressHold';
+import {P5dSlotHost} from '@/plugin/tweb/P5dSlotHost';
+import {resolveCallControlElement} from '@/plugin/tweb/p5dIntegrations';
 
 // 4 colours per state: ChatBackgroundGradientRenderer expects exactly 4 (iOS PrivateCallScreen palettes)
 const GRADIENT_COLORS = {
@@ -424,11 +426,15 @@ export default function showCallPopup(instance: AnyCallInstance, options: {
     };
 
     if(!inviteInstance) {
-      const btnSettings = ButtonIcon('settings_filled');
-      attachClickEvent(btnSettings, () => {
-        showCallSettingsPopup({mode: 'p2p', instance: callInstance});
-      }, {listenerSetter});
-      headerActions.append(btnSettings);
+      const buildSettingsButton = () => {
+        const btnSettings = ButtonIcon('settings_filled');
+        attachClickEvent(btnSettings, () => {
+          showCallSettingsPopup({mode: 'p2p', instance: callInstance});
+        }, {listenerSetter});
+        return btnSettings;
+      };
+      const btnSettings = resolveCallControlElement('settings', buildSettingsButton(), {call: instance});
+      if(btnSettings) headerActions.append(btnSettings);
 
       if(!IS_MOBILE) {
         btnFullScreen = ButtonIcon('fullscreen');
@@ -514,35 +520,59 @@ export default function showCallPopup(instance: AnyCallInstance, options: {
 
       firstButtonsRow = (
         <div class={classNames(className + '-buttons', 'is-first')}>
-          <CallButton
-            class={className}
-            label="Call.Camera"
-            icon="videocamera_filled"
-            active={sharingVideo()}
-            pressed={sharingVideo()}
-            disabled={isClosed()}
-            busy={mediaBusy()}
-            onClick={() => onMediaClick(() => callInstance.toggleVideoSharing(), 'ConferenceCall.Media.CameraError')}
+          <P5dSlotHost
+            slot="call.control"
+            slotKey="camera"
+            hostComponent="callControl"
+            context={() => ({call: instance})}
+            fallback={() => (
+              <CallButton
+                class={className}
+                label="Call.Camera"
+                icon="videocamera_filled"
+                active={sharingVideo()}
+                pressed={sharingVideo()}
+                disabled={isClosed()}
+                busy={mediaBusy()}
+                onClick={() => onMediaClick(() => callInstance.toggleVideoSharing(), 'ConferenceCall.Media.CameraError')}
+              />
+            )}
           />
           {IS_SCREEN_SHARING_SUPPORTED && (
-            <CallButton
-              class={className}
-              label="Call.Screen"
-              icon="sharescreen_filled"
-              active={sharingScreen()}
-              pressed={sharingScreen()}
-              busy={mediaBusy()}
-              onClick={() => onMediaClick(() => callInstance.toggleScreenSharing(), 'ConferenceCall.Media.ScreenError')}
+            <P5dSlotHost
+              slot="call.control"
+              slotKey="screen"
+              hostComponent="callControl"
+              context={() => ({call: instance})}
+              fallback={() => (
+                <CallButton
+                  class={className}
+                  label="Call.Screen"
+                  icon="sharescreen_filled"
+                  active={sharingScreen()}
+                  pressed={sharingScreen()}
+                  busy={mediaBusy()}
+                  onClick={() => onMediaClick(() => callInstance.toggleScreenSharing(), 'ConferenceCall.Media.ScreenError')}
+                />
+              )}
             />
           )}
-          <CallButton
-            class={className}
-            label={isMuted() ? 'VoipUnmute' : 'Call.Mute'}
-            active={muteFilled()}
-            onClick={() => runControlAction(() => callInstance.toggleMuted(), 'ConferenceCall.Media.MicrophoneError')}
-          >
-            {microphoneIcon.container}
-          </CallButton>
+          <P5dSlotHost
+            slot="call.control"
+            slotKey="mute"
+            hostComponent="callControl"
+            context={() => ({call: instance})}
+            fallback={() => (
+              <CallButton
+                class={className}
+                label={isMuted() ? 'VoipUnmute' : 'Call.Mute'}
+                active={muteFilled()}
+                onClick={() => runControlAction(() => callInstance.toggleMuted(), 'ConferenceCall.Media.MicrophoneError')}
+              >
+                {microphoneIcon.container}
+              </CallButton>
+            )}
+          />
           <Show when={canAddPeople()}>
             <CallButton
               class={className}
@@ -559,26 +589,42 @@ export default function showCallPopup(instance: AnyCallInstance, options: {
 
     const secondButtonsRow = (
       <div class={classNames(className + '-buttons', 'is-second')}>
-        <CallButton
-          class={className}
-          label={declineLabel()}
-          icon="endcall_filled"
-          color="red"
-          onClick={() => runControlAction(
-            () => inviteInstance ?
-              inviteInstance.hangUp() :
-              callInstance.hangUp('phoneCallDiscardReasonHangup'),
-            'Error.AnError'
+        <P5dSlotHost
+          slot="call.control"
+          slotKey="hangup"
+          hostComponent="callControl"
+          context={() => ({call: instance})}
+          fallback={() => (
+            <CallButton
+              class={className}
+              label={declineLabel()}
+              icon="endcall_filled"
+              color="red"
+              onClick={() => runControlAction(
+                () => inviteInstance ?
+                  inviteInstance.hangUp() :
+                  callInstance.hangUp('phoneCallDiscardReasonHangup'),
+                'Error.AnError'
+              )}
+            />
           )}
         />
-        <CallButton
-          class={className}
-          label="Call.Accept"
-          icon="phone_filled"
-          color="green"
-          containerClass={canAccept() ? undefined : 'hide-me'}
-          disabled={!canAccept()}
-          onClick={() => acceptHold.take() && runControlAction(() => instance.acceptCall(), 'Error.AnError')}
+        <P5dSlotHost
+          slot="call.control"
+          slotKey="accept"
+          hostComponent="callControl"
+          context={() => ({call: instance})}
+          fallback={() => (
+            <CallButton
+              class={className}
+              label="Call.Accept"
+              icon="phone_filled"
+              color="green"
+              containerClass={canAccept() ? undefined : 'hide-me'}
+              disabled={!canAccept()}
+              onClick={() => acceptHold.take() && runControlAction(() => instance.acceptCall(), 'Error.AnError')}
+            />
+          )}
         />
       </div>
     ) as HTMLElement;

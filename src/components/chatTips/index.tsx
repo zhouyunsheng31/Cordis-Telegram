@@ -1,4 +1,4 @@
-import {Component, createEffect, createSignal, createUniqueId, For, onCleanup, Show} from 'solid-js';
+import {Component, createEffect, createMemo, createSignal, createUniqueId, For, onCleanup, Show} from 'solid-js';
 import {Dynamic, Portal} from 'solid-js/web';
 import mountAfter from '@components/mountAfter';
 
@@ -23,8 +23,14 @@ import ChatsTipCard from '@components/chatTips/chatsCard';
 import StickersTipCard from '@components/chatTips/stickersCard';
 import {TipSlotProvider} from '@components/chatTips/tipCard';
 import styles from '@components/chatTips/chatTips.module.scss';
+import {applyChatTipsCardSlots} from '@/plugin/tweb/p5dIntegrations';
+import {createUISlotRevision} from '@/plugin/tweb/UISlotSolid';
 
-const TIPS: Component[] = [AppearanceTipCard, StickersTipCard, ChatsTipCard];
+const TIP_SPECS = [
+  {key: 'appearance', component: AppearanceTipCard},
+  {key: 'stickers', component: StickersTipCard},
+  {key: 'chats', component: ChatsTipCard}
+];
 
 const SLIDE = 50;
 
@@ -50,24 +56,30 @@ function ChatTipsDeck(props: {page: HTMLElement}) {
   subscribeOn(appImManager)('peer_changed', (chat) => setPeerId(chat.peerId));
 
   const [appSettings, setAppSettings] = useAppSettings();
+  const slotRevision = createUISlotRevision();
+  const tips = createMemo<Component[]>(() => {
+    slotRevision();
+    return applyChatTipsCardSlots(TIP_SPECS);
+  });
+  const tipCount = () => Math.max(1, tips().length);
 
-  const index = () => Math.min(appSettings.chatTips?.index ?? 0, TIPS.length - 1);
+  const index = () => Math.min(appSettings.chatTips?.index ?? 0, tipCount() - 1);
   const hidden = () => !!appSettings.chatTips?.hidden;
 
-  const titleIds = TIPS.map(() => createUniqueId());
+  const titleIds = () => tips().map(() => createUniqueId());
   const carouselId = createUniqueId();
 
   const [announcement, setAnnouncement] = createSignal('');
   let carousel: HTMLDivElement;
 
   const step = (by: number) => {
-    const next = (index() + by + TIPS.length) % TIPS.length;
+    const next = (index() + by + tipCount()) % tipCount();
     setAppSettings('chatTips', 'index', next);
-    setAnnouncement(carousel.ownerDocument.getElementById(titleIds[next])?.textContent ?? '');
+    setAnnouncement(carousel.ownerDocument.getElementById(titleIds()[next])?.textContent ?? '');
   };
 
   const offsetOf = (i: number) =>
-    (i - index() + TIPS.length) % TIPS.length === 1 ? `${SLIDE}px` : `${-SLIDE}px`;
+    (i - index() + tipCount()) % tipCount() === 1 ? `${SLIDE}px` : `${-SLIDE}px`;
 
   const shown = () => !peerId();
 
@@ -158,16 +170,16 @@ function ChatTipsDeck(props: {page: HTMLElement}) {
               a transition that never finishes (a page that isn't compositing never fires
               `transitionend`) can't leave a dead card on top swallowing clicks. */}
           <div class={styles.stage}>
-            <For each={TIPS}>{(Tip, i) => (
+            <For each={tips()}>{(Tip, i) => (
               <div
                 ref={(slot) => holdWhileWaiting(slot, i)}
                 class={classNames(styles.slot, i() === index() && styles.slotActive)}
                 style={{'--tip-slide': offsetOf(i())}}
                 role="group"
-                aria-labelledby={titleIds[i()]}
+                aria-labelledby={titleIds()[i()]}
                 inert={Modes.a11y && i() !== index()}
               >
-                <TipSlotProvider value={{ready: () => onTipReady(i()), titleId: titleIds[i()], isVisible: shown}}>
+                <TipSlotProvider value={{ready: () => onTipReady(i()), titleId: titleIds()[i()], isVisible: shown}}>
                   <Dynamic component={Tip} />
                 </TipSlotProvider>
               </div>

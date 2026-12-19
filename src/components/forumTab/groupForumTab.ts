@@ -4,6 +4,7 @@ import apiManagerProxy from '@lib/apiManagerProxy';
 import rootScope from '@lib/rootScope';
 import {AutonomousForumTopicList} from '@components/autonomousDialogList/forumTopics';
 import ButtonMenuToggle from '@components/buttonMenuToggle';
+import type {ButtonMenuItemOptionsVerifiable} from '@components/buttonMenu';
 import {ChatType} from '@components/chat/chatType';
 import showDeleteDialogPopup from '@components/popups/deleteDialog';
 import AppSharedMediaTab from '@components/sidebarRight/tabs/sharedMediaTab';
@@ -17,6 +18,7 @@ import joinChat from '@components/chat/joinChat';
 import {toastNew} from '@components/toast';
 import {hotReloadGuard} from '@lib/solidjs/hotReloadGuardProvider';
 import {bindManagersToSession} from '@lib/accounts/bindManagersToAccount';
+import {applyForumMenuSlots} from '@/plugin/tweb/p5dIntegrations';
 
 
 export class GroupForumTab extends ForumTab {
@@ -86,11 +88,9 @@ export class GroupForumTab extends ForumTab {
       }
     };
 
-    const btnMenu = ButtonMenuToggle({
-      listenerSetter: this.listenerSetter,
-      direction: 'bottom-left',
-      buttons: [{
+    const forumButtons: Array<ButtonMenuItemOptionsVerifiable & {slotKey?: string}> = [{
         icon: 'add',
+        slotKey: 'newTopic',
         text: 'ForumTopic.Context.New',
         onClick: () => {
           hotReloadGuard.appSidebarLeft.createTab(hotReloadGuard.tabs.AppEditTopicTab).open({peerId: this.peerId});
@@ -139,7 +139,11 @@ export class GroupForumTab extends ForumTab {
         onClick: join,
         separator: true,
         verify: () => !joining && getMembershipAction() === 'request'
-      }]
+      }];
+    const btnMenu = ButtonMenuToggle({
+      listenerSetter: this.listenerSetter,
+      direction: 'bottom-left',
+      buttons: applyForumMenuSlots(forumButtons, {peerId: this.peerId, tab: this})
     });
 
     this.listenerSetter.add(rootScope)('history_reload', (peerId) => {

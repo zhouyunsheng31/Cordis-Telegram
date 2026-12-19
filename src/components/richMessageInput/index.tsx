@@ -30,6 +30,7 @@ import I18n from '@lib/langPack';
 import {toastNew} from '@components/toast';
 import {QUOTE_COLLAPSE_TOGGLE_CLASS} from '@components/chat/inputEditor/extensions/quotes';
 import './style.scss';
+import {resolveRichMessageInputTopbarButton} from '@/plugin/tweb/p5dIntegrations';
 
 type Selection = ReturnType<ChatInputEditor['captureSelection']>;
 
@@ -132,16 +133,17 @@ export class RichMessageInputController {
       this.syncExpandButton();
     });
     if(options.expandable !== false) {
-      this.expandButton = ButtonIcon('fullscreen toggle-message-input-size', {noRipple: true});
+      const expandButton = ButtonIcon('fullscreen toggle-message-input-size', {noRipple: true});
       let restoreFocus = false;
-      this.listenerSetter.add(this.expandButton)('mousedown', () => {
+      this.listenerSetter.add(expandButton)('mousedown', () => {
         restoreFocus = this.input.ownerDocument.activeElement === this.input;
       });
-      attachClickEvent(this.expandButton, () => {
+      attachClickEvent(expandButton, () => {
         this.setExpanded(!this.expanded, true);
         if(restoreFocus) this.editor.focus();
         restoreFocus = false;
       }, {listenerSetter: this.listenerSetter, cancelMouseDown: true});
+      this.expandButton = resolveRichMessageInputTopbarButton('expand', expandButton, {});
     }
     this.editor = createEditor(this.input, this.editorOptions());
     this.toolbar = new EditorToolbar({

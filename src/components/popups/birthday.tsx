@@ -289,7 +289,7 @@ export default async function showBirthdayPopup(props: {
     const framesPromise = doubleAppWindowFrame();
 
     return (
-      <PopupElement managers={managers} class={styles.popup} show={show()} old>
+      <PopupElement managers={managers} class={styles.popup} popupKey="birthday" show={show()} old>
         <PopupElement.Header floating>
           <PopupElement.CloseButton />
         </PopupElement.Header>

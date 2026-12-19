@@ -11,6 +11,7 @@ import {getSponsoredMessageButtons} from '@components/chat/contextMenu';
 import {showAdReport} from '@components/popups/reportAd';
 import {isNewsAd, NewsItem, NewsPost} from '@components/news/feed';
 import type {NewsTranslator} from '@components/news/translation';
+import {applyNewsMenuSlots} from '@/plugin/tweb/p5dIntegrations';
 
 export function getNewsAdButtons(ad: SponsoredMessage.sponsoredMessage, onHidden: (ad: SponsoredMessage.sponsoredMessage) => void) {
   return getSponsoredMessageButtons({
@@ -56,18 +57,21 @@ export function createNewsMenu(options: {
     const post = item;
     const translation = options.getTranslationState(post).catch((): NewsPostTranslationState => undefined);
     const canVote = options.canVote(post);
-    return [{
+    const buttons: Array<ButtonMenuItemOptionsVerifiable & {slotKey?: string}> = [{
       icon: 'like',
+      slotKey: 'interesting',
       text: 'News.Interesting',
       onClick: () => options.onInteresting(post),
       verify: () => canVote
     }, {
       icon: 'dislike',
+      slotKey: 'notInterested',
       text: 'News.NotInterested',
       onClick: () => options.onNotInterested(post),
       verify: () => canVote
     }, {
       icon: 'premium_translate',
+      slotKey: 'translate',
       text: 'TranslateMessage',
       onClick: () => options.onTranslate(post),
       verify: async() => !!(await translation)?.canTranslate,
@@ -85,11 +89,13 @@ export function createNewsMenu(options: {
       verify: async() => !!(await translation)?.canTranslateTo
     }, {
       icon: 'forward',
+      slotKey: 'share',
       text: 'Share',
       onClick: () => options.onShare(post),
       verify: () => options.canShare(post),
       separator: true
     }];
+    return applyNewsMenuSlots(buttons, {item: post});
   };
 
   let target: HTMLElement;

@@ -82,7 +82,7 @@ export default function showContactDetailsPopup(
   formatPhone: (phone: string) => string = makeContactPhoneFormatter([])
 ) {
   createPopup(() => (
-    <PopupElement class={classNames('popup-contact-details', styles.popup)} closable>
+    <PopupElement class={classNames('popup-contact-details', styles.popup)} closable popupKey="contactDetails">
       <PopupElement.Header>
         <PopupElement.CloseButton />
         <PopupElement.Title title="ContactDetails" />

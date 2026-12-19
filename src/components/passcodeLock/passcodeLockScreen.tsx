@@ -24,6 +24,7 @@ import Background from '@components/passcodeLock/background';
 import styles from '@components/passcodeLock/passcodeLockScreen.module.scss';
 import PasswordMonkeyTsx from '@components/passcodeLock/passwordMonkeyTsx';
 import SimplePopup from '@components/passcodeLock/simplePopup';
+import {P5dSlotHost} from '@/plugin/tweb/P5dSlotHost';
 
 keepMe(ripple);
 
@@ -216,16 +217,23 @@ const PasscodeLockScreen: Component<{
         <form action="" onSubmit={onSubmit}>
           {input}
           <Space amount="1rem" />
-          <button
-            type={Modes.a11y ? 'submit' : 'button'}
-            onMouseDown={Modes.a11y ? undefined : () => {
-              onSubmit();
-            }}
-            class={`btn-primary btn-color-primary btn-large ${styles.SubmitButton}`}
-            disabled={!store.passcode}
-          >
-            {i18n('PasscodeLock.Proceed')}
-          </button>
+          <P5dSlotHost
+            slot="passcodeLock.action"
+            slotKey="submit"
+            hostComponent="passcodeLockAction"
+            fallback={() => (
+              <button
+                type={Modes.a11y ? 'submit' : 'button'}
+                onMouseDown={Modes.a11y ? undefined : () => {
+                  onSubmit();
+                }}
+                class={`btn-primary btn-color-primary btn-large ${styles.SubmitButton}`}
+                disabled={!store.passcode}
+              >
+                {i18n('PasscodeLock.Proceed')}
+              </button>
+            )}
+          />
           {!Modes.a11y && <button hidden aria-hidden="true" style={{visibility: 'hidden', height: '0', width: '0'}} type='submit' />}
         </form>
         <Space amount="1.625rem" />
@@ -236,14 +244,21 @@ const PasscodeLockScreen: Component<{
                 'PasscodeLock.ForgotPasscode.MultipleAccounts' :
                 'PasscodeLock.ForgotPasscode.OneAccount',
               [
-                <button
-                  class={styles.LogoutButton}
-                  data-text-link
-                  aria-label={I18n.format('LogOut', true)}
-                  onClick={() => {
-                    store.isLogoutPopupOpen = true;
-                  }}
-                /> as HTMLButtonElement
+                <P5dSlotHost
+                  slot="passcodeLock.action"
+                  slotKey="logout"
+                  hostComponent="passcodeLockAction"
+                  fallback={() => (
+                    <button
+                      class={styles.LogoutButton}
+                      data-text-link
+                      aria-label={I18n.format('LogOut', true)}
+                      onClick={() => {
+                        store.isLogoutPopupOpen = true;
+                      }}
+                    />
+                  )}
+                /> as any
               ]
             )
           }

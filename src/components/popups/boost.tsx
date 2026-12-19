@@ -284,6 +284,7 @@ export default async function showBoostPopup(peerId: PeerId, {reason, managers: 
         managers={managers}
         class={'popup-peer ' + className}
         closable
+        popupKey="boost"
         old
         show={show()}
         onCloseAfterTimeout={() => {

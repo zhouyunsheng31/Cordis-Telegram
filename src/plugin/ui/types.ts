@@ -780,5 +780,131 @@ export const BUILTIN_UI_SLOT_DEFINITIONS: readonly UISlotDefinition[] = [
     kind: 'first',
     keyed: true,
     contextFields: ['key', 'chat', 'message']
+  },
+  {
+    name: 'mediaEditor.tabs',
+    description: '媒体编辑器标签栏入口（keyed first：adjustments/crop/text/brush/stickers；默认 host 返回原标签 DOM，禁用回落，show:false 隐藏标签）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key', 'editorState']
+  },
+  {
+    name: 'mediaEditor.topbar',
+    description: '媒体编辑器顶栏操作（keyed first：close/undo/redo/done；默认 host 委托原按钮，禁用回落，show:false 隐藏）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key', 'editorState', 'mediaState']
+  },
+  {
+    name: 'pdfViewer.toolbar',
+    description: 'PDF 查看器工具（keyed first：download/findPrev/findNext/zoom；host 返回原按钮/菜单项，禁用回落，show:false 隐藏）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key', 'viewer']
+  },
+  {
+    name: 'stories.viewer.action',
+    description: '故事查看器菜单操作（keyed first：album/speed/settings/pin/unpin/delete；host 返回原菜单项对象，禁用回落，show:false 移除）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key', 'story', 'peerId']
+  },
+  {
+    name: 'call.control',
+    description: '通话面板控件（keyed first：camera/screen/mute/hangup/accept/settings；默认 host 委托原按钮，禁用回落，show:false 隐藏）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key', 'call']
+  },
+  {
+    name: 'groupCall.control',
+    description: '群通话控制栏控件（keyed first：camera/mute/settings/leave；默认 host 委托原按钮，禁用回落，show:false 隐藏）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key', 'call']
+  },
+  {
+    name: 'wallet.menu',
+    description: '钱包主屏菜单项（keyed first：currency/keys/apps/passcode/whatIsWallet；host 返回原菜单项对象，禁用回落，show:false 移除）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key', 'store', 'wallet']
+  },
+  {
+    name: 'wallet.section',
+    description: '钱包主屏内部区块（keyed first：actions/parked/earnings；默认 host 委托原区块，禁用回落，show:false 隐藏）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key', 'store', 'wallet']
+  },
+  {
+    name: 'mediaPeek.kind',
+    description: '按住预览媒体类型开关（keyed first：sticker/gif/photo/video；host 返回布尔值，默认 true，禁用回落，show:false 关闭该类型预览）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key', 'media']
+  },
+  {
+    name: 'passcodeLock.action',
+    description: '密码锁屏操作（keyed first：submit/logout；默认 host 委托原按钮，禁用回落，show:false 隐藏）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key']
+  },
+  {
+    name: 'memberTag.field',
+    description: '成员标签编辑器部件（keyed first：preview/input；默认 host 委托原部件，禁用回落，show:false 隐藏）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key', 'chatPeerId', 'peerId']
+  },
+  {
+    name: 'folderTags.tag',
+    description: '会话行内文件夹标签（keyed first：list/more；默认 host 委托原标签列表/更多徽标，禁用回落，show:false 隐藏）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key', 'filterId']
+  },
+  {
+    name: 'chatTips.card',
+    description: '空聊天页提示卡片（keyed first：appearance/stickers/chats；host 返回原卡片组件，禁用回落，show:false 移除卡片）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key']
+  },
+  {
+    name: 'forumTab.menu',
+    description: '论坛/社群页头部菜单项（keyed first：edit/mute/unmute/newTopic；host 返回原菜单项对象，禁用回落，show:false 移除）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key', 'peerId']
+  },
+  {
+    name: 'news.action',
+    description: '新闻入口与帖子菜单操作（keyed first：headerToggle/interesting/notInterested/translate/share；默认 host 委托原实现，禁用回落，show:false 隐藏）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key', 'item']
+  },
+  {
+    name: 'premium.section',
+    description: 'Premium 页面内部区块（keyed first：optionsForm/sponsoredToggle；默认 host 委托原组件，禁用回落，show:false 隐藏）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key', 'data']
+  },
+  {
+    name: 'profile.field',
+    description: '资料页主区块字段开关（keyed first：phone/username/bio；host 返回布尔值，默认 true，禁用回落，show:false 隐藏字段）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key', 'peerId']
+  },
+  {
+    name: 'richMessageInput.topbar',
+    description: '富消息编辑器顶栏按钮（keyed first：undo/redo/expand；默认 host 委托原按钮，禁用回落，show:false 隐藏）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key']
   }
 ];

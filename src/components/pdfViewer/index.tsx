@@ -23,6 +23,8 @@ import appNavigationController from '@components/appNavigationController';
 import {onBeforeAppWindowChange, setAppWindowTimeout} from '@helpers/appWindow';
 import {toastNew} from '@components/toast';
 import {isFocusWithinOrLost, refocusIfLost} from '@helpers/dom/focusTrap';
+import {P5dSlotHost} from '@/plugin/tweb/P5dSlotHost';
+import {resolvePdfViewerMenuButton, resolvePdfViewerToolbarButton} from '@/plugin/tweb/p5dIntegrations';
 
 const PAGE_COUNTER_TIMEOUT = 1500;
 const START_TIMEOUT = 15000;
@@ -523,6 +525,9 @@ export default function createPdfViewer(props: {
   const loadingId = createUniqueId();
   const downloadButton = Button('btn-primary btn-color-primary', {text: 'MediaViewer.Context.Download'});
   downloadButton.addEventListener('click', () => props.onDownload());
+  if(resolvePdfViewerToolbarButton('download', downloadButton, {viewer: 'pdf'}).hidden) {
+    downloadButton.classList.add('hide');
+  }
 
   const element = (
     <div class={styles.PdfViewer} onKeyDown={onViewerKeyDown}>
@@ -534,17 +539,33 @@ export default function createPdfViewer(props: {
           <span class={styles.SearchCount} role="status" aria-live="polite">
             {found() && (found().total ? I18n.format('Of', true, [found().current, found().total]) : I18n.format('NoResult', true))}
           </span>
-          <ButtonIconTsx
-            icon="up"
-            aria-label={I18n.format('Chat.Search.PreviousResult', true)}
-            disabled={!hasQuery() || found()?.total === 0}
-            onClick={() => findAgain(true)}
+          <P5dSlotHost
+            slot="pdfViewer.toolbar"
+            slotKey="findPrev"
+            hostComponent="pdfViewerToolbar"
+            context={() => ({viewer: 'pdf'})}
+            fallback={() => (
+              <ButtonIconTsx
+                icon="up"
+                aria-label={I18n.format('Chat.Search.PreviousResult', true)}
+                disabled={!hasQuery() || found()?.total === 0}
+                onClick={() => findAgain(true)}
+              />
+            )}
           />
-          <ButtonIconTsx
-            icon="down"
-            aria-label={I18n.format('Chat.Search.NextResult', true)}
-            disabled={!hasQuery() || found()?.total === 0}
-            onClick={() => findAgain(false)}
+          <P5dSlotHost
+            slot="pdfViewer.toolbar"
+            slotKey="findNext"
+            hostComponent="pdfViewerToolbar"
+            context={() => ({viewer: 'pdf'})}
+            fallback={() => (
+              <ButtonIconTsx
+                icon="down"
+                aria-label={I18n.format('Chat.Search.NextResult', true)}
+                disabled={!hasQuery() || found()?.total === 0}
+                onClick={() => findAgain(false)}
+              />
+            )}
           />
           </div>
         </div>
@@ -592,14 +613,17 @@ export default function createPdfViewer(props: {
 
   const isReadable = createMemo(() => state() !== 'error');
 
-  const zoomMenuButton: ButtonMenuItemOptionsVerifiable = {...scaleMenuButton({scale, onChange: zoom}), verify: isReadable};
+  const zoomMenuButton = resolvePdfViewerMenuButton<ButtonMenuItemOptionsVerifiable>('zoom', {
+    ...scaleMenuButton({scale, onChange: zoom}),
+    verify: isReadable
+  }, {viewer: 'pdf'});
   // out of a menu made while it could, the document failing as it opens: verify is asked as a menu is made only
-  createEffect(() => zoomMenuButton.element.classList.toggle('hide', !isReadable()));
-  const downloadMenuButton: ButtonMenuItemOptionsVerifiable = {
+  createEffect(() => zoomMenuButton.element?.classList.toggle('hide', !isReadable()));
+  const downloadMenuButton = resolvePdfViewerMenuButton<ButtonMenuItemOptionsVerifiable>('download', {
     icon: 'download',
     text: 'MediaViewer.Context.Download',
     onClick: () => props.onDownload()
-  };
+  }, {viewer: 'pdf'});
 
   return {element, toggleSearch, scale, zoom, focusDocument, isReadable, inSight, zoomMenuButton, downloadMenuButton};
 }

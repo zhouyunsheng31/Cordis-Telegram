@@ -47,6 +47,7 @@ import {
 } from '@components/groupCall/microphoneControl';
 import {copyTextToClipboard} from '@helpers/clipboard';
 import shareGroupCallInviteLink from '@components/call/shareInviteLink';
+import {P5dSlotHost} from '@/plugin/tweb/P5dSlotHost';
 import pickConferenceInvitees, {countConferenceOccupiedSlots} from '@components/groupCall/pickConferenceInvitees';
 import pickVideoChatInvitees from '@components/groupCall/pickVideoChatInvitees';
 import {getPendingInvitesExcludedFromPicker} from '@components/groupCall/pendingInvites';
@@ -559,16 +560,24 @@ export default function showGroupCallPopup() {
         role="toolbar"
         aria-label={i18n('ConferenceCall.Controls.Toolbar').textContent}
       >
-        <CallButton
-          class={className}
-          label="Call.Camera"
-          icon="videocamera_filled"
-          pressed={sharingVideo()}
-          // capture started before the canonical join and our participant update races negotiation or leaves a local-only indicator; an active share must stay stoppable if a transient update drops it
-          disabled={!mediaReady() && !rejoining() && !sharingVideo()}
-          // * an action from before the rejoin may wait on the transport that is gone for as long as it is gone
-          busy={videoBusy() && !rejoining()}
-          onClick={onVideoClick}
+        <P5dSlotHost
+          slot="groupCall.control"
+          slotKey="camera"
+          hostComponent="groupCallControl"
+          context={() => ({call: instance})}
+          fallback={() => (
+            <CallButton
+              class={className}
+              label="Call.Camera"
+              icon="videocamera_filled"
+              pressed={sharingVideo()}
+              // capture started before the canonical join and our participant update races negotiation or leaves a local-only indicator; an active share must stay stoppable if a transient update drops it
+              disabled={!mediaReady() && !rejoining() && !sharingVideo()}
+              // * an action from before the rejoin may wait on the transport that is gone for as long as it is gone
+              busy={videoBusy() && !rejoining()}
+              onClick={onVideoClick}
+            />
+          )}
         />
         {IS_SCREEN_SHARING_SUPPORTED && (
           <CallButton
@@ -582,29 +591,53 @@ export default function showGroupCallPopup() {
           />
         )}
         {/* the waves go under the button (onMount), over the neighbours' backgrounds */}
-        <CallButton
-          class={className}
-          label={microphoneLabel()}
-          containerClass={className + '-microphone'}
-          buttonClass={className + '-microphone-button'}
-          noRipple
-          onClick={throttle(() => onMuteClick(), 600, true)}
-          ref={(button) => btnMute = button}
-        >
-          {groupCallMicrophoneIcon.container}
-        </CallButton>
-        <CallButton
-          class={className}
-          label="CallSettings.Title"
-          icon="settings_filled"
-          onClick={onMoreClick}
+        <P5dSlotHost
+          slot="groupCall.control"
+          slotKey="mute"
+          hostComponent="groupCallControl"
+          context={() => ({call: instance})}
+          fallback={() => (
+            <CallButton
+              class={className}
+              label={microphoneLabel()}
+              containerClass={className + '-microphone'}
+              buttonClass={className + '-microphone-button'}
+              noRipple
+              onClick={throttle(() => onMuteClick(), 600, true)}
+              ref={(button) => btnMute = button}
+            >
+              {groupCallMicrophoneIcon.container}
+            </CallButton>
+          )}
         />
-        <CallButton
-          class={className}
-          label="VoiceChat.Leave"
-          icon="close"
-          color="red"
-          onClick={onLeaveClick}
+        <P5dSlotHost
+          slot="groupCall.control"
+          slotKey="settings"
+          hostComponent="groupCallControl"
+          context={() => ({call: instance})}
+          fallback={() => (
+            <CallButton
+              class={className}
+              label="CallSettings.Title"
+              icon="settings_filled"
+              onClick={onMoreClick}
+            />
+          )}
+        />
+        <P5dSlotHost
+          slot="groupCall.control"
+          slotKey="leave"
+          hostComponent="groupCallControl"
+          context={() => ({call: instance})}
+          fallback={() => (
+            <CallButton
+              class={className}
+              label="VoiceChat.Leave"
+              icon="close"
+              color="red"
+              onClick={onLeaveClick}
+            />
+          )}
         />
       </div>
     ) as HTMLDivElement;
@@ -696,10 +729,10 @@ export default function showGroupCallPopup() {
         updateBlobsVisibility();
       });
 
-      microphoneBlobs = new GroupCallMicrophoneBlobs(btnMute.offsetWidth / 2 || 27, () => {
+      microphoneBlobs = new GroupCallMicrophoneBlobs(btnMute?.offsetWidth ? btnMute.offsetWidth / 2 : 27, () => {
         return instance.isMicrophoneMuted ? 0 : instance.connections.main?.streamManager.getInputAudioLevel();
       });
-      btnMute.before(microphoneBlobs.canvas);
+      btnMute?.before(microphoneBlobs.canvas);
 
       movablePanel = new MovablePanel({
         listenerSetter,

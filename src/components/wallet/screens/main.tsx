@@ -40,6 +40,8 @@ import {putPreloader} from '@components/putPreloader';
 import {canShowWalletGramTooltip, showWalletGramTooltip, WalletGramTooltip} from '@components/wallet/gramTooltip';
 import styles from '@components/wallet/wallet.module.scss';
 import {hotReloadGuard} from '@lib/solidjs/hotReloadGuardProvider';
+import {P5dSlotHost} from '@/plugin/tweb/P5dSlotHost';
+import {applyWalletMenuSlots} from '@/plugin/tweb/p5dIntegrations';
 
 const DUST_NANOS = '1000000';
 const EARNINGS_MIN_NANOS = '10000000000';
@@ -88,7 +90,8 @@ export default function WalletMainScreen(props: {active: Accessor<boolean>}) {
     if(row) openWalletTransaction(wallet, row);
   };
 
-  const menuButtons = () => [{
+  const menuButtons = () => applyWalletMenuSlots([{
+    slotKey: 'currency',
     icon: 'cash_circle' as Icon,
     className: 'with-subtitle',
     get regularText() {
@@ -102,10 +105,12 @@ export default function WalletMainScreen(props: {active: Accessor<boolean>}) {
     },
     onClick: () => wallet.router.push('currency')
   }, {
+    slotKey: 'keys',
     icon: 'key' as Icon,
     text: 'WalletKeysAndBackup' as const,
     onClick: () => wallet.router.push('keys')
   }, {
+    slotKey: 'apps',
     icon: 'apps' as Icon,
     text: 'WalletConnectedApps' as const,
     onClick: () => wallet.router.push('apps'),
@@ -116,16 +121,18 @@ export default function WalletMainScreen(props: {active: Accessor<boolean>}) {
     onClick: () => store.session.vault.lock(),
     verify: () => store.session.vault.isUnlocked()
   }, {
+    slotKey: 'passcode',
     icon: 'shield' as Icon,
     text: 'Wallet.Menu.Passcode' as const,
     onClick: () => import('@components/wallet/vaultPrompts').then(({showWalletPasscodeSettings}) => showWalletPasscodeSettings(store.session.vault)),
     verify: async() => !!(await store.session.vault.getKind().catch((): undefined => undefined))
   }, {
+    slotKey: 'whatIsWallet',
     icon: 'info' as Icon,
     text: 'WalletWhatIsWallet' as const,
     separator: true,
     onClick: () => import('@components/wallet/howItWorks').then(({default: showWalletHowItWorksPopup}) => showWalletHowItWorksPopup())
-  }];
+  }], {store, wallet});
 
   const [hasApps, setHasApps] = createSignal(false);
   const onTonConnectSession = () => {
@@ -354,28 +361,44 @@ export default function WalletMainScreen(props: {active: Accessor<boolean>}) {
               />
 
               {/* * the footer's buttons, side by side under the card */}
-              <div class={styles.actions}>
-                <PopupElement.FooterButton langKey="WalletAddFunds" callback={() => {
-                  wallet.router.push('receive');
-                  return false;
-                }} />
-                <PopupElement.FooterButton langKey="WalletSend" preloader callback={async() => {
-                  if(await store.confirmFor() && await prepareWalletSendKey(wallet) && isCurrent()) wallet.router.push('recipient');
-                  return false;
-                }} />
-              </div>
+              <P5dSlotHost
+                slot="wallet.section"
+                slotKey="actions"
+                hostComponent="walletSection"
+                context={() => ({store, wallet})}
+                fallback={() => (
+                  <div class={styles.actions}>
+                    <PopupElement.FooterButton langKey="WalletAddFunds" callback={() => {
+                      wallet.router.push('receive');
+                      return false;
+                    }} />
+                    <PopupElement.FooterButton langKey="WalletSend" preloader callback={async() => {
+                      if(await store.confirmFor() && await prepareWalletSendKey(wallet) && isCurrent()) wallet.router.push('recipient');
+                      return false;
+                    }} />
+                  </div>
+                )}
+              />
 
               {/* * what wants attention, as settings rows: the row acts, the caption explains; they fade in and
                 * out as they come and go (iOS) */}
               <WalletFade>
-                <Show when={store.parked().wallets.length}>
-                  <Section>
-                    <Row clickable={() => wallet.router.push('conflict')}>
-                      <Row.Icon icon="key" />
-                      <Row.Title>{parkedText()}</Row.Title>
-                    </Row>
-                  </Section>
-                </Show>
+                <P5dSlotHost
+                  slot="wallet.section"
+                  slotKey="parked"
+                  hostComponent="walletSection"
+                  context={() => ({store, wallet})}
+                  fallback={() => (
+                    <Show when={store.parked().wallets.length}>
+                      <Section>
+                        <Row clickable={() => wallet.router.push('conflict')}>
+                          <Row.Icon icon="key" />
+                          <Row.Title>{parkedText()}</Row.Title>
+                        </Row>
+                      </Section>
+                    </Show>
+                  )}
+                />
               </WalletFade>
 
               <WalletFade>
@@ -390,14 +413,22 @@ export default function WalletMainScreen(props: {active: Accessor<boolean>}) {
               </WalletFade>
 
               <WalletFade>
-                <Show when={hasEarnings()}>
-                  <Section>
-                    <Row clickable={openEarnings}>
-                      <Row.Icon icon="gram_filled" />
-                      <Row.Title>{earningsText()}</Row.Title>
-                    </Row>
-                  </Section>
-                </Show>
+                <P5dSlotHost
+                  slot="wallet.section"
+                  slotKey="earnings"
+                  hostComponent="walletSection"
+                  context={() => ({store, wallet})}
+                  fallback={() => (
+                    <Show when={hasEarnings()}>
+                      <Section>
+                        <Row clickable={openEarnings}>
+                          <Row.Icon icon="gram_filled" />
+                          <Row.Title>{earningsText()}</Row.Title>
+                        </Row>
+                      </Section>
+                    </Show>
+                  )}
+                />
               </WalletFade>
 
               <WalletFade>

@@ -4,6 +4,7 @@ import type InputField from '@components/inputField';
 import MemberTagPreview from '@components/memberTag/memberTagPreview';
 import {cleanMemberTag, MemberTagRole} from '@appManagers/utils/chats/memberTag';
 import styles from '@components/memberTag/memberTagEditor.module.scss';
+import {P5dSlotHost} from '@/plugin/tweb/P5dSlotHost';
 
 type MemberTagFieldProps = {
   chatPeerId: PeerId,
@@ -31,8 +32,20 @@ export function MemberTagFieldPreview(props: MemberTagFieldProps & {class?: stri
 export default function MemberTagEditor(props: MemberTagFieldProps) {
   return (
     <div class={styles.editor}>
-      <MemberTagFieldPreview {...props} />
-      {props.inputField.container}
+      <P5dSlotHost
+        slot="memberTag.field"
+        slotKey="preview"
+        hostComponent="memberTagField"
+        context={() => ({chatPeerId: props.chatPeerId, peerId: props.peerId})}
+        fallback={() => <MemberTagFieldPreview {...props} />}
+      />
+      <P5dSlotHost
+        slot="memberTag.field"
+        slotKey="input"
+        hostComponent="memberTagField"
+        context={() => ({chatPeerId: props.chatPeerId, peerId: props.peerId})}
+        fallback={() => props.inputField.container as any}
+      />
     </div>
   );
 }

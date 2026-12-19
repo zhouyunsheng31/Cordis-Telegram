@@ -121,7 +121,7 @@ describe('P5b message render slots and plugins catalog', () => {
   test('defines 20 bubble slots plus message.parts/message.shell and boots all new plugins', async() => {
     const registry = new UISlotRegistry();
     const byName = Object.fromEntries(registry.listSlots().map((slot) => [slot.name, slot]));
-    expect(registry.listSlots()).toHaveLength(55);
+    expect(registry.listSlots()).toHaveLength(73);
     for(const spec of SLOT_SPECS) {
       const slot = byName[spec.slot];
       expect(slot, spec.slot).toBeTruthy();
