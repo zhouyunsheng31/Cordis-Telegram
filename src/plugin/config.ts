@@ -17,6 +17,7 @@
 import {getPluginUrlSelection} from './flags';
 import {DOMAIN_PLUGIN_IDS} from './plugins/domains/ids';
 import {FINE_DOMAIN_PLUGIN_IDS} from './plugins/domains/fineIds';
+import {P5E_DOMAIN_PLUGIN_IDS} from './plugins/domains/p5eIds';
 import {UI_PLUGIN_IDS} from './plugins/ui/ids';
 import {EXTRA_RENDERER_PLUGIN_IDS} from './plugins/renderers/ids';
 import type {PluginConfig, PluginConfigEntry} from './types';
@@ -40,6 +41,7 @@ export const DEFAULT_PLUGIN_CONFIG: PluginConfigEntry[] = [
   ...EXTRA_RENDERER_PLUGIN_IDS.map((id) => ({id, enabled: true, config: {}})),
   ...DOMAIN_PLUGIN_IDS.map((id) => ({id, enabled: true, config: {}})),
   ...FINE_DOMAIN_PLUGIN_IDS.map((id) => ({id, enabled: true, config: {}})),
+  ...P5E_DOMAIN_PLUGIN_IDS.map((id) => ({id, enabled: true, config: {}})),
   ...UI_PLUGIN_IDS.map((id) => ({id, enabled: true, config: {}}))
 ];
 

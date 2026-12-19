@@ -2,8 +2,8 @@
 
 > 仓库：`zhouyunsheng31/Cordis-Telegram`（原 `zhouyunsheng31/tweb`，fork 自 `morethanwords/tweb`，GPL-3.0）
 > 分支：`plugin-kernel`
-> 制定：2026-12-19（方妍定为 P5「完成插件化」；本文件为 P5 总计划，P5.1/P5a、P5.2/P5b、P5.3/P5c 与 P5.4/P5d 已落地）
-> 相关文档：`docs/plugin-architecture.md`（≈300 插件蓝图）、`docs/plugin-p5a-finer-plugins.md`（P5.1 交付）、`docs/plugin-p5c-ui-areas.md`（P5.3 交付）、`docs/plugin-p5d-ui-remaining.md`（P5.4 交付）、P0–P4b 各阶段文档
+> 制定：2026-12-19（方妍定为 P5「完成插件化」；本文件为 P5 总计划，**P5.1–P5.5 全部完成**：300 内置 active 插件 / 78 UI slot / 300 行全蓝图覆盖 0 警告；线上 Vercel 重新部署由主 agent 执行）
+> 相关文档：`docs/plugin-architecture.md`（≈300 插件蓝图）、`docs/plugin-p5a-finer-plugins.md`（P5.1 交付）、`docs/plugin-p5c-ui-areas.md`（P5.3 交付）、`docs/plugin-p5d-ui-remaining.md`（P5.4 交付）、`docs/plugin-p5-coverage.md`（全蓝图覆盖）、`docs/plugin-p5-external-sdk.md`（SDK/安全）、`docs/plugin-p5-shell-scan.md`（壳/残留扫描）、`docs/plugin-perf-report.md`（最终性能）、P0–P4b 各阶段文档
 
 ---
 
@@ -11,7 +11,24 @@
 
 **总目标：完成 Cordis-Telegram 的插件化**——把蓝图（`docs/plugin-architecture.md` §3：16 内核 + 114 领域服务 + 170 UI ≈ 300 插件）逐项落成可独立启停、可配置、可重载、失败可回落的真实 Cordis 插件；业务代码收缩为最小启动壳；外部插件 SDK/权限/安全完成验收；最终全量类型检查、构建、测试与真实浏览器 E2E 全绿并重新部署上线。
 
-**P5.4 完成时基线（2026-12-19）：**
+**P5.5 完成时最终基线（2026-12-19）：**
+
+| 指标 | 数值 |
+|---|---|
+| 内置 active 插件 | **300**（`app-bridge` 1 + 领域服务 62 + 消息渲染器 7 + UI **230**；P5.5 新增 16 服务 + 15 UI = 31） |
+| 领域服务 token | **62**（P1 9 + P3a 9 + P5.1 28 + P5.5 16；全部 trusted） |
+| UI slot | **78**（P2a 13 + P3b 7 + P5.1 7 + P5.2 22 + P5.3 6 + P5.4 18 + P5.5 5）；UI 插件 230 |
+| 消息渲染器插件 | **7**（markdown / latex / a2ui / code-highlight / instant-view / quote / placeholder） |
+| 全蓝图覆盖表 | `docs/plugin-p5-coverage.json` **300 行**（kernel 16 + domain 114 + UI 170）：implemented **176** / merged **117** / dropped **7**；`scripts/plugin-coverage.mjs --strict` **0 errors / 0 warnings**（每行文件证据存在、引用插件均为内置 active、78 slots / 62 tokens / 300 plugins 全部被覆盖行引用） |
+| 外部 SDK/安全 | `docs/plugin-p5-external-sdk.md`：2 个示例包可用；78 slot 审计表（20 legacy/P3b 映射开放，58 个 P5 新 slot 全部 `null` 默认拒绝；收窄旧 `bubble.*` 过宽映射）；新增 `pluginP5eSecurity` 4 条回归 |
+| 启动壳/残留扫描 | `docs/plugin-p5-shell-scan.md/json`：`src/plugin` 158 文件 / 31,876 行；壳文件 867 行（含 src/index.ts 663 行，超 500 预算，如实记录）；`src/plugin` 外业务/宿主 59.1 万行；345 组件文件直接 import `rootScope`（插件边界 0）；覆盖 35/280 组件目录 |
+| 性能 | `docs/plugin-perf-report.md`：build real 73.89s / user 104.93s / sys 13.39s / maxRSS 2.59GiB；dist 101.1MB / 1,277 文件（JS 23.24MB、map 60.56MB）；冷缓存 all FCP 1568ms / LCP 1752ms / 传输 2633.9KB / 解码 3117.3KB / heap 20.8MB / DOM 205 / 长任务 3 个 592ms / 宿主就绪 1225ms；off FCP 964 / LCP 1128 / 传输 1287.9 / 解码 1781.3 / heap 8.42 / DOM 164 / 长任务 2 个 172ms |
+| 测试 | 插件相关 **24** 个测试文件 **310/310** 通过（既有 21 文件 282 + P5e 19 + P5eUI 5 + P5eSecurity 4） |
+| 类型/构建/E2E | 全量 `tsc --noEmit` **0 error**；`vite build` 成功 + `check-bundle-mangling` 通过（460 chunks）；真实 Chromium E2E 通过（300 active / 78 slots / P5.5 5 slot 与 15 插件 / URL 过滤 P5.3/P5.4/P5.5 / `?plugins=0` / 0 page/console error），结果与截图更新在 `docs/plugin-p4b-e2e-results.json`、`docs/plugin-p4b-e2e-*.png` |
+| CI | `.github/workflows/plugin-ci.yml` 更新为 24 个测试文件 + `plugin-coverage.mjs --strict` + `plugin-shell-scan.mjs`（插件边界门禁）+ build/bundle check |
+| 上线 | **待主 agent 重新部署 Vercel**（本批按 brief 不做部署） |
+
+**P5.4 完成时基线（2026-12-19，历史）：**
 
 | 指标 | 数值 |
 |---|---|
@@ -236,7 +253,22 @@ P5.5 验收要求（建议用脚本统计，纳入 coverage/CI）：
 
 ---
 
+### P5.5 总验收与收口（已完成 ✅，2026-12-19）
+
+结果（2026-12-19 落地，详见 `docs/plugin-p5-coverage.md`、`docs/plugin-p5-external-sdk.md`、`docs/plugin-p5-shell-scan.md`、`docs/plugin-perf-report.md`）：
+
+- **向蓝图 ~300 收口（269 → 300 active）**：新增 `src/plugin/services/defs/p5e.ts` + `src/plugin/domains/p5e.ts` + `src/plugin/plugins/domains/p5e.ts` 共 **16 个 trusted 服务**（内核缺口 7：`svc.langpack`/`svc.themes`/`svc.storage-indexeddb`/`svc.storage-cache`/`svc.storage-runtime`/`svc.worker-port`/`svc.telemetry`；剩余领域 9：`svc.stories-viewer`/`svc.stories-albums`/`svc.stories-stealth`/`svc.group-calls`/`svc.rtmp`/`svc.premium`/`svc.stars-balance`/`svc.profiles`/`svc.boosts`；全部带真实缓存/TTL/去重/状态机/持久化/协议逻辑与 `p5e-domains` bundle）；新增 **5 个 keyed UI slot / 15 个 external 声明式 UI 插件**（`rtmp.action` 3、`wallet.header.button` 2、`foldersTabs.tab` 2、`stories.album.menu` 5、`chat.pinned.action` 3），真实接入 `rtmpData.tsx`、`wallet/parts.tsx`、`foldersTabs.tsx`、`stories/profileList.tsx`、`chat/pinnedMessage.tsx`，默认委托/禁用回落/`show:false` 隐藏；`docs/plugin-p5-coverage.md` 标 `merged`/`dropped` 写明理由（dropped 7：dev/preview sandbox 工具与 widgetSandbox 外部引擎库等）。
+- **全蓝图覆盖表与门禁**：`docs/plugin-p5-coverage.json` 补全为 **300 行**（kernel 16 + domain 114 + UI 170；每条含 layer/group/blueprintId/status/plugins/slots/services/files/evidence/note）；`scripts/plugin-coverage.mjs --strict` 增强为检查行数/分层/分组总数、plugin/slot/token 引用合法、每条文件存在、implemented 非 kernel 必须引用真实插件/slot/service、所有内置插件/slot/token 必须被引用、merged/dropped 必须有说明；当前 **0 errors / 0 warnings**（implemented 176 / merged 117 / dropped 7）。
+- **最小启动壳/业务残留扫描**：新增 `scripts/plugin-shell-scan.mjs` → `docs/plugin-p5-shell-scan.md/json`：`src/plugin` 158 文件 / 31,876 行；入口/启动壳文件 867 行（`src/index.ts` 663 + boot/index/runtime/hostLike；**超出 500 行预算，如实记录**）；`src/plugin` 外业务/宿主约 **591,563 行**（components 346,533、appManagers 60,308、helpers 33,498、其余 lib 108,934 等）；`src/components` 345 文件直接 import `rootScope`、0 文件 import `appManagers`（插件边界 `src/plugin/**` 0 直接引用）；35/280 组件目录有直接覆盖行。结论：**「业务代码只剩最小启动壳」未严格达成**，属褐地「宿主保留 + slot/service 插件化 + 回落」状态，客观差距写入报告与 CI 只强制插件边界门禁。
+- **External SDK/安全**：新增 `docs/plugin-p5-external-sdk.md`（SDK v1 稳定面/错误码、示例可用性、78 slot 权限审计表）；评审结论：P5.1–P5.5 新增 **58 个 slot 全部不开放**（`requiredPermissionForUISlot === null` 默认拒绝），并修复旧 `slot.startsWith('bubble.')` 过宽匹配为 P2a 7 个白名单（P5.2 新 `bubble.*` 全部回归 null）；确认无外部包绕路（trust 字段/native runtime/trusted 注入/未映射 slot 投稿全部拒绝）；新增 `src/tests/pluginP5eSecurity.test.ts` 4 条回归；2 个示例包（word-count/message-card）保持可用。同步更新 `docs/plugin-p4b-ecosystem.md` 与 `examples/external-plugins/README.md`。
+- **性能/部署报告**：新增 `scripts/plugin-perf-bench.mjs` + `docs/plugin-perf-report.md`（+ `docs/plugin-p5-perf-runtime.json`）：仓库 789MB（src 70MB / public 138MB / node_modules 400MB / .git 75MB / dist 100MB）；构建 `/usr/bin/time -v` real **73.89s** / user 104.93s / sys 13.39s / maxRSS **2,711,220KB**（2GB swap）；dist **101.1MB / 1,277 文件**（JS 23.24MB、map 60.56MB）；冷缓存 3 次中位数 all vs off vs subset 全指标见表（all：FCP 1568 / LCP 1752ms / transfer 2633.9KB / decode 3117.3KB / heap 20.8MB / DOM 205 / long tasks 3 个 592ms / hostReady 1225ms；off：964 / 1128 / 1287.9 / 1781.3 / 8.42 / 164 / 2 个 172ms；subset 294 插件与 all 体积相同，仅 heap -0.85MB、long tasks -1）。
+- **全量验证/收尾**：新增 `pluginP5e` 19 + `pluginP5eUI` 5 + `pluginP5eSecurity` 4 = 28 条测试，插件相关 **24 文件 310/310** 通过；同步更新既有测试的 slot 数（73→78）、内置 ID 清单（269→300）、版本/计划断言；全量 `tsc --noEmit` **0 error**；`vite build` 成功 + bundle check 通过（460 chunks，构建后恢复 generated.ts）；真实 Chromium E2E 更新为 300 active / 78 slots / 5 个 P5.5 slot / P5e URL 禁用（300→295）/ 0 page/console error；CI 更新加入新测试、全量覆盖 `--strict` 与 shell-scan 门禁；README/architecture/plan/coverage 同步。
+- **交接**：pushed 到 fork `plugin-kernel`（commit 见汇报）；**未重新部署 Vercel**（按 brief 由主 agent 后续部署线上并冒烟）。
+
+---
+
 ## 5. 建议下一批优先级（P5.4，P5.3 完成后更新）
+
 
 1. **P5.4（本批）已完成**（2026-12-19）：18 个 keyed slot + 72 个 UI 区域插件（媒体编辑器 9、PDF 4、故事菜单 6、通话 6、群通话 4、钱包 8、mediaPeek 4、锁屏 2、成员标签 2、文件夹标签 2、聊天提示 3、论坛菜单 4、新闻 5、Premium 2、资料页 3、富消息顶栏 3、新增弹窗主体 5），active 269 / slot 73，详见 `docs/plugin-p5d-ui-remaining.md`。P5.5 可继续：stories 发布/编辑器/ring、rtmp、wallet 子屏幕/stars 页面/stargifts、premium 轮播、communities 管理、foldersTabs/archive、wrappers、chat 提示条、dev sandbox 与全蓝图覆盖补全。
 2. **领域服务剩余高价值组**（可并行）：消息子域（ids/scheduled/forwards/pins/media）、文件子域（webdocs/webpages/avatars/transcription/music）、聊天管理（participants/invites/usernames）、group-calls/rtmp、langpack/themes、ai.tones/dictation、profiles/business/widgets、storages.indexeddb/cache、api/network（先纯封装可测部分，信令留后）。

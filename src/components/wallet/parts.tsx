@@ -33,6 +33,7 @@ import {Skeleton} from '@components/skeleton';
 import {getAccountSession, isSessionLeaving} from '@lib/accounts/getCurrentAccount';
 import noop from '@helpers/noop';
 import styles from '@components/wallet/wallet.module.scss';
+import {P5dSlotHost} from '@/plugin/tweb/P5dSlotHost';
 
 export function WalletHeader(props: {
   title?: LangPackKey,
@@ -43,16 +44,24 @@ export function WalletHeader(props: {
   const wallet = useWallet();
   return (
     <div class="popup-header">
-      <button
-        type="button"
-        class="btn-icon popup-close"
-        aria-label={I18n.format(props.back ? 'AccDescr.Back' : 'Close', true)}
-        onClick={() => props.back ? wallet.router.pop() : wallet.close()}
-      >
-        <Show when={props.back} fallback={<IconTsx icon="close" />}>
-          <div class="animated-close-icon state-back" />
-        </Show>
-      </button>
+      <P5dSlotHost
+        slot="wallet.header.button"
+        slotKey={props.back ? 'back' : 'close'}
+        hostComponent="walletHeaderButton"
+        context={() => ({back: !!props.back})}
+        fallback={() => (
+          <button
+            type="button"
+            class="btn-icon popup-close"
+            aria-label={I18n.format(props.back ? 'AccDescr.Back' : 'Close', true)}
+            onClick={() => props.back ? wallet.router.pop() : wallet.close()}
+          >
+            <Show when={props.back} fallback={<IconTsx icon="close" />}>
+              <div class="animated-close-icon state-back" />
+            </Show>
+          </button>
+        )}
+      />
       <div class="popup-title" dir="auto">{props.titleElement ?? (props.title && i18n(props.title))}</div>
       {props.children}
     </div>

@@ -1,51 +1,2731 @@
 {
-  "version": 1,
-  "scope": "P5.2 message render pipeline slice + P5.3 UI area slice + P5.4 remaining UI regions slice (stories/call/groupCall/wallet/mediaEditor/pdfViewer/mediaPeek/passcodeLock/memberTag/folderTags/chatTips/forumTab/news/premium/profile/richMessageInput/popup bodies)",
+  "version": 2,
+  "scope": "Full P5 blueprint coverage (kernel 16 + domain services 114 + UI 170 = 300 rows) with P5.5 completion (active 300 plugins: 1 app-bridge + 62 services + 7 renderers + 230 UI; 78 UI slots)",
+  "summary": {
+    "blueprintTotal": 300,
+    "kernel": 16,
+    "domain": 114,
+    "ui": 170
+  },
   "groups": {
+    "kernel": {
+      "total": 16
+    },
+    "domain.api": {
+      "total": 11
+    },
+    "domain.account": {
+      "total": 9
+    },
+    "domain.messages": {
+      "total": 16
+    },
+    "domain.chats": {
+      "total": 7
+    },
+    "domain.users": {
+      "total": 10
+    },
+    "domain.stories": {
+      "total": 5
+    },
+    "domain.files": {
+      "total": 12
+    },
+    "domain.stickers": {
+      "total": 6
+    },
+    "domain.calls": {
+      "total": 7
+    },
+    "domain.notifications": {
+      "total": 3
+    },
+    "domain.settings": {
+      "total": 6
+    },
+    "domain.payments": {
+      "total": 8
+    },
+    "domain.ai": {
+      "total": 3
+    },
+    "domain.dialogs": {
+      "total": 6
+    },
+    "domain.helpers": {
+      "total": 5
+    },
+    "ui.shell": {
+      "total": 8
+    },
     "ui.chat": {
       "total": 24
     },
-    "renderer": {
+    "ui.renderer": {
       "total": 12
     },
-    "p5b-extra": {
+    "ui.composer": {
+      "total": 14
+    },
+    "ui.sidebar-left": {
+      "total": 12
+    },
+    "ui.sidebar-right": {
+      "total": 12
+    },
+    "ui.popups": {
+      "total": 24
+    },
+    "ui.media": {
       "total": 10
     },
-    "p5c-ui": {
+    "ui.stories": {
+      "total": 6
+    },
+    "ui.calls": {
+      "total": 6
+    },
+    "ui.settings": {
+      "total": 9
+    },
+    "ui.emoticons": {
+      "total": 5
+    },
+    "ui.foldersForum": {
+      "total": 6
+    },
+    "ui.theme": {
+      "total": 4
+    },
+    "ui.wallet": {
       "total": 8
     },
-    "p5d-ui": {
-      "total": 19
+    "ui.widgets": {
+      "total": 6
+    },
+    "ui.dev": {
+      "total": 4
     }
   },
   "rows": [
     {
-      "blueprintId": "ui.chat.view",
-      "group": "ui.chat",
+      "blueprintId": "core.plugin-host",
+      "layer": "kernel",
+      "group": "kernel",
+      "status": "implemented",
+      "plugins": [],
+      "slots": [],
+      "services": [],
+      "files": [
+        "src/plugin/host.ts",
+        "src/plugin/boot.ts"
+      ],
+      "evidence": "kernel built-in (not a separate active plugin); src/plugin/host.ts",
+      "note": "Cordis 4 宿主内建：插件注册/校验、fiber 生命周期与启动。"
+    },
+    {
+      "blueprintId": "core.services",
+      "layer": "kernel",
+      "group": "kernel",
+      "status": "implemented",
+      "plugins": [],
+      "slots": [],
+      "services": [],
+      "files": [
+        "src/plugin/host.ts",
+        "src/plugin/visibility.ts"
+      ],
+      "evidence": "kernel built-in; src/plugin/visibility.ts",
+      "note": "Cordis provide/inject/get 与可见性三层（internal/trusted/external）。"
+    },
+    {
+      "blueprintId": "core.events",
+      "layer": "kernel",
+      "group": "kernel",
+      "status": "implemented",
+      "plugins": [],
+      "slots": [],
+      "services": [],
+      "files": [
+        "src/plugin/events.ts",
+        "src/plugin/host.ts"
+      ],
+      "evidence": "kernel built-in; src/plugin/events.ts",
+      "note": "emit/bail/serial/waterfall 与三域事件类型。"
+    },
+    {
+      "blueprintId": "core.config",
+      "layer": "kernel",
+      "group": "kernel",
+      "status": "implemented",
+      "plugins": [],
+      "slots": [],
+      "services": [],
+      "files": [
+        "src/plugin/config.ts",
+        "src/plugin/plan.ts"
+      ],
+      "evidence": "kernel built-in; src/plugin/config.ts, plan.ts",
+      "note": "配置树五层合并、profile/bundle/patch 与 ?plugins= 过滤。"
+    },
+    {
+      "blueprintId": "core.flags",
+      "layer": "kernel",
+      "group": "kernel",
+      "status": "implemented",
+      "plugins": [],
+      "slots": [],
+      "services": [],
+      "files": [
+        "src/plugin/flags.ts"
+      ],
+      "evidence": "kernel built-in; src/plugin/flags.ts",
+      "note": "?plugins=0/白名单/排除语法与 Modes 集成。"
+    },
+    {
+      "blueprintId": "core.plugin-loader",
+      "layer": "kernel",
+      "group": "kernel",
+      "status": "implemented",
+      "plugins": [],
+      "slots": [],
+      "services": [],
+      "files": [
+        "src/plugin/host.ts",
+        "src/plugin/plugins/index.ts"
+      ],
+      "evidence": "kernel built-in; src/plugin/plugins/index.ts",
+      "note": "内置清单装载、manifest 校验、外部包注册。"
+    },
+    {
+      "blueprintId": "core.debug-api",
+      "layer": "kernel",
+      "group": "kernel",
+      "status": "implemented",
+      "plugins": [],
+      "slots": [],
+      "services": [],
+      "files": [
+        "src/plugin/host.ts"
+      ],
+      "evidence": "kernel built-in; src/plugin/host.ts",
+      "note": "window.__twebPlugins list/inspect/enable/disable/reload/config/logs/fallback。"
+    },
+    {
+      "blueprintId": "core.message-renderers",
+      "layer": "kernel",
+      "group": "kernel",
+      "status": "implemented",
+      "plugins": [
+        "markdown",
+        "latex",
+        "a2ui",
+        "renderer.code-highlight",
+        "renderer.instant-view",
+        "renderer.quote",
+        "renderer.placeholder"
+      ],
+      "slots": [],
+      "services": [
+        "messageRenderers"
+      ],
+      "files": [
+        "src/plugin/services/messageRenderers.ts",
+        "src/plugin/plugins/renderers/index.ts"
+      ],
+      "evidence": "src/tests/pluginKernel.test.tsx, pluginP5bRenderers.test.ts",
+      "note": "消息渲染器注册表/选择/回落内建；7 个渲染器插件消费。"
+    },
+    {
+      "blueprintId": "core.app-bridge",
+      "layer": "kernel",
+      "group": "kernel",
+      "status": "implemented",
+      "plugins": [
+        "app-bridge"
+      ],
+      "slots": [],
+      "services": [
+        "app.rootScope",
+        "app.managers",
+        "app.events",
+        "app.lang"
+      ],
+      "files": [
+        "src/plugin/services/appBridge.ts",
+        "src/plugin/plugins/services/index.ts"
+      ],
+      "evidence": "src/tests/pluginServices.test.tsx",
+      "note": "legacy rootScope/managers 懒代理桥，兼容别名保留。"
+    },
+    {
+      "blueprintId": "core.i18n",
+      "layer": "kernel",
+      "group": "kernel",
+      "status": "implemented",
+      "plugins": [
+        "svc.langpack"
+      ],
+      "slots": [],
+      "services": [
+        "lang.pack"
+      ],
+      "files": [
+        "src/plugin/services/defs/p5e.ts",
+        "src/plugin/domains/p5e.ts"
+      ],
+      "evidence": "src/tests/pluginP5e.test.ts",
+      "note": "P5.5 新增 svc.langpack（lang.pack）：语言/语言包/字符串缓存、去重与语言列表。"
+    },
+    {
+      "blueprintId": "core.theme-tokens",
+      "layer": "kernel",
+      "group": "kernel",
+      "status": "implemented",
+      "plugins": [
+        "svc.themes",
+        "ui.theme.tokens"
+      ],
+      "slots": [
+        "theme.tokens"
+      ],
+      "services": [
+        "theme.core"
+      ],
+      "files": [
+        "src/plugin/domains/p5e.ts",
+        "src/plugin/plugins/ui/theme.ts",
+        "src/helpers/themeController.ts"
+      ],
+      "evidence": "src/tests/pluginP5e.test.ts, pluginUI.test.tsx",
+      "note": "P5.5 新增 svc.themes（theme.core）主题/壁纸与夜间判定；ui.theme.tokens 扩展 CSS 变量。"
+    },
+    {
+      "blueprintId": "core.storage",
+      "layer": "kernel",
+      "group": "kernel",
+      "status": "implemented",
+      "plugins": [
+        "svc.storage",
+        "svc.storage-indexeddb",
+        "svc.storage-cache",
+        "svc.storage-runtime"
+      ],
+      "slots": [],
+      "services": [
+        "app.storage",
+        "storage.indexeddb",
+        "storage.cache",
+        "storage.runtime"
+      ],
+      "files": [
+        "src/plugin/services/defs/p5e.ts",
+        "src/plugin/domains/p5e.ts",
+        "src/plugin/plugins/services/storage.ts"
+      ],
+      "evidence": "src/tests/pluginP5e.test.ts",
+      "note": "P5.5 补齐 IndexedDB(TTL/降级内存)/CacheStorage(TTL)/运行时命名空间 KV。"
+    },
+    {
+      "blueprintId": "core.worker-bridge",
+      "layer": "kernel",
+      "group": "kernel",
+      "status": "implemented",
+      "plugins": [
+        "svc.worker-port"
+      ],
+      "slots": [],
+      "services": [
+        "worker.port"
+      ],
+      "files": [
+        "src/plugin/services/defs/p5e.ts",
+        "src/plugin/domains/p5e.ts"
+      ],
+      "evidence": "src/tests/pluginP5e.test.ts",
+      "note": "P5.5 新增 svc.worker-port（worker.port）：MessagePort 连接、请求/响应超时、handler 与清理。"
+    },
+    {
+      "blueprintId": "core.telemetry-logging",
+      "layer": "kernel",
+      "group": "kernel",
+      "status": "implemented",
+      "plugins": [
+        "svc.telemetry"
+      ],
+      "slots": [],
+      "services": [
+        "telemetry.log"
+      ],
+      "files": [
+        "src/plugin/services/defs/p5e.ts",
+        "src/plugin/domains/p5e.ts"
+      ],
+      "evidence": "src/tests/pluginP5e.test.ts",
+      "note": "P5.5 新增 svc.telemetry（telemetry.log）：环形日志/级别/计数器/计时/订阅。"
+    },
+    {
+      "blueprintId": "core.hot-reload-devtools",
+      "layer": "kernel",
+      "group": "kernel",
+      "status": "merged",
+      "plugins": [
+        "ui.settings.pluginCenter"
+      ],
+      "slots": [],
+      "services": [],
+      "files": [
+        "src/plugin/tweb/PluginCenter.tsx",
+        "src/plugin/tweb/pluginCenterModel.ts"
+      ],
+      "evidence": "src/tests/pluginP3b.test.tsx",
+      "note": "合并：开发热重载沿用 Vite import.meta.hot；插件检查器/重载并入插件中心 ui.settings.pluginCenter 与调试 API，无独立 dev 插件。"
+    },
+    {
+      "blueprintId": "core.permissions-sandbox",
+      "layer": "kernel",
+      "group": "kernel",
+      "status": "implemented",
+      "plugins": [],
+      "slots": [],
+      "services": [],
+      "files": [
+        "src/plugin/runtime/external/runtime.ts",
+        "src/plugin/ecosystem/signature.ts",
+        "src/plugin/ecosystem/staticIndex.ts",
+        "src/plugin/sdk/external/permissions.ts"
+      ],
+      "evidence": "src/tests/pluginExternalSdk.test.ts, pluginExternalRuntime.test.tsx, pluginP4b.test.tsx",
+      "note": "P2b/P4b 内建：QuickJS Worker 沙箱、Capability Broker、默认拒绝权限、Ed25519/SHA-256 验签与静态索引。"
+    },
+    {
+      "blueprintId": "domain.api.core",
+      "layer": "domain",
+      "group": "domain.api",
+      "status": "implemented",
+      "plugins": [
+        "svc.network"
+      ],
+      "slots": [],
+      "services": [
+        "app.network"
+      ],
+      "files": [
+        "src/plugin/services/defs/network.ts",
+        "src/plugin/services/appBridge.ts"
+      ],
+      "evidence": "合并到 svc.network（app.network invokeApi 门面）与 app-bridge：apiManager 核心调用经懒代理/服务桥消费，无独立 token。",
+      "note": "实现：P1 svc.network（app.network）提供连接状态/在线检测/invokeApi 门面；apiManager 走该门面。"
+    },
+    {
+      "blueprintId": "domain.api.methods",
+      "layer": "domain",
+      "group": "domain.api",
       "status": "merged",
       "plugins": [],
+      "slots": [],
+      "services": [
+        "app.network"
+      ],
+      "files": [
+        "src/plugin/services/defs/network.ts",
+        "src/plugin/plugins/services/network.ts"
+      ],
+      "evidence": "合并到 svc.network：apiManagerMethods 方法经 app.network.invokeApi 转发。",
+      "note": "合并到 svc.network：apiManagerMethods 方法经 app.network.invokeApi 转发。"
+    },
+    {
+      "blueprintId": "domain.api.updates",
+      "layer": "domain",
+      "group": "domain.api",
+      "status": "merged",
+      "plugins": [],
+      "slots": [],
+      "services": [
+        "app.network"
+      ],
+      "files": [
+        "src/plugin/services/defs/network.ts",
+        "src/plugin/services/appBridge.ts"
+      ],
+      "evidence": "合并到 svc.network/svc.messages：apiUpdatesManager 仍由 manager 单例持有，经 app-bridge 懒代理可达。",
+      "note": "合并到 svc.network/svc.messages：apiUpdatesManager 仍由 manager 单例持有，经 app-bridge 懒代理可达。"
+    },
+    {
+      "blueprintId": "domain.net.transport",
+      "layer": "domain",
+      "group": "domain.api",
+      "status": "merged",
+      "plugins": [],
+      "slots": [],
+      "services": [
+        "app.network"
+      ],
+      "files": [
+        "src/plugin/plugins/services/network.ts"
+      ],
+      "evidence": "合并到 svc.network：连接状态/在线检测/invokeApi 由 app.network 提供。",
+      "note": "合并到 svc.network：连接状态/在线检测/invokeApi 由 app.network 提供。"
+    },
+    {
+      "blueprintId": "domain.net.dc-config",
+      "layer": "domain",
+      "group": "domain.api",
+      "status": "merged",
+      "plugins": [],
+      "slots": [],
+      "services": [
+        "app.network"
+      ],
+      "files": [
+        "src/lib/appManagers/networkerFactory.ts"
+      ],
+      "evidence": "合并到 svc.network：DC 配置留在 networkerFactory/helpers，由 network 门面间接使用。",
+      "note": "合并到 svc.network：DC 配置留在 networkerFactory/helpers，由 network 门面间接使用。"
+    },
+    {
+      "blueprintId": "domain.net.time",
+      "layer": "domain",
+      "group": "domain.api",
+      "status": "merged",
+      "plugins": [],
+      "slots": [],
+      "services": [
+        "app.network"
+      ],
+      "files": [
+        "src/helpers/date.ts"
+      ],
+      "evidence": "合并到 svc.network/svc.text-utils：时间偏移/格式化辅助保留 helpers，无独立插件。",
+      "note": "合并到 svc.network/svc.text-utils：时间偏移/格式化辅助保留 helpers，无独立插件。"
+    },
+    {
+      "blueprintId": "domain.auth.authorizer",
+      "layer": "domain",
+      "group": "domain.api",
+      "status": "merged",
+      "plugins": [
+        "svc.account"
+      ],
+      "slots": [],
+      "services": [
+        "app.account"
+      ],
+      "files": [
+        "src/plugin/plugins/services/account.ts"
+      ],
+      "evidence": "合并到 svc.account：授权/登录态由 appAccountManager 服务桥承接。",
+      "note": "合并到 svc.account：授权/登录态由 appAccountManager 服务桥承接。"
+    },
+    {
+      "blueprintId": "domain.crypto.password",
+      "layer": "domain",
+      "group": "domain.api",
+      "status": "merged",
+      "plugins": [
+        "svc.account"
+      ],
+      "slots": [],
+      "services": [
+        "app.account"
+      ],
+      "files": [
+        "src/lib/appManagers/passwordManager.ts"
+      ],
+      "evidence": "合并到 svc.account/svc.state：passwordManager 经懒代理可达，无独立 token。",
+      "note": "合并到 svc.account/svc.state：passwordManager 经懒代理可达，无独立 token。"
+    },
+    {
+      "blueprintId": "domain.crypto.worker",
+      "layer": "domain",
+      "group": "domain.api",
+      "status": "merged",
+      "plugins": [
+        "svc.worker-port"
+      ],
+      "slots": [],
+      "services": [
+        "worker.port"
+      ],
+      "files": [
+        "src/plugin/domains/p5e.ts"
+      ],
+      "evidence": "合并到 svc.worker-port：crypto worker 端口协议由 worker.port 服务通用承载。",
+      "note": "合并到 svc.worker-port：crypto worker 端口协议由 worker.port 服务通用承载。"
+    },
+    {
+      "blueprintId": "domain.files.transfer",
+      "layer": "domain",
+      "group": "domain.api",
+      "status": "merged",
+      "plugins": [
+        "svc.files",
+        "svc.downloads",
+        "svc.uploads"
+      ],
+      "slots": [],
+      "services": [
+        "app.files",
+        "file.downloads",
+        "file.uploads"
+      ],
+      "files": [
+        "src/plugin/domains/fine/files.ts"
+      ],
+      "evidence": "合并到 svc.files + svc.downloads + svc.uploads：文件传输拆为下载/上传队列服务。",
+      "note": "合并到 svc.files + svc.downloads + svc.uploads：文件传输拆为下载/上传队列服务。"
+    },
+    {
+      "blueprintId": "domain.worker.port",
+      "layer": "domain",
+      "group": "domain.api",
+      "status": "implemented",
+      "plugins": [
+        "svc.worker-port"
+      ],
+      "slots": [],
+      "services": [
+        "worker.port"
+      ],
+      "files": [
+        "src/plugin/services/defs/p5e.ts",
+        "src/plugin/domains/p5e.ts",
+        "src/plugin/plugins/domains/p5e.ts"
+      ],
+      "evidence": "实现：svc.worker-port（worker.port）请求/响应协议、超时与处理器注册。",
+      "note": "实现：svc.worker-port（worker.port）请求/响应协议、超时与处理器注册。"
+    },
+    {
+      "blueprintId": "domain.account.core",
+      "layer": "domain",
+      "group": "domain.account",
+      "status": "implemented",
+      "plugins": [
+        "svc.account"
+      ],
+      "slots": [],
+      "services": [
+        "app.account"
+      ],
+      "files": [
+        "src/plugin/plugins/services/account.ts"
+      ],
+      "evidence": "实现：P1 svc.account（app.account）账户信息/授权门面。",
+      "note": "实现：P1 svc.account（app.account）账户信息/授权门面。"
+    },
+    {
+      "blueprintId": "domain.account.slots",
+      "layer": "domain",
+      "group": "domain.account",
+      "status": "merged",
+      "plugins": [
+        "svc.account"
+      ],
+      "slots": [],
+      "services": [
+        "app.account"
+      ],
+      "files": [
+        "src/plugin/plugins/services/account.ts"
+      ],
+      "evidence": "合并到 svc.account：多账号 slots 仍由 accountController/manager 管理，服务门面可达。",
+      "note": "合并到 svc.account：多账号 slots 仍由 accountController/manager 管理，服务门面可达。"
+    },
+    {
+      "blueprintId": "domain.auth.login",
+      "layer": "domain",
+      "group": "domain.account",
+      "status": "merged",
+      "plugins": [
+        "svc.account"
+      ],
+      "slots": [],
+      "services": [
+        "app.account"
+      ],
+      "files": [
+        "src/lib/appManagers/appAccountManager.ts"
+      ],
+      "evidence": "合并到 svc.account：登录流程经 accountManager 服务桥调用。",
+      "note": "合并到 svc.account：登录流程经 accountManager 服务桥调用。"
+    },
+    {
+      "blueprintId": "domain.auth.seamless",
+      "layer": "domain",
+      "group": "domain.account",
+      "status": "merged",
+      "plugins": [
+        "svc.account"
+      ],
+      "slots": [],
+      "services": [
+        "app.account"
+      ],
+      "files": [
+        "src/lib/appManagers/appSeamlessLoginManager.ts"
+      ],
+      "evidence": "合并到 svc.account/app-bridge：seamless 登录 manager 保留，无独立插件。",
+      "note": "合并到 svc.account/app-bridge：seamless 登录 manager 保留，无独立插件。"
+    },
+    {
+      "blueprintId": "domain.passcode",
+      "layer": "domain",
+      "group": "domain.account",
+      "status": "merged",
+      "plugins": [
+        "svc.account",
+        "svc.storage-runtime"
+      ],
+      "slots": [],
+      "services": [
+        "app.account",
+        "storage.runtime"
+      ],
+      "files": [
+        "src/lib/passcode/keyStore.ts",
+        "src/plugin/domains/p5e.ts"
+      ],
+      "evidence": "合并到 svc.account + svc.storage-runtime：passcode 密钥存储/状态仍由 passcode helpers 与加密存储层承载。",
+      "note": "合并到 svc.account + svc.storage-runtime：passcode 密钥存储/状态仍由 passcode helpers 与加密存储层承载。"
+    },
+    {
+      "blueprintId": "domain.state.app",
+      "layer": "domain",
+      "group": "domain.account",
+      "status": "implemented",
+      "plugins": [
+        "svc.state"
+      ],
+      "slots": [],
+      "services": [
+        "app.state"
+      ],
+      "files": [
+        "src/plugin/plugins/services/state.ts"
+      ],
+      "evidence": "实现：P1 svc.state（app.state）状态读写门面。",
+      "note": "实现：P1 svc.state（app.state）状态读写门面。"
+    },
+    {
+      "blueprintId": "domain.tabs",
+      "layer": "domain",
+      "group": "domain.account",
+      "status": "merged",
+      "plugins": [
+        "svc.state",
+        "app-bridge"
+      ],
+      "slots": [],
+      "services": [
+        "app.state"
+      ],
+      "files": [
+        "src/lib/appManagers/appTabsManager.ts"
+      ],
+      "evidence": "合并到 svc.state/app-bridge：Tabs manager 保留单例，经懒代理可达。",
+      "note": "合并到 svc.state/app-bridge：Tabs manager 保留单例，经懒代理可达。"
+    },
+    {
+      "blueprintId": "domain.storages",
+      "layer": "domain",
+      "group": "domain.account",
+      "status": "implemented",
+      "plugins": [
+        "svc.storage",
+        "svc.storage-indexeddb",
+        "svc.storage-cache",
+        "svc.storage-runtime"
+      ],
+      "slots": [],
+      "services": [
+        "app.storage",
+        "storage.indexeddb",
+        "storage.cache",
+        "storage.runtime"
+      ],
+      "files": [
+        "src/plugin/domains/p5e.ts"
+      ],
+      "evidence": "实现：app.storage + P5.5 IndexedDB/Cache/Runtime 三种存储服务。",
+      "note": "实现：app.storage + P5.5 IndexedDB/Cache/Runtime 三种存储服务。"
+    },
+    {
+      "blueprintId": "domain.managers.factory",
+      "layer": "domain",
+      "group": "domain.account",
+      "status": "merged",
+      "plugins": [
+        "app-bridge"
+      ],
+      "slots": [],
+      "services": [
+        "app.managers"
+      ],
+      "files": [
+        "src/plugin/services/appBridge.ts"
+      ],
+      "evidence": "合并到 app-bridge：managers 工厂经 app.managers 懒代理统一暴露。",
+      "note": "合并到 app-bridge：managers 工厂经 app.managers 懒代理统一暴露。"
+    },
+    {
+      "blueprintId": "domain.messages.core",
+      "layer": "domain",
+      "group": "domain.messages",
+      "status": "implemented",
+      "plugins": [
+        "svc.messages"
+      ],
+      "slots": [],
+      "services": [
+        "app.messages"
+      ],
+      "files": [
+        "src/plugin/plugins/services/messages.ts"
+      ],
+      "evidence": "实现：P1 svc.messages（app.messages）消息发送/读取门面。",
+      "note": "实现：P1 svc.messages（app.messages）消息发送/读取门面。"
+    },
+    {
+      "blueprintId": "domain.messages.ids",
+      "layer": "domain",
+      "group": "domain.messages",
+      "status": "merged",
+      "plugins": [
+        "svc.message-utils"
+      ],
+      "slots": [],
+      "services": [
+        "msg.utils"
+      ],
+      "files": [
+        "src/plugin/domains/fine/messages.ts"
+      ],
+      "evidence": "合并到 svc.message-utils：fullMid/splitFullMid/isTempId/isLocalMessage 等消息 ID 工具已入 msg.utils。",
+      "note": "合并到 svc.message-utils：fullMid/splitFullMid/isTempId/isLocalMessage 等消息 ID 工具已入 msg.utils。"
+    },
+    {
+      "blueprintId": "domain.messages.drafts",
+      "layer": "domain",
+      "group": "domain.messages",
+      "status": "implemented",
+      "plugins": [
+        "svc.drafts"
+      ],
+      "slots": [],
+      "services": [
+        "msg.drafts"
+      ],
+      "files": [
+        "src/plugin/plugins/domains/drafts.ts"
+      ],
+      "evidence": "实现：P3a svc.drafts（msg.drafts）草稿相等/缓存/持久化。",
+      "note": "实现：P3a svc.drafts（msg.drafts）草稿相等/缓存/持久化。"
+    },
+    {
+      "blueprintId": "domain.messages.reactions",
+      "layer": "domain",
+      "group": "domain.messages",
+      "status": "implemented",
+      "plugins": [
+        "svc.reactions"
+      ],
+      "slots": [],
+      "services": [
+        "msg.reactions"
+      ],
+      "files": [
+        "src/plugin/domains/fine/messages.ts"
+      ],
+      "evidence": "实现：svc.reactions（msg.reactions）回应创建/相等/上限/持久化。",
+      "note": "实现：svc.reactions（msg.reactions）回应创建/相等/上限/持久化。"
+    },
+    {
+      "blueprintId": "domain.messages.polls",
+      "layer": "domain",
+      "group": "domain.messages",
+      "status": "implemented",
+      "plugins": [
+        "svc.polls"
+      ],
+      "slots": [],
+      "services": [
+        "msg.polls"
+      ],
+      "files": [
+        "src/plugin/domains/fine/messages.ts"
+      ],
+      "evidence": "实现：svc.polls（msg.polls）投票规则/结果/限制。",
+      "note": "实现：svc.polls（msg.polls）投票规则/结果/限制。"
+    },
+    {
+      "blueprintId": "domain.messages.translations",
+      "layer": "domain",
+      "group": "domain.messages",
+      "status": "implemented",
+      "plugins": [
+        "svc.translation"
+      ],
+      "slots": [],
+      "services": [
+        "msg.translation"
+      ],
+      "files": [
+        "src/plugin/domains/fine/messages.ts"
+      ],
+      "evidence": "实现：svc.translation（msg.translation）翻译缓存与降级。",
+      "note": "实现：svc.translation（msg.translation）翻译缓存与降级。"
+    },
+    {
+      "blueprintId": "domain.messages.streaming",
+      "layer": "domain",
+      "group": "domain.messages",
+      "status": "merged",
+      "plugins": [
+        "svc.messages",
+        "svc.message-utils"
+      ],
+      "slots": [],
+      "services": [
+        "app.messages",
+        "msg.utils"
+      ],
+      "files": [
+        "src/lib/appManagers/appMessagesManager.ts"
+      ],
+      "evidence": "合并到 svc.messages/svc.message-utils：流式草稿仍由消息 manager 与工具服务承载，无独立状态机插件。",
+      "note": "合并到 svc.messages/svc.message-utils：流式草稿仍由消息 manager 与工具服务承载，无独立状态机插件。"
+    },
+    {
+      "blueprintId": "domain.messages.scheduled",
+      "layer": "domain",
+      "group": "domain.messages",
+      "status": "merged",
+      "plugins": [
+        "svc.messages"
+      ],
+      "slots": [],
+      "services": [
+        "app.messages"
+      ],
+      "files": [
+        "src/lib/appManagers/appMessagesManager.ts"
+      ],
+      "evidence": "合并到 svc.messages：定时消息调度留在 appMessagesManager。",
+      "note": "合并到 svc.messages：定时消息调度留在 appMessagesManager。"
+    },
+    {
+      "blueprintId": "domain.messages.replies",
+      "layer": "domain",
+      "group": "domain.messages",
+      "status": "merged",
+      "plugins": [
+        "svc.message-utils"
+      ],
+      "slots": [],
+      "services": [
+        "msg.utils"
+      ],
+      "files": [
+        "src/plugin/domains/fine/messages.ts"
+      ],
+      "evidence": "合并到 svc.message-utils：回复判定/相等/线程 key 已在 msg.utils。",
+      "note": "合并到 svc.message-utils：回复判定/相等/线程 key 已在 msg.utils。"
+    },
+    {
+      "blueprintId": "domain.messages.search",
+      "layer": "domain",
+      "group": "domain.messages",
+      "status": "implemented",
+      "plugins": [
+        "svc.search",
+        "svc.search-index"
+      ],
+      "slots": [],
+      "services": [
+        "search.global",
+        "search.index"
+      ],
+      "files": [
+        "src/plugin/plugins/domains/search.ts"
+      ],
+      "evidence": "实现：P3a svc.search（search.global）搜索类型/结果缓存。",
+      "note": "实现：P3a svc.search（search.global）搜索类型/结果缓存。"
+    },
+    {
+      "blueprintId": "domain.messages.pins",
+      "layer": "domain",
+      "group": "domain.messages",
+      "status": "merged",
+      "plugins": [
+        "svc.messages",
+        "svc.message-utils"
+      ],
+      "slots": [],
+      "services": [
+        "app.messages",
+        "msg.utils"
+      ],
+      "files": [
+        "src/plugin/domains/fine/messages.ts"
+      ],
+      "evidence": "合并到 svc.messages/svc.message-utils：置顶消息 key 与判定已入 msg.utils。",
+      "note": "合并到 svc.messages/svc.message-utils：置顶消息 key 与判定已入 msg.utils。"
+    },
+    {
+      "blueprintId": "domain.messages.media",
+      "layer": "domain",
+      "group": "domain.messages",
+      "status": "implemented",
+      "plugins": [
+        "svc.media",
+        "svc.message-utils"
+      ],
+      "slots": [],
+      "services": [
+        "media.cache",
+        "msg.utils"
+      ],
+      "files": [
+        "src/plugin/domains/media.ts",
+        "src/plugin/domains/fine/messages.ts"
+      ],
+      "evidence": "实现：svc.media 缓存 + svc.message-utils 提取消息媒体。",
+      "note": "实现：svc.media 缓存 + svc.message-utils 提取消息媒体。"
+    },
+    {
+      "blueprintId": "domain.messages.forwards",
+      "layer": "domain",
+      "group": "domain.messages",
+      "status": "merged",
+      "plugins": [
+        "svc.message-utils"
+      ],
+      "slots": [],
+      "services": [
+        "msg.utils"
+      ],
+      "files": [
+        "src/plugin/domains/fine/messages.ts"
+      ],
+      "evidence": "合并到 svc.message-utils：转发来源/转发链判定在 msg.utils。",
+      "note": "合并到 svc.message-utils：转发来源/转发链判定在 msg.utils。"
+    },
+    {
+      "blueprintId": "domain.messages.edit",
+      "layer": "domain",
+      "group": "domain.messages",
+      "status": "merged",
+      "plugins": [
+        "svc.messages"
+      ],
+      "slots": [],
+      "services": [
+        "app.messages"
+      ],
+      "files": [
+        "src/plugin/plugins/services/messages.ts"
+      ],
+      "evidence": "合并到 svc.messages：编辑消息走 app.messages 门面。",
+      "note": "合并到 svc.messages：编辑消息走 app.messages 门面。"
+    },
+    {
+      "blueprintId": "domain.messages.rich-model",
+      "layer": "domain",
+      "group": "domain.messages",
+      "status": "implemented",
+      "plugins": [
+        "svc.rich-message"
+      ],
+      "slots": [],
+      "services": [
+        "msg.rich"
+      ],
+      "files": [
+        "src/plugin/domains/fine/messages.ts"
+      ],
+      "evidence": "实现：svc.rich-message（msg.rich）富消息校验/转换模型。",
+      "note": "实现：svc.rich-message（msg.rich）富消息校验/转换模型。"
+    },
+    {
+      "blueprintId": "domain.messages.rich-render",
+      "layer": "domain",
+      "group": "domain.messages",
+      "status": "merged",
+      "plugins": [
+        "svc.rich-message",
+        "renderer.instant-view"
+      ],
       "slots": [
-        "message.shell",
-        "message.parts"
+        "bubble.richMessage"
+      ],
+      "services": [
+        "msg.rich"
+      ],
+      "files": [
+        "src/plugin/domains/fine/messages.ts",
+        "src/plugin/plugins/renderers/instantView.ts"
+      ],
+      "evidence": "合并到 svc.rich-message + bubble.richMessage UI 插件 + renderer.instant-view。",
+      "note": "合并到 svc.rich-message + bubble.richMessage UI 插件 + renderer.instant-view。"
+    },
+    {
+      "blueprintId": "domain.chats.core",
+      "layer": "domain",
+      "group": "domain.chats",
+      "status": "implemented",
+      "plugins": [
+        "svc.chats"
+      ],
+      "slots": [],
+      "services": [
+        "app.chats"
+      ],
+      "files": [
+        "src/plugin/plugins/services/chats.ts"
+      ],
+      "evidence": "实现：P1 svc.chats（app.chats）会话门面。",
+      "note": "实现：P1 svc.chats（app.chats）会话门面。"
+    },
+    {
+      "blueprintId": "domain.chats.permissions",
+      "layer": "domain",
+      "group": "domain.chats",
+      "status": "implemented",
+      "plugins": [
+        "svc.chat-rights"
+      ],
+      "slots": [],
+      "services": [
+        "chat.rights"
+      ],
+      "files": [
+        "src/plugin/domains/fine/chats.ts"
+      ],
+      "evidence": "实现：svc.chat-rights（chat.rights）权限/参与者判定与缓存。",
+      "note": "实现：svc.chat-rights（chat.rights）权限/参与者判定与缓存。"
+    },
+    {
+      "blueprintId": "domain.chats.participants",
+      "layer": "domain",
+      "group": "domain.chats",
+      "status": "merged",
+      "plugins": [
+        "svc.chat-rights",
+        "svc.profiles"
+      ],
+      "slots": [],
+      "services": [
+        "chat.rights",
+        "user.profiles"
+      ],
+      "files": [
+        "src/plugin/domains/fine/chats.ts"
+      ],
+      "evidence": "合并到 svc.chat-rights + svc.profiles：成员过滤/计数/资料缓存分别由两服务提供。",
+      "note": "合并到 svc.chat-rights + svc.profiles：成员过滤/计数/资料缓存分别由两服务提供。"
+    },
+    {
+      "blueprintId": "domain.communities",
+      "layer": "domain",
+      "group": "domain.chats",
+      "status": "implemented",
+      "plugins": [
+        "svc.communities"
+      ],
+      "slots": [],
+      "services": [
+        "chat.communities"
+      ],
+      "files": [
+        "src/plugin/domains/fine/chats.ts"
+      ],
+      "evidence": "实现：svc.communities（chat.communities）社群分类/关联/候选缓存。",
+      "note": "实现：svc.communities（chat.communities）社群分类/关联/候选缓存。"
+    },
+    {
+      "blueprintId": "domain.chats.invites",
+      "layer": "domain",
+      "group": "domain.chats",
+      "status": "merged",
+      "plugins": [
+        "svc.chats"
+      ],
+      "slots": [],
+      "services": [
+        "app.chats"
+      ],
+      "files": [
+        "src/lib/appManagers/appChatInvitesManager.ts"
+      ],
+      "evidence": "合并到 svc.chats/app-bridge：邀请链接 manager 保留，聊天地域服务可经懒代理访问。",
+      "note": "合并到 svc.chats/app-bridge：邀请链接 manager 保留，聊天地域服务可经懒代理访问。"
+    },
+    {
+      "blueprintId": "domain.usernames",
+      "layer": "domain",
+      "group": "domain.chats",
+      "status": "merged",
+      "plugins": [
+        "svc.chats",
+        "svc.peers"
+      ],
+      "slots": [],
+      "services": [
+        "app.chats",
+        "peer.utils"
+      ],
+      "files": [
+        "src/plugin/domains/fine/chats.ts"
+      ],
+      "evidence": "合并到 svc.peers/svc.chats：用户名解析/活跃用户名辅助在 peer.utils。",
+      "note": "合并到 svc.peers/svc.chats：用户名解析/活跃用户名辅助在 peer.utils。"
+    },
+    {
+      "blueprintId": "domain.channels",
+      "layer": "domain",
+      "group": "domain.chats",
+      "status": "merged",
+      "plugins": [
+        "svc.chats",
+        "svc.messages"
+      ],
+      "slots": [],
+      "services": [
+        "app.chats",
+        "app.messages"
+      ],
+      "files": [
+        "src/plugin/domains/fine/chats.ts"
+      ],
+      "evidence": "合并到 svc.chats/svc.messages：频道操作由 chats/messages 门面提供。",
+      "note": "合并到 svc.chats/svc.messages：频道操作由 chats/messages 门面提供。"
+    },
+    {
+      "blueprintId": "domain.users",
+      "layer": "domain",
+      "group": "domain.users",
+      "status": "implemented",
+      "plugins": [
+        "svc.users",
+        "svc.users-util"
+      ],
+      "slots": [],
+      "services": [
+        "app.users",
+        "user.utils"
+      ],
+      "files": [
+        "src/plugin/plugins/services/users.ts"
+      ],
+      "evidence": "实现：P1 svc.users（app.users）用户门面。",
+      "note": "实现：P1 svc.users（app.users）用户门面。"
+    },
+    {
+      "blueprintId": "domain.peers",
+      "layer": "domain",
+      "group": "domain.users",
+      "status": "implemented",
+      "plugins": [
+        "svc.peers"
+      ],
+      "slots": [],
+      "services": [
+        "peer.utils"
+      ],
+      "files": [
+        "src/plugin/domains/fine/chats.ts"
+      ],
+      "evidence": "实现：svc.peers（peer.utils）peer 辅助与缓存。",
+      "note": "实现：svc.peers（peer.utils）peer 辅助与缓存。"
+    },
+    {
+      "blueprintId": "domain.profiles",
+      "layer": "domain",
+      "group": "domain.users",
+      "status": "implemented",
+      "plugins": [
+        "svc.profiles"
+      ],
+      "slots": [],
+      "services": [
+        "user.profiles"
+      ],
+      "files": [
+        "src/plugin/domains/p5e.ts"
+      ],
+      "evidence": "实现：P5.5 svc.profiles（user.profiles）getUserFull/getChatFull TTL 缓存+去重。",
+      "note": "实现：P5.5 svc.profiles（user.profiles）getUserFull/getChatFull TTL 缓存+去重。"
+    },
+    {
+      "blueprintId": "domain.contacts",
+      "layer": "domain",
+      "group": "domain.users",
+      "status": "implemented",
+      "plugins": [
+        "svc.contacts"
+      ],
+      "slots": [],
+      "services": [
+        "user.contacts"
+      ],
+      "files": [
+        "src/plugin/plugins/domains/contacts.ts"
+      ],
+      "evidence": "实现：P3a svc.contacts（user.contacts）联系人缓存/排序。",
+      "note": "实现：P3a svc.contacts（user.contacts）联系人缓存/排序。"
+    },
+    {
+      "blueprintId": "domain.bots",
+      "layer": "domain",
+      "group": "domain.users",
+      "status": "implemented",
+      "plugins": [
+        "svc.bots"
+      ],
+      "slots": [],
+      "services": [
+        "bots.util"
+      ],
+      "files": [
+        "src/plugin/domains/fine/misc.ts"
+      ],
+      "evidence": "实现：svc.bots（bots.util）机器人权限/命令/添加作用域辅助。",
+      "note": "实现：svc.bots（bots.util）机器人权限/命令/添加作用域辅助。"
+    },
+    {
+      "blueprintId": "domain.inline-bots",
+      "layer": "domain",
+      "group": "domain.users",
+      "status": "implemented",
+      "plugins": [
+        "svc.inline-bots"
+      ],
+      "slots": [],
+      "services": [
+        "inline.bots"
+      ],
+      "files": [
+        "src/plugin/domains/fine/misc.ts"
+      ],
+      "evidence": "实现：svc.inline-bots（inline.bots）内联查询缓存与 qid 辅助。",
+      "note": "实现：svc.inline-bots（inline.bots）内联查询缓存与 qid 辅助。"
+    },
+    {
+      "blueprintId": "domain.attach-menu",
+      "layer": "domain",
+      "group": "domain.users",
+      "status": "implemented",
+      "plugins": [
+        "svc.attach-menu"
+      ],
+      "slots": [],
+      "services": [
+        "attach.menu"
+      ],
+      "files": [
+        "src/plugin/domains/fine/misc.ts"
+      ],
+      "evidence": "实现：svc.attach-menu（attach.menu）附件菜单机器人匹配/图标。",
+      "note": "实现：svc.attach-menu（attach.menu）附件菜单机器人匹配/图标。"
+    },
+    {
+      "blueprintId": "domain.business",
+      "layer": "domain",
+      "group": "domain.users",
+      "status": "merged",
+      "plugins": [
+        "svc.account",
+        "svc.chats"
+      ],
+      "slots": [],
+      "services": [
+        "app.account",
+        "app.chats"
+      ],
+      "files": [
+        "src/lib/appManagers/appBusinessManager.ts"
+      ],
+      "evidence": "合并到 svc.account/svc.chats + app-bridge：商业账号 manager 保留单例，无独立 token。",
+      "note": "合并到 svc.account/svc.chats + app-bridge：商业账号 manager 保留单例，无独立 token。"
+    },
+    {
+      "blueprintId": "domain.widgets",
+      "layer": "domain",
+      "group": "domain.users",
+      "status": "merged",
+      "plugins": [
+        "svc.messages",
+        "app-bridge"
+      ],
+      "slots": [],
+      "services": [
+        "app.messages",
+        "app.managers"
+      ],
+      "files": [
+        "src/lib/appManagers/appWidgetsManager.ts"
+      ],
+      "evidence": "合并到 svc.messages/app-bridge：widget 存储仍绑定消息与外部沙箱库（lib/widgetSandbox），未拆独立服务。",
+      "note": "合并到 svc.messages/app-bridge：widget 存储仍绑定消息与外部沙箱库（lib/widgetSandbox），未拆独立服务。"
+    },
+    {
+      "blueprintId": "domain.peer-settings",
+      "layer": "domain",
+      "group": "domain.users",
+      "status": "merged",
+      "plugins": [
+        "svc.peers",
+        "svc.chat-rights"
+      ],
+      "slots": [],
+      "services": [
+        "peer.utils",
+        "chat.rights"
+      ],
+      "files": [
+        "src/plugin/domains/fine/chats.ts"
+      ],
+      "evidence": "合并到 svc.peers/svc.chat-rights：peer settings 判定/动作辅助在两者中。",
+      "note": "合并到 svc.peers/svc.chat-rights：peer settings 判定/动作辅助在两者中。"
+    },
+    {
+      "blueprintId": "domain.stories.core",
+      "layer": "domain",
+      "group": "domain.stories",
+      "status": "implemented",
+      "plugins": [
+        "svc.stories"
+      ],
+      "slots": [],
+      "services": [
+        "stories.core"
+      ],
+      "files": [
+        "src/plugin/plugins/domains/stories.ts"
+      ],
+      "evidence": "实现：P3a svc.stories（stories.core）故事快照/已读/链接/隐私。",
+      "note": "实现：P3a svc.stories（stories.core）故事快照/已读/链接/隐私。"
+    },
+    {
+      "blueprintId": "domain.stories.viewer-state",
+      "layer": "domain",
+      "group": "domain.stories",
+      "status": "implemented",
+      "plugins": [
+        "svc.stories-viewer"
+      ],
+      "slots": [],
+      "services": [
+        "stories.viewer"
+      ],
+      "files": [
+        "src/plugin/domains/p5e.ts"
+      ],
+      "evidence": "实现：P5.5 svc.stories-viewer（stories.viewer）队列状态机/音量速度持久化/历史。",
+      "note": "实现：P5.5 svc.stories-viewer（stories.viewer）队列状态机/音量速度持久化/历史。"
+    },
+    {
+      "blueprintId": "domain.stories.albums",
+      "layer": "domain",
+      "group": "domain.stories",
+      "status": "implemented",
+      "plugins": [
+        "svc.stories-albums"
+      ],
+      "slots": [],
+      "services": [
+        "stories.albums"
+      ],
+      "files": [
+        "src/plugin/domains/p5e.ts"
+      ],
+      "evidence": "实现：P5.5 svc.stories-albums（stories.albums）相册 CRUD 与 insertStory 排序。",
+      "note": "实现：P5.5 svc.stories-albums（stories.albums）相册 CRUD 与 insertStory 排序。"
+    },
+    {
+      "blueprintId": "domain.stories.stealth",
+      "layer": "domain",
+      "group": "domain.stories",
+      "status": "implemented",
+      "plugins": [
+        "svc.stories-stealth"
+      ],
+      "slots": [],
+      "services": [
+        "stories.stealth"
+      ],
+      "files": [
+        "src/plugin/domains/p5e.ts"
+      ],
+      "evidence": "实现：P5.5 svc.stories-stealth（stories.stealth）冷却到期/历史。",
+      "note": "实现：P5.5 svc.stories-stealth（stories.stealth）冷却到期/历史。"
+    },
+    {
+      "blueprintId": "domain.news",
+      "layer": "domain",
+      "group": "domain.stories",
+      "status": "implemented",
+      "plugins": [
+        "svc.news"
+      ],
+      "slots": [],
+      "services": [
+        "news.core"
+      ],
+      "files": [
+        "src/plugin/domains/fine/misc.ts"
+      ],
+      "evidence": "实现：svc.news（news.core）新闻分组/相册 key/频道判定。",
+      "note": "实现：svc.news（news.core）新闻分组/相册 key/频道判定。"
+    },
+    {
+      "blueprintId": "domain.files.core",
+      "layer": "domain",
+      "group": "domain.files",
+      "status": "implemented",
+      "plugins": [
+        "svc.files"
+      ],
+      "slots": [],
+      "services": [
+        "app.files"
+      ],
+      "files": [
+        "src/plugin/plugins/services/files.ts"
+      ],
+      "evidence": "实现：P1 svc.files（app.files）文件门面。",
+      "note": "实现：P1 svc.files（app.files）文件门面。"
+    },
+    {
+      "blueprintId": "domain.files.docs",
+      "layer": "domain",
+      "group": "domain.files",
+      "status": "implemented",
+      "plugins": [
+        "svc.docs"
+      ],
+      "slots": [],
+      "services": [
+        "file.docs"
+      ],
+      "files": [
+        "src/plugin/domains/fine/files.ts"
+      ],
+      "evidence": "实现：svc.docs（file.docs）文档输入/下载/音频属性缓存。",
+      "note": "实现：svc.docs（file.docs）文档输入/下载/音频属性缓存。"
+    },
+    {
+      "blueprintId": "domain.files.photos",
+      "layer": "domain",
+      "group": "domain.files",
+      "status": "implemented",
+      "plugins": [
+        "svc.photos"
+      ],
+      "slots": [],
+      "services": [
+        "file.photos"
+      ],
+      "files": [
+        "src/plugin/domains/fine/files.ts"
+      ],
+      "evidence": "实现：svc.photos（file.photos）图片尺寸/输入/下载选项缓存。",
+      "note": "实现：svc.photos（file.photos）图片尺寸/输入/下载选项缓存。"
+    },
+    {
+      "blueprintId": "domain.files.webdocs",
+      "layer": "domain",
+      "group": "domain.files",
+      "status": "merged",
+      "plugins": [
+        "svc.web-files"
+      ],
+      "slots": [],
+      "services": [
+        "file.web"
+      ],
+      "files": [
+        "src/plugin/domains/fine/files.ts"
+      ],
+      "evidence": "合并到 svc.web-files（file.web）：WebDocument 判定与下载选项由 file.web 覆盖。",
+      "note": "合并到 svc.web-files（file.web）：WebDocument 判定与下载选项由 file.web 覆盖。"
+    },
+    {
+      "blueprintId": "domain.files.webpages",
+      "layer": "domain",
+      "group": "domain.files",
+      "status": "merged",
+      "plugins": [
+        "svc.web-files",
+        "svc.message-utils"
+      ],
+      "slots": [],
+      "services": [
+        "file.web",
+        "msg.utils"
+      ],
+      "files": [
+        "src/plugin/domains/fine/files.ts"
+      ],
+      "evidence": "合并到 svc.web-files + svc.message-utils：网页预览数据由消息/网页文件服务覆盖。",
+      "note": "合并到 svc.web-files + svc.message-utils：网页预览数据由消息/网页文件服务覆盖。"
+    },
+    {
+      "blueprintId": "domain.files.avatars",
+      "layer": "domain",
+      "group": "domain.files",
+      "status": "merged",
+      "plugins": [
+        "svc.files",
+        "svc.photos"
+      ],
+      "slots": [],
+      "services": [
+        "app.files",
+        "file.photos"
+      ],
+      "files": [
+        "src/lib/appManagers/appAvatarsManager.ts"
+      ],
+      "evidence": "合并到 svc.files/svc.photos：头像缓存管理器保留单例，尺寸选择在 file.photos。",
+      "note": "合并到 svc.files/svc.photos：头像缓存管理器保留单例，尺寸选择在 file.photos。"
+    },
+    {
+      "blueprintId": "domain.files.uploads",
+      "layer": "domain",
+      "group": "domain.files",
+      "status": "implemented",
+      "plugins": [
+        "svc.uploads"
+      ],
+      "slots": [],
+      "services": [
+        "file.uploads"
+      ],
+      "files": [
+        "src/plugin/domains/fine/files.ts"
+      ],
+      "evidence": "实现：svc.uploads（file.uploads）并发上传队列/重试/历史。",
+      "note": "实现：svc.uploads（file.uploads）并发上传队列/重试/历史。"
+    },
+    {
+      "blueprintId": "domain.files.downloads",
+      "layer": "domain",
+      "group": "domain.files",
+      "status": "implemented",
+      "plugins": [
+        "svc.downloads"
+      ],
+      "slots": [],
+      "services": [
+        "file.downloads"
+      ],
+      "files": [
+        "src/plugin/domains/fine/files.ts"
+      ],
+      "evidence": "实现：svc.downloads（file.downloads）并发下载队列/去重/历史。",
+      "note": "实现：svc.downloads（file.downloads）并发下载队列/去重/历史。"
+    },
+    {
+      "blueprintId": "domain.files.audio",
+      "layer": "domain",
+      "group": "domain.files",
+      "status": "merged",
+      "plugins": [
+        "svc.docs",
+        "svc.media"
+      ],
+      "slots": [],
+      "services": [
+        "file.docs",
+        "media.cache"
+      ],
+      "files": [
+        "src/plugin/domains/fine/files.ts"
+      ],
+      "evidence": "合并到 svc.docs/svc.media：音频属性/可播放判定在 file.docs，媒体缓存在 media.cache。",
+      "note": "合并到 svc.docs/svc.media：音频属性/可播放判定在 file.docs，媒体缓存在 media.cache。"
+    },
+    {
+      "blueprintId": "domain.files.transcription",
+      "layer": "domain",
+      "group": "domain.files",
+      "status": "merged",
+      "plugins": [
+        "svc.docs",
+        "svc.media"
+      ],
+      "slots": [],
+      "services": [
+        "file.docs",
+        "media.cache"
+      ],
+      "files": [
+        "src/lib/appManagers/appTranscriptionModelsManager.ts"
+      ],
+      "evidence": "合并到 svc.docs/svc.media + app-bridge：转写模型 manager 保留，无独立插件。",
+      "note": "合并到 svc.docs/svc.media + app-bridge：转写模型 manager 保留，无独立插件。"
+    },
+    {
+      "blueprintId": "domain.files.music",
+      "layer": "domain",
+      "group": "domain.files",
+      "status": "merged",
+      "plugins": [
+        "svc.media",
+        "svc.docs"
+      ],
+      "slots": [],
+      "services": [
+        "media.cache",
+        "file.docs"
+      ],
+      "files": [
+        "src/lib/appManagers/appSavedMusicManager.ts"
+      ],
+      "evidence": "合并到 svc.media/svc.docs：已保存音乐 manager 保留，音频文件由 docs/media 服务覆盖。",
+      "note": "合并到 svc.media/svc.docs：已保存音乐 manager 保留，音频文件由 docs/media 服务覆盖。"
+    },
+    {
+      "blueprintId": "domain.files.ref-cache",
+      "layer": "domain",
+      "group": "domain.files",
+      "status": "merged",
+      "plugins": [
+        "svc.files",
+        "svc.storage-runtime"
+      ],
+      "slots": [],
+      "services": [
+        "app.files",
+        "storage.runtime"
+      ],
+      "files": [
+        "src/plugin/domains/p5e.ts"
+      ],
+      "evidence": "合并到 svc.files + svc.storage-runtime：文件引用缓存由存储服务与文件门面承载。",
+      "note": "合并到 svc.files + svc.storage-runtime：文件引用缓存由存储服务与文件门面承载。"
+    },
+    {
+      "blueprintId": "domain.stickers.sets",
+      "layer": "domain",
+      "group": "domain.stickers",
+      "status": "implemented",
+      "plugins": [
+        "svc.stickers"
+      ],
+      "slots": [],
+      "services": [
+        "sticker.sets"
+      ],
+      "files": [
+        "src/plugin/plugins/domains/stickers.ts"
+      ],
+      "evidence": "实现：P3a svc.stickers（sticker.sets）贴纸集缓存。",
+      "note": "实现：P3a svc.stickers（sticker.sets）贴纸集缓存。"
+    },
+    {
+      "blueprintId": "domain.stickers.search",
+      "layer": "domain",
+      "group": "domain.stickers",
+      "status": "merged",
+      "plugins": [
+        "svc.stickers"
+      ],
+      "slots": [],
+      "services": [
+        "sticker.sets"
+      ],
+      "files": [
+        "src/plugin/domains/stickers.ts"
+      ],
+      "evidence": "合并到 svc.stickers：贴纸搜索委托 manager，服务层提供缓存。",
+      "note": "合并到 svc.stickers：贴纸搜索委托 manager，服务层提供缓存。"
+    },
+    {
+      "blueprintId": "domain.stickers.favorites",
+      "layer": "domain",
+      "group": "domain.stickers",
+      "status": "merged",
+      "plugins": [
+        "svc.stickers"
+      ],
+      "slots": [],
+      "services": [
+        "sticker.sets"
+      ],
+      "files": [
+        "src/plugin/domains/stickers.ts"
+      ],
+      "evidence": "合并到 svc.stickers：收藏贴纸 manager 委托，无独立 token。",
+      "note": "合并到 svc.stickers：收藏贴纸 manager 委托，无独立 token。"
+    },
+    {
+      "blueprintId": "domain.emoji",
+      "layer": "domain",
+      "group": "domain.stickers",
+      "status": "implemented",
+      "plugins": [
+        "svc.emoji-text"
+      ],
+      "slots": [],
+      "services": [
+        "emoji.text"
+      ],
+      "files": [
+        "src/plugin/domains/fine/misc.ts"
+      ],
+      "evidence": "实现：svc.emoji-text（emoji.text）Emoji 肤色/变体/文本辅助。",
+      "note": "实现：svc.emoji-text（emoji.text）Emoji 肤色/变体/文本辅助。"
+    },
+    {
+      "blueprintId": "domain.custom-emoji",
+      "layer": "domain",
+      "group": "domain.stickers",
+      "status": "merged",
+      "plugins": [
+        "svc.emoji-text",
+        "svc.stickers"
+      ],
+      "slots": [],
+      "services": [
+        "emoji.text",
+        "sticker.sets"
+      ],
+      "files": [
+        "src/plugin/domains/fine/misc.ts"
+      ],
+      "evidence": "合并到 svc.emoji-text/svc.stickers：自定义 Emoji 文档/渲染辅助留在 lib/customEmoji 与 emoji 服务。",
+      "note": "合并到 svc.emoji-text/svc.stickers：自定义 Emoji 文档/渲染辅助留在 lib/customEmoji 与 emoji 服务。"
+    },
+    {
+      "blueprintId": "domain.gifs",
+      "layer": "domain",
+      "group": "domain.stickers",
+      "status": "merged",
+      "plugins": [
+        "svc.stickers"
+      ],
+      "slots": [],
+      "services": [
+        "sticker.sets"
+      ],
+      "files": [
+        "src/lib/appManagers/appGifsManager.ts"
+      ],
+      "evidence": "合并到 svc.stickers + app-bridge：GIF manager 保留单例，无独立插件。",
+      "note": "合并到 svc.stickers + app-bridge：GIF manager 保留单例，无独立插件。"
+    },
+    {
+      "blueprintId": "domain.calls.core",
+      "layer": "domain",
+      "group": "domain.calls",
+      "status": "implemented",
+      "plugins": [
+        "svc.calls"
+      ],
+      "slots": [],
+      "services": [
+        "calls.core"
+      ],
+      "files": [
+        "src/plugin/plugins/domains/calls.ts"
+      ],
+      "evidence": "实现：P3a svc.calls（calls.core）通话状态/偏好。",
+      "note": "实现：P3a svc.calls（calls.core）通话状态/偏好。"
+    },
+    {
+      "blueprintId": "domain.calls.media",
+      "layer": "domain",
+      "group": "domain.calls",
+      "status": "merged",
+      "plugins": [
+        "svc.calls"
+      ],
+      "slots": [],
+      "services": [
+        "calls.core"
+      ],
+      "files": [
+        "src/plugin/domains/calls.ts"
+      ],
+      "evidence": "合并到 svc.calls：通话媒体/设备状态留在 calls 服务与 lib/calls。",
+      "note": "合并到 svc.calls：通话媒体/设备状态留在 calls 服务与 lib/calls。"
+    },
+    {
+      "blueprintId": "domain.calls.connections",
+      "layer": "domain",
+      "group": "domain.calls",
+      "status": "merged",
+      "plugins": [
+        "svc.calls"
+      ],
+      "slots": [],
+      "services": [
+        "calls.core"
+      ],
+      "files": [
+        "src/plugin/domains/calls.ts"
+      ],
+      "evidence": "合并到 svc.calls：连接实例留在 lib/calls，无独立插件。",
+      "note": "合并到 svc.calls：连接实例留在 lib/calls，无独立插件。"
+    },
+    {
+      "blueprintId": "domain.group-calls.core",
+      "layer": "domain",
+      "group": "domain.calls",
+      "status": "implemented",
+      "plugins": [
+        "svc.group-calls"
+      ],
+      "slots": [],
+      "services": [
+        "group.calls"
+      ],
+      "files": [
+        "src/plugin/domains/p5e.ts"
+      ],
+      "evidence": "实现：P5.5 svc.group-calls（group.calls）通话/活跃通话缓存去重与输入构造。",
+      "note": "实现：P5.5 svc.group-calls（group.calls）通话/活跃通话缓存去重与输入构造。"
+    },
+    {
+      "blueprintId": "domain.group-calls.participants",
+      "layer": "domain",
+      "group": "domain.calls",
+      "status": "implemented",
+      "plugins": [
+        "svc.group-calls"
+      ],
+      "slots": [],
+      "services": [
+        "group.calls"
+      ],
+      "files": [
+        "src/plugin/domains/p5e.ts"
+      ],
+      "evidence": "实现：P5.5 svc.group-calls 暴露参与者缓存与保存（getCachedParticipants/saveParticipant）。",
+      "note": "实现：P5.5 svc.group-calls 暴露参与者缓存与保存（getCachedParticipants/saveParticipant）。"
+    },
+    {
+      "blueprintId": "domain.rtmp",
+      "layer": "domain",
+      "group": "domain.calls",
+      "status": "implemented",
+      "plugins": [
+        "svc.rtmp"
+      ],
+      "slots": [],
+      "services": [
+        "call.rtmp"
+      ],
+      "files": [
+        "src/plugin/domains/p5e.ts"
+      ],
+      "evidence": "实现：P5.5 svc.rtmp（call.rtmp）分享链接/scale 校验/推流数据缓存/录制。",
+      "note": "实现：P5.5 svc.rtmp（call.rtmp）分享链接/scale 校验/推流数据缓存/录制。"
+    },
+    {
+      "blueprintId": "domain.conference",
+      "layer": "domain",
+      "group": "domain.calls",
+      "status": "merged",
+      "plugins": [
+        "svc.calls",
+        "svc.group-calls"
+      ],
+      "slots": [],
+      "services": [
+        "calls.core",
+        "group.calls"
+      ],
+      "files": [
+        "src/plugin/domains/p5e.ts"
+      ],
+      "evidence": "合并到 svc.calls + svc.group-calls：会议/预览/邀请辅助方法由两者承载。",
+      "note": "合并到 svc.calls + svc.group-calls：会议/预览/邀请辅助方法由两者承载。"
+    },
+    {
+      "blueprintId": "domain.notifications",
+      "layer": "domain",
+      "group": "domain.notifications",
+      "status": "implemented",
+      "plugins": [
+        "svc.notifications"
+      ],
+      "slots": [],
+      "services": [
+        "notify.core"
+      ],
+      "files": [
+        "src/plugin/plugins/domains/notifications.ts"
+      ],
+      "evidence": "实现：P3a svc.notifications（notify.core）通知策略/当前聊天判定。",
+      "note": "实现：P3a svc.notifications（notify.core）通知策略/当前聊天判定。"
+    },
+    {
+      "blueprintId": "domain.notifications.push",
+      "layer": "domain",
+      "group": "domain.notifications",
+      "status": "merged",
+      "plugins": [
+        "svc.notifications"
+      ],
+      "slots": [],
+      "services": [
+        "notify.core"
+      ],
+      "files": [
+        "src/lib/appManagers/pushSingleManager.ts"
+      ],
+      "evidence": "合并到 svc.notifications + app-bridge：WebPush manager 保留单例。",
+      "note": "合并到 svc.notifications + app-bridge：WebPush manager 保留单例。"
+    },
+    {
+      "blueprintId": "domain.notifications.settings",
+      "layer": "domain",
+      "group": "domain.notifications",
+      "status": "merged",
+      "plugins": [
+        "svc.notifications",
+        "svc.settings"
+      ],
+      "slots": [],
+      "services": [
+        "notify.core",
+        "app.settings"
+      ],
+      "files": [
+        "src/plugin/domains/notifications.ts"
+      ],
+      "evidence": "合并到 svc.notifications/svc.settings：通知设置读取走设置服务与通知服务。",
+      "note": "合并到 svc.notifications/svc.settings：通知设置读取走设置服务与通知服务。"
+    },
+    {
+      "blueprintId": "domain.settings",
+      "layer": "domain",
+      "group": "domain.settings",
+      "status": "implemented",
+      "plugins": [
+        "svc.settings"
+      ],
+      "slots": [],
+      "services": [
+        "app.settings"
+      ],
+      "files": [
+        "src/plugin/plugins/services/settings.ts"
+      ],
+      "evidence": "实现：P1 svc.settings（app.settings）设置门面。",
+      "note": "实现：P1 svc.settings（app.settings）设置门面。"
+    },
+    {
+      "blueprintId": "domain.config.app",
+      "layer": "domain",
+      "group": "domain.settings",
+      "status": "implemented",
+      "plugins": [
+        "svc.settings",
+        "svc.state"
+      ],
+      "slots": [],
+      "services": [
+        "app.settings",
+        "app.state"
+      ],
+      "files": [
+        "src/plugin/plugins/services/settings.ts",
+        "src/plugin/plugins/services/state.ts"
+      ],
+      "evidence": "实现：app.settings/app.state 承载 AppConfig/状态。",
+      "note": "实现：app.settings/app.state 承载 AppConfig/状态。"
+    },
+    {
+      "blueprintId": "domain.langpack",
+      "layer": "domain",
+      "group": "domain.settings",
+      "status": "implemented",
+      "plugins": [
+        "svc.langpack"
+      ],
+      "slots": [],
+      "services": [
+        "lang.pack"
+      ],
+      "files": [
+        "src/plugin/domains/p5e.ts"
+      ],
+      "evidence": "实现：P5.5 svc.langpack（lang.pack）。",
+      "note": "实现：P5.5 svc.langpack（lang.pack）。"
+    },
+    {
+      "blueprintId": "domain.themes",
+      "layer": "domain",
+      "group": "domain.settings",
+      "status": "implemented",
+      "plugins": [
+        "svc.themes"
+      ],
+      "slots": [],
+      "services": [
+        "theme.core"
+      ],
+      "files": [
+        "src/plugin/domains/p5e.ts"
+      ],
+      "evidence": "实现：P5.5 svc.themes（theme.core）。",
+      "note": "实现：P5.5 svc.themes（theme.core）。"
+    },
+    {
+      "blueprintId": "domain.promo",
+      "layer": "domain",
+      "group": "domain.settings",
+      "status": "merged",
+      "plugins": [
+        "svc.settings",
+        "svc.themes"
+      ],
+      "slots": [],
+      "services": [
+        "app.settings",
+        "theme.core"
+      ],
+      "files": [
+        "src/lib/appManagers/appPromoManager.ts"
+      ],
+      "evidence": "合并到 svc.settings/svc.themes + app-bridge：推广 manager 保留单例。",
+      "note": "合并到 svc.settings/svc.themes + app-bridge：推广 manager 保留单例。"
+    },
+    {
+      "blueprintId": "domain.statistics",
+      "layer": "domain",
+      "group": "domain.settings",
+      "status": "merged",
+      "plugins": [
+        "svc.telemetry"
+      ],
+      "slots": [],
+      "services": [
+        "telemetry.log"
+      ],
+      "files": [
+        "src/plugin/domains/p5e.ts"
+      ],
+      "evidence": "合并到 svc.telemetry：统计/埋点由结构化日志与计数器/计时承载。",
+      "note": "合并到 svc.telemetry：统计/埋点由结构化日志与计数器/计时承载。"
+    },
+    {
+      "blueprintId": "domain.payments",
+      "layer": "domain",
+      "group": "domain.payments",
+      "status": "implemented",
+      "plugins": [
+        "svc.payments"
+      ],
+      "slots": [],
+      "services": [
+        "pay.util"
+      ],
+      "files": [
+        "src/plugin/domains/fine/misc.ts"
+      ],
+      "evidence": "实现：svc.payments（pay.util）Stars 金额/订阅/交易展示辅助。",
+      "note": "实现：svc.payments（pay.util）Stars 金额/订阅/交易展示辅助。"
+    },
+    {
+      "blueprintId": "domain.premium",
+      "layer": "domain",
+      "group": "domain.payments",
+      "status": "implemented",
+      "plugins": [
+        "svc.premium"
+      ],
+      "slots": [],
+      "services": [
+        "pay.premium"
+      ],
+      "files": [
+        "src/plugin/domains/p5e.ts"
+      ],
+      "evidence": "实现：P5.5 svc.premium（pay.premium）Promo/礼物码缓存去重与状态。",
+      "note": "实现：P5.5 svc.premium（pay.premium）Promo/礼物码缓存去重与状态。"
+    },
+    {
+      "blueprintId": "domain.gifts.saved",
+      "layer": "domain",
+      "group": "domain.payments",
+      "status": "implemented",
+      "plugins": [
+        "svc.gifts"
+      ],
+      "slots": [],
+      "services": [
+        "gift.utils"
+      ],
+      "files": [
+        "src/plugin/domains/fine/misc.ts"
+      ],
+      "evidence": "实现：svc.gifts（gift.utils）礼物/收藏名称与策略辅助。",
+      "note": "实现：svc.gifts（gift.utils）礼物/收藏名称与策略辅助。"
+    },
+    {
+      "blueprintId": "domain.gifts.saved-star",
+      "layer": "domain",
+      "group": "domain.payments",
+      "status": "merged",
+      "plugins": [
+        "svc.gifts",
+        "svc.stars-balance"
+      ],
+      "slots": [],
+      "services": [
+        "gift.utils",
+        "stars.balance"
+      ],
+      "files": [
+        "src/plugin/domains/p5e.ts"
+      ],
+      "evidence": "合并到 svc.gifts + svc.stars-balance：星礼/余额更新协同。",
+      "note": "合并到 svc.gifts + svc.stars-balance：星礼/余额更新协同。"
+    },
+    {
+      "blueprintId": "domain.gifts.collectible",
+      "layer": "domain",
+      "group": "domain.payments",
+      "status": "merged",
+      "plugins": [
+        "svc.gifts"
+      ],
+      "slots": [],
+      "services": [
+        "gift.utils"
+      ],
+      "files": [
+        "src/plugin/domains/fine/misc.ts"
+      ],
+      "evidence": "合并到 svc.gifts：收藏品名称/属性解析在 gift.utils。",
+      "note": "合并到 svc.gifts：收藏品名称/属性解析在 gift.utils。"
+    },
+    {
+      "blueprintId": "domain.stars.balance",
+      "layer": "domain",
+      "group": "domain.payments",
+      "status": "implemented",
+      "plugins": [
+        "svc.stars-balance"
+      ],
+      "slots": [],
+      "services": [
+        "stars.balance"
+      ],
+      "files": [
+        "src/plugin/domains/p5e.ts"
+      ],
+      "evidence": "实现：P5.5 svc.stars-balance（stars.balance）余额账本/历史持久化。",
+      "note": "实现：P5.5 svc.stars-balance（stars.balance）余额账本/历史持久化。"
+    },
+    {
+      "blueprintId": "domain.wallet.ton",
+      "layer": "domain",
+      "group": "domain.payments",
+      "status": "merged",
+      "plugins": [
+        "svc.payments",
+        "svc.storage-runtime"
+      ],
+      "slots": [],
+      "services": [
+        "pay.util",
+        "storage.runtime"
+      ],
+      "files": [
+        "src/lib/appManagers/appWalletManager.ts"
+      ],
+      "evidence": "合并到 svc.payments + svc.storage-runtime + app-bridge：钱包引擎/TON 地址逻辑留在 lib/wallet 与 appWalletManager，无独立 token。",
+      "note": "合并到 svc.payments + svc.storage-runtime + app-bridge：钱包引擎/TON 地址逻辑留在 lib/wallet 与 appWalletManager，无独立 token。"
+    },
+    {
+      "blueprintId": "domain.boosts",
+      "layer": "domain",
+      "group": "domain.payments",
+      "status": "implemented",
+      "plugins": [
+        "svc.boosts"
+      ],
+      "slots": [],
+      "services": [
+        "boost.core"
+      ],
+      "files": [
+        "src/plugin/domains/p5e.ts"
+      ],
+      "evidence": "实现：P5.5 svc.boosts（boost.core）Boost 状态/列表缓存与进度汇总。",
+      "note": "实现：P5.5 svc.boosts（boost.core）Boost 状态/列表缓存与进度汇总。"
+    },
+    {
+      "blueprintId": "domain.ai.tones",
+      "layer": "domain",
+      "group": "domain.ai",
+      "status": "merged",
+      "plugins": [
+        "app-bridge"
+      ],
+      "slots": [],
+      "services": [
+        "app.managers"
+      ],
+      "files": [
+        "src/lib/appManagers/aiTonesManager.ts"
+      ],
+      "evidence": "合并到 app-bridge：aiTonesManager 保留单例，经 app.managers 懒代理可达；未拆独立 token。",
+      "note": "合并到 app-bridge：aiTonesManager 保留单例，经 app.managers 懒代理可达；未拆独立 token。"
+    },
+    {
+      "blueprintId": "domain.ai.dictation",
+      "layer": "domain",
+      "group": "domain.ai",
+      "status": "merged",
+      "plugins": [
+        "app-bridge"
+      ],
+      "slots": [],
+      "services": [
+        "app.managers"
+      ],
+      "files": [
+        "src/lib/dictation/dictationEngine.ts"
+      ],
+      "evidence": "合并到 app-bridge：听写 lib/manager 保留实验性模块，无独立产品插件。",
+      "note": "合并到 app-bridge：听写 lib/manager 保留实验性模块，无独立产品插件。"
+    },
+    {
+      "blueprintId": "domain.ai.transcription",
+      "layer": "domain",
+      "group": "domain.ai",
+      "status": "merged",
+      "plugins": [
+        "app-bridge",
+        "svc.media"
+      ],
+      "slots": [],
+      "services": [
+        "app.managers",
+        "media.cache"
+      ],
+      "files": [
+        "src/lib/appManagers/appTranscriptionModelsManager.ts"
+      ],
+      "evidence": "合并到 app-bridge/svc.media：转写模型 manager 保留单例。",
+      "note": "合并到 app-bridge/svc.media：转写模型 manager 保留单例。"
+    },
+    {
+      "blueprintId": "domain.dialogs",
+      "layer": "domain",
+      "group": "domain.dialogs",
+      "status": "implemented",
+      "plugins": [
+        "svc.dialogs"
+      ],
+      "slots": [],
+      "services": [
+        "dialog.utils"
+      ],
+      "files": [
+        "src/plugin/domains/fine/chats.ts"
+      ],
+      "evidence": "实现：svc.dialogs（dialog.utils）会话列表辅助与缓存。",
+      "note": "实现：svc.dialogs（dialog.utils）会话列表辅助与缓存。"
+    },
+    {
+      "blueprintId": "domain.filters",
+      "layer": "domain",
+      "group": "domain.dialogs",
+      "status": "implemented",
+      "plugins": [
+        "svc.filters"
+      ],
+      "slots": [],
+      "services": [
+        "dialog.folders"
+      ],
+      "files": [
+        "src/plugin/plugins/domains/filters.ts"
+      ],
+      "evidence": "实现：P3a svc.filters（dialog.folders）文件夹排序/归档。",
+      "note": "实现：P3a svc.filters（dialog.folders）文件夹排序/归档。"
+    },
+    {
+      "blueprintId": "domain.privacy",
+      "layer": "domain",
+      "group": "domain.dialogs",
+      "status": "implemented",
+      "plugins": [
+        "svc.privacy"
+      ],
+      "slots": [],
+      "services": [
+        "privacy.rules"
+      ],
+      "files": [
+        "src/plugin/domains/fine/misc.ts"
+      ],
+      "evidence": "实现：svc.privacy（privacy.rules）隐私规则合并/展示。",
+      "note": "实现：svc.privacy（privacy.rules）隐私规则合并/展示。"
+    },
+    {
+      "blueprintId": "domain.storages.indexeddb",
+      "layer": "domain",
+      "group": "domain.dialogs",
+      "status": "implemented",
+      "plugins": [
+        "svc.storage-indexeddb"
+      ],
+      "slots": [],
+      "services": [
+        "storage.indexeddb"
+      ],
+      "files": [
+        "src/plugin/domains/p5e.ts"
+      ],
+      "evidence": "实现：P5.5 svc.storage-indexeddb（storage.indexeddb）。",
+      "note": "实现：P5.5 svc.storage-indexeddb（storage.indexeddb）。"
+    },
+    {
+      "blueprintId": "domain.storages.cache",
+      "layer": "domain",
+      "group": "domain.dialogs",
+      "status": "implemented",
+      "plugins": [
+        "svc.storage-cache"
+      ],
+      "slots": [],
+      "services": [
+        "storage.cache"
+      ],
+      "files": [
+        "src/plugin/domains/p5e.ts"
+      ],
+      "evidence": "实现：P5.5 svc.storage-cache（storage.cache）。",
+      "note": "实现：P5.5 svc.storage-cache（storage.cache）。"
+    },
+    {
+      "blueprintId": "domain.storages.runtime",
+      "layer": "domain",
+      "group": "domain.dialogs",
+      "status": "implemented",
+      "plugins": [
+        "svc.storage-runtime"
+      ],
+      "slots": [],
+      "services": [
+        "storage.runtime"
+      ],
+      "files": [
+        "src/plugin/domains/p5e.ts"
+      ],
+      "evidence": "实现：P5.5 svc.storage-runtime（storage.runtime）。",
+      "note": "实现：P5.5 svc.storage-runtime（storage.runtime）。"
+    },
+    {
+      "blueprintId": "domain.helpers.misc",
+      "layer": "domain",
+      "group": "domain.helpers",
+      "status": "merged",
+      "plugins": [
+        "svc.text-utils",
+        "svc.theme-utils",
+        "svc.shortcuts",
+        "svc.settings-search"
+      ],
+      "slots": [],
+      "services": [
+        "text.utils",
+        "theme.utils",
+        "ui.shortcuts",
+        "settings.search"
+      ],
+      "files": [
+        "src/plugin/domains/fine/misc.ts"
+      ],
+      "evidence": "合并到 P5.1 文本/主题/快捷键/设置搜索服务：其余 helpers 作为纯函数库保留。",
+      "note": "合并到 P5.1 文本/主题/快捷键/设置搜索服务：其余 helpers 作为纯函数库保留。"
+    },
+    {
+      "blueprintId": "domain.helpers.rich-text",
+      "layer": "domain",
+      "group": "domain.helpers",
+      "status": "merged",
+      "plugins": [
+        "svc.text-utils",
+        "svc.emoji-text"
+      ],
+      "slots": [],
+      "services": [
+        "text.utils",
+        "emoji.text"
+      ],
+      "files": [
+        "src/plugin/domains/fine/misc.ts"
+      ],
+      "evidence": "合并到 svc.text-utils/svc.emoji-text：lib/richTextProcessor 保留纯函数库。",
+      "note": "合并到 svc.text-utils/svc.emoji-text：lib/richTextProcessor 保留纯函数库。"
+    },
+    {
+      "blueprintId": "domain.helpers.custom-emoji",
+      "layer": "domain",
+      "group": "domain.helpers",
+      "status": "merged",
+      "plugins": [
+        "svc.emoji-text",
+        "svc.stickers"
+      ],
+      "slots": [],
+      "services": [
+        "emoji.text",
+        "sticker.sets"
+      ],
+      "files": [
+        "src/plugin/domains/fine/misc.ts"
+      ],
+      "evidence": "合并到 svc.emoji-text/svc.stickers：lib/customEmoji 保留渲染/解析库。",
+      "note": "合并到 svc.emoji-text/svc.stickers：lib/customEmoji 保留渲染/解析库。"
+    },
+    {
+      "blueprintId": "domain.helpers.widget-sandbox",
+      "layer": "domain",
+      "group": "domain.helpers",
+      "status": "dropped",
+      "plugins": [],
+      "slots": [],
+      "services": [],
+      "files": [
+        "src/lib/widgetSandbox/messageWidget.ts"
+      ],
+      "evidence": "docs/plugin-p5-plan.md §4.2; kept as library",
+      "note": "剔除独立插件：widgetSandbox 是外部沙箱引擎库（346 文件，dev/preview 与外部包宿主共用），不适合作为可启停产品服务；保留库与外部运行时。"
+    },
+    {
+      "blueprintId": "domain.helpers.boot-snapshot",
+      "layer": "domain",
+      "group": "domain.helpers",
+      "status": "merged",
+      "plugins": [
+        "app-bridge"
+      ],
+      "slots": [],
+      "services": [
+        "app.managers"
+      ],
+      "files": [
+        "src/lib/bootSnapshot/index.ts",
+        "src/plugin/boot.ts"
+      ],
+      "evidence": "合并到内核启动壳/app-bridge：bootSnapshot 与 solid 辅助留在启动壳内部。",
+      "note": "合并到内核启动壳/app-bridge：bootSnapshot 与 solid 辅助留在启动壳内部。"
+    },
+    {
+      "blueprintId": "ui.shell.boot",
+      "layer": "ui",
+      "group": "ui.shell",
+      "status": "merged",
+      "plugins": [
+        "app-bridge"
+      ],
+      "slots": [],
+      "services": [],
+      "files": [
+        "src/index.ts",
+        "src/plugin/boot.ts"
+      ],
+      "evidence": "docs/plugin-p5-shell-scan.md",
+      "note": "合并到最小启动壳/内核 boot：入口仅保留启动内核与挂载。"
+    },
+    {
+      "blueprintId": "ui.shell.router",
+      "layer": "ui",
+      "group": "ui.shell",
+      "status": "merged",
+      "plugins": [
+        "app-bridge"
+      ],
+      "slots": [],
+      "services": [
+        "app.managers"
+      ],
+      "files": [
+        "src/lib/appImManager.ts",
+        "src/components/appNavigationController.ts"
+      ],
+      "evidence": "合并到 app-bridge：导航/路由 manager 保留启动壳内单例，经懒代理可达。",
+      "note": "合并到 app-bridge：导航/路由 manager 保留启动壳内单例，经懒代理可达。"
+    },
+    {
+      "blueprintId": "ui.shell.single-instance",
+      "layer": "ui",
+      "group": "ui.shell",
+      "status": "merged",
+      "plugins": [
+        "app-bridge"
+      ],
+      "slots": [],
+      "services": [],
+      "files": [
+        "src/lib/singleInstance.ts"
+      ],
+      "evidence": "合并到启动壳：单实例锁保留入口初始化逻辑。",
+      "note": "合并到启动壳：单实例锁保留入口初始化逻辑。"
+    },
+    {
+      "blueprintId": "ui.shell.deactivated",
+      "layer": "ui",
+      "group": "ui.shell",
+      "status": "merged",
+      "plugins": [
+        "app-bridge"
+      ],
+      "slots": [],
+      "services": [],
+      "files": [
+        "src/index.ts"
+      ],
+      "evidence": "合并到启动壳：账号停用页保留入口。",
+      "note": "合并到启动壳：账号停用页保留入口。"
+    },
+    {
+      "blueprintId": "ui.shell.auth-flow",
+      "layer": "ui",
+      "group": "ui.shell",
+      "status": "merged",
+      "plugins": [
+        "app-bridge"
+      ],
+      "slots": [],
+      "services": [],
+      "files": [
+        "src/lib/appImManager.ts",
+        "src/lib/accounts/slotManagers.ts"
+      ],
+      "evidence": "合并到启动壳 + app-bridge：登录流程 UI 保留入口，账户服务为 svc.account。",
+      "note": "合并到启动壳 + app-bridge：登录流程 UI 保留入口，账户服务为 svc.account。"
+    },
+    {
+      "blueprintId": "ui.shell.im-bootstrap",
+      "layer": "ui",
+      "group": "ui.shell",
+      "status": "merged",
+      "plugins": [
+        "app-bridge"
+      ],
+      "slots": [],
+      "services": [],
+      "files": [
+        "src/lib/appImManager.ts"
+      ],
+      "evidence": "合并到启动壳：IM 初始化保留 appImManager。",
+      "note": "合并到启动壳：IM 初始化保留 appImManager。"
+    },
+    {
+      "blueprintId": "ui.shell.passcode-lock",
+      "layer": "ui",
+      "group": "ui.shell",
+      "status": "implemented",
+      "plugins": [
+        "ui.passcodeLock.action.submit",
+        "ui.passcodeLock.action.logout"
+      ],
+      "slots": [
+        "passcodeLock.action"
       ],
       "services": [],
+      "files": [
+        "src/plugin/plugins/ui/p5d.ts",
+        "src/components/passcodeLock/passcodeLockScreen.tsx"
+      ],
+      "evidence": "src/tests/pluginP5d.test.tsx",
+      "note": "实现：锁屏解锁/退出登录按钮经 passcodeLock.action slot 插件化。"
+    },
+    {
+      "blueprintId": "ui.shell.pdf-tab",
+      "layer": "ui",
+      "group": "ui.shell",
+      "status": "implemented",
+      "plugins": [
+        "ui.pdfViewer.toolbar.download",
+        "ui.pdfViewer.toolbar.findPrev",
+        "ui.pdfViewer.toolbar.findNext",
+        "ui.pdfViewer.toolbar.zoom"
+      ],
+      "slots": [
+        "pdfViewer.toolbar"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/p5d.ts",
+        "src/components/pdfViewer/index.tsx"
+      ],
+      "evidence": "src/tests/pluginP5d.test.tsx",
+      "note": "实现：PDF 标签页工具按钮/缩放菜单经 pdfViewer.toolbar 插件化；页面壳保留。"
+    },
+    {
+      "blueprintId": "ui.chat.view",
+      "layer": "ui",
+      "group": "ui.chat",
+      "status": "merged",
+      "plugins": [
+        "ui.bubble.time",
+        "ui.bubble.edited",
+        "ui.bubble.views",
+        "ui.bubble.status",
+        "ui.bubble.replies"
+      ],
+      "slots": [
+        "message.shell",
+        "message.parts",
+        "bubble.time",
+        "bubble.edited",
+        "bubble.views",
+        "bubble.status",
+        "bubble.replies"
+      ],
+      "services": [],
+      "files": [
+        "src/components/chat/bubbles.ts",
+        "src/plugin/plugins/ui/p5b.ts"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md P5.2/P5.3",
       "note": "bubbles.ts renderMessage stays the host core; message.shell can take over the outer bubble and message.parts exposes extended parts. P5.3 remaining panels stay upstream."
     },
     {
       "blueprintId": "ui.chat.bubble-shell",
+      "layer": "ui",
       "group": "ui.chat",
       "status": "implemented",
-      "plugins": [],
+      "plugins": [
+        "ui.bubble.avatar",
+        "ui.bubble.sender",
+        "ui.bubble.reply",
+        "ui.bubble.forward"
+      ],
       "slots": [
         "message.shell",
         "bubble.parts",
-        "bubble.after"
+        "bubble.after",
+        "bubble.avatar",
+        "bubble.sender",
+        "bubble.reply",
+        "bubble.forward"
       ],
       "services": [],
+      "files": [
+        "src/components/chat/bubbles.ts",
+        "src/plugin/plugins/ui/p5b.ts"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md P5.2/P5.3",
       "note": "message.shell (first) integrated at renderMessage start; default declines so original shell runs."
     },
     {
       "blueprintId": "ui.chat.bubble-text",
+      "layer": "ui",
       "group": "ui.chat",
       "status": "implemented",
       "plugins": [
@@ -54,33 +2734,50 @@
         "a2ui",
         "renderer.code-highlight",
         "renderer.quote",
-        "renderer.placeholder"
+        "renderer.placeholder",
+        "ui.bubble.richMessage"
       ],
-      "slots": [],
+      "slots": [
+        "bubble.richMessage"
+      ],
       "services": [
         "messageRenderers"
       ],
+      "files": [
+        "src/plugin/plugins/renderers/index.ts",
+        "src/plugin/plugins/ui/p5b.ts"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md P5.2/P5.3",
       "note": "solidMessageText renderer chain + new P5b renderers; default declines keep native wrapRichText."
     },
     {
       "blueprintId": "ui.chat.bubble-media",
+      "layer": "ui",
       "group": "ui.chat",
       "status": "implemented",
       "plugins": [
         "ui.bubble.media",
         "ui.bubble.sticker",
-        "ui.bubble.roundVideo"
+        "ui.bubble.roundVideo",
+        "ui.bubble.geo"
       ],
       "slots": [
         "bubble.media",
         "bubble.sticker",
-        "bubble.roundVideo"
+        "bubble.roundVideo",
+        "bubble.geo"
       ],
       "services": [],
+      "files": [
+        "src/components/chat/bubbles.ts",
+        "src/plugin/plugins/ui/p5b.ts"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md P5.2/P5.3",
       "note": "photos/videos/documents/albums/paid media/contact/voice/audio via bubble.media; sticker and round video have dedicated slots."
     },
     {
       "blueprintId": "ui.chat.bubble-service",
+      "layer": "ui",
       "group": "ui.chat",
       "status": "implemented",
       "plugins": [
@@ -90,10 +2787,16 @@
         "bubble.service"
       ],
       "services": [],
+      "files": [
+        "src/components/chat/bubbles.ts",
+        "src/plugin/plugins/ui/p5b.ts"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md P5.2/P5.3",
       "note": "isDrawnAsService branch gated by bubble.service (host delegate keeps original DOM)."
     },
     {
       "blueprintId": "ui.chat.bubble-reply-markup",
+      "layer": "ui",
       "group": "ui.chat",
       "status": "implemented",
       "plugins": [
@@ -103,10 +2806,16 @@
         "bubble.botKeyboard"
       ],
       "services": [],
+      "files": [
+        "src/components/chat/bubbles.ts",
+        "src/plugin/plugins/ui/p5b.ts"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md P5.2/P5.3",
       "note": "replyInlineMarkup / createInlineReplyMarkup gated by bubble.botKeyboard."
     },
     {
       "blueprintId": "ui.chat.bubble-poll",
+      "layer": "ui",
       "group": "ui.chat",
       "status": "implemented",
       "plugins": [
@@ -118,10 +2827,16 @@
       "services": [
         "msg.polls"
       ],
+      "files": [
+        "src/components/chat/bubbles.ts",
+        "src/plugin/plugins/ui/p5b.ts"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md P5.2/P5.3",
       "note": "lazy PollMessageContent preserved under bubble.poll; show:false hides the poll."
     },
     {
       "blueprintId": "ui.chat.bubble-dice",
+      "layer": "ui",
       "group": "ui.chat",
       "status": "implemented",
       "plugins": [
@@ -131,10 +2846,16 @@
         "bubble.dice"
       ],
       "services": [],
+      "files": [
+        "src/components/chat/bubbles.ts",
+        "src/plugin/plugins/ui/p5b.ts"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md P5.2/P5.3",
       "note": "wrapDice + fake service outcome gated by bubble.dice."
     },
     {
       "blueprintId": "ui.chat.bubble-gift",
+      "layer": "ui",
       "group": "ui.chat",
       "status": "implemented",
       "plugins": [
@@ -146,10 +2867,16 @@
       "services": [
         "gift.utils"
       ],
+      "files": [
+        "src/components/chat/bubbles.ts",
+        "src/plugin/plugins/ui/p5b.ts"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md P5.2/P5.3",
       "note": "StarGift/unique gift service bubble branch gated by bubble.gift."
     },
     {
       "blueprintId": "ui.chat.bubble-reactions",
+      "layer": "ui",
       "group": "ui.chat",
       "status": "implemented",
       "plugins": [
@@ -161,10 +2888,16 @@
       "services": [
         "msg.reactions"
       ],
+      "files": [
+        "src/components/chat/bubbles.ts",
+        "src/plugin/plugins/ui/p5b.ts"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md P5.2/P5.3",
       "note": "appendReactionsElementToBubble gated by bubble.reactions; custom node placed with placeBubbleReactions."
     },
     {
       "blueprintId": "ui.chat.bubble-webpage",
+      "layer": "ui",
       "group": "ui.chat",
       "status": "implemented",
       "plugins": [
@@ -174,10 +2907,16 @@
         "bubble.webpage"
       ],
       "services": [],
+      "files": [
+        "src/components/chat/bubbles.ts",
+        "src/plugin/plugins/ui/p5b.ts"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md P5.2/P5.3",
       "note": "WebPageBox / Game / webpage preview branches gated by bubble.webpage."
     },
     {
       "blueprintId": "ui.chat.bubble-voice",
+      "layer": "ui",
       "group": "ui.chat",
       "status": "merged",
       "plugins": [
@@ -187,10 +2926,16 @@
         "bubble.media"
       ],
       "services": [],
+      "files": [
+        "src/components/chat/bubbles.ts",
+        "src/plugin/plugins/ui/p5b.ts"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md P5.2/P5.3",
       "note": "voice/audio documents render through the document branch covered by bubble.media (mediaKind voice/audio)."
     },
     {
       "blueprintId": "ui.chat.bubble-round-video",
+      "layer": "ui",
       "group": "ui.chat",
       "status": "implemented",
       "plugins": [
@@ -200,10 +2945,16 @@
         "bubble.roundVideo"
       ],
       "services": [],
+      "files": [
+        "src/components/chat/bubbles.ts",
+        "src/plugin/plugins/ui/p5b.ts"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md P5.2/P5.3",
       "note": "round video branch + wrapRoundVideoBubble end hook gated by bubble.roundVideo."
     },
     {
       "blueprintId": "ui.chat.date-separator",
+      "layer": "ui",
       "group": "ui.chat",
       "status": "implemented",
       "plugins": [
@@ -213,19 +2964,31 @@
         "date.separator"
       ],
       "services": [],
+      "files": [
+        "src/components/chat/bubbles.ts",
+        "src/plugin/plugins/ui/p5b.ts"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md P5.2/P5.3",
       "note": "ChatBubbles.createDateBubble resolved through date.separator; default host delegates createDateBubble."
     },
     {
       "blueprintId": "ui.chat.selection",
+      "layer": "ui",
       "group": "ui.chat",
       "status": "merged",
       "plugins": [],
       "slots": [],
       "services": [],
+      "files": [
+        "src/components/chat/bubbles.ts",
+        "src/plugin/plugins/ui/p5b.ts"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md P5.2/P5.3",
       "note": "message selection stays in bubbles.ts host; no independent plugin surface yet (P5.3 context menu batch)."
     },
     {
       "blueprintId": "ui.chat.context-menu",
+      "layer": "ui",
       "group": "ui.chat",
       "status": "implemented",
       "plugins": [
@@ -247,19 +3010,39 @@
         "chat.contextMenu.item"
       ],
       "services": [],
+      "files": [
+        "src/components/chat/contextMenu.ts",
+        "src/plugin/plugins/ui/p5b.ts"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md P5.2/P5.3",
       "note": "P5.3: 13 high-value message context menu actions are now keyed declarative plugins (slot chat.contextMenu.item); disabled falls back to original item, show:false hides it. Remaining submenu/selection items stay upstream."
     },
     {
       "blueprintId": "ui.chat.actions",
+      "layer": "ui",
       "group": "ui.chat",
       "status": "merged",
-      "plugins": [],
-      "slots": [],
+      "plugins": [
+        "ui.chat.topbar.back",
+        "ui.chat.topbar.call",
+        "ui.chat.topbar.groupCall",
+        "ui.chat.topbar.menu",
+        "ui.chat.topbar.search"
+      ],
+      "slots": [
+        "chat.topbar.tools"
+      ],
       "services": [],
+      "files": [
+        "src/components/chat/bubbles.ts",
+        "src/plugin/plugins/ui/p5b.ts"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md P5.2/P5.3",
       "note": "bubble actions/toasts remain host; not part of P5.2 message layout."
     },
     {
       "blueprintId": "ui.chat.background",
+      "layer": "ui",
       "group": "ui.chat",
       "status": "merged",
       "plugins": [
@@ -271,10 +3054,16 @@
       "services": [
         "theme.utils"
       ],
+      "files": [
+        "src/components/chat/chatTheme.ts",
+        "src/plugin/plugins/ui/p5b.ts"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md P5.2/P5.3",
       "note": "chat background/theme stays in existing theme plugins; P5.3 split."
     },
     {
       "blueprintId": "ui.chat.theme",
+      "layer": "ui",
       "group": "ui.chat",
       "status": "merged",
       "plugins": [
@@ -286,10 +3075,16 @@
       "services": [
         "theme.utils"
       ],
+      "files": [
+        "src/helpers/themeController.ts",
+        "src/plugin/plugins/ui/p5b.ts"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md P5.2/P5.3",
       "note": "theme tokens plugin + chatThemeGift host bubble."
     },
     {
       "blueprintId": "ui.chat.topic-thread",
+      "layer": "ui",
       "group": "ui.chat",
       "status": "merged",
       "plugins": [],
@@ -297,10 +3092,16 @@
       "services": [
         "chat.communities"
       ],
+      "files": [
+        "src/components/chat/bubbles.ts",
+        "src/plugin/plugins/ui/p5b.ts"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md P5.2/P5.3",
       "note": "topic/thread separators stay in bubbleParts/chatThreadSeparator (not P5.2)."
     },
     {
       "blueprintId": "ui.chat.scheduled",
+      "layer": "ui",
       "group": "ui.chat",
       "status": "implemented",
       "plugins": [
@@ -310,23 +3111,39 @@
         "bubble.scheduledBadge"
       ],
       "services": [],
+      "files": [
+        "src/components/chat/bubbles.ts",
+        "src/plugin/plugins/ui/p5b.ts"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md P5.2/P5.3",
       "note": "time-repeat scheduled badge in MessageRender.setTime gated by bubble.scheduledBadge."
     },
     {
       "blueprintId": "ui.chat.pinned",
+      "layer": "ui",
       "group": "ui.chat",
       "status": "implemented",
       "plugins": [
-        "ui.bubble.pinnedBadge"
+        "ui.bubble.pinnedBadge",
+        "ui.chat.pinnedAction.pinlist",
+        "ui.chat.pinnedAction.unpin",
+        "ui.chat.pinnedAction.hide"
       ],
       "slots": [
-        "bubble.pinnedBadge"
+        "bubble.pinnedBadge",
+        "chat.pinned.action"
       ],
       "services": [],
+      "files": [
+        "src/components/chat/bubbles.ts",
+        "src/plugin/plugins/ui/p5b.ts"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md P5.2/P5.3",
       "note": "pinned badge in MessageRender.setTime and setBubblePinned gated by bubble.pinnedBadge."
     },
     {
       "blueprintId": "ui.chat.comments",
+      "layer": "ui",
       "group": "ui.chat",
       "status": "implemented",
       "plugins": [
@@ -336,31 +3153,49 @@
         "bubble.comments"
       ],
       "services": [],
+      "files": [
+        "src/components/chat/bubbles.ts",
+        "src/plugin/plugins/ui/p5b.ts"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md P5.2/P5.3",
       "note": "MessageRender.renderReplies footer gated by bubble.comments."
     },
     {
       "blueprintId": "ui.chat.ai-send",
+      "layer": "ui",
       "group": "ui.chat",
       "status": "merged",
       "plugins": [],
       "slots": [],
       "services": [],
+      "files": [
+        "src/components/chat/aiSendFlight.ts",
+        "src/plugin/plugins/ui/p5b.ts"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md P5.2/P5.3",
       "note": "composer ai-send flight remains upstream host; P5.3 composer batch."
     },
     {
       "blueprintId": "renderer.text",
-      "group": "renderer",
+      "layer": "ui",
+      "group": "ui.renderer",
       "status": "merged",
       "plugins": [],
       "slots": [],
       "services": [
         "messageRenderers"
       ],
+      "files": [
+        "src/plugin/plugins/renderers/index.ts",
+        "src/components/chat/bubbleParts/solidMessageText/index.tsx"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md; src/tests/pluginP5bRenderers.test.ts",
       "note": "Native tweb SolidInlineText/wrapRichText remains the default fallback."
     },
     {
       "blueprintId": "renderer.markdown",
-      "group": "renderer",
+      "layer": "ui",
+      "group": "ui.renderer",
       "status": "implemented",
       "plugins": [
         "markdown"
@@ -369,11 +3204,17 @@
       "services": [
         "messageRenderers"
       ],
+      "files": [
+        "src/plugin/plugins/renderers/index.ts",
+        "src/components/chat/bubbleParts/solidMessageText/index.tsx"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md; src/tests/pluginP5bRenderers.test.ts",
       "note": "Existing P0 renderer plugin."
     },
     {
       "blueprintId": "renderer.latex",
-      "group": "renderer",
+      "layer": "ui",
+      "group": "ui.renderer",
       "status": "implemented",
       "plugins": [
         "latex"
@@ -382,11 +3223,17 @@
       "services": [
         "messageRenderers"
       ],
+      "files": [
+        "src/plugin/plugins/renderers/index.ts",
+        "src/components/chat/bubbleParts/solidMessageText/index.tsx"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md; src/tests/pluginP5bRenderers.test.ts",
       "note": "Existing P0 renderer plugin."
     },
     {
       "blueprintId": "renderer.a2ui",
-      "group": "renderer",
+      "layer": "ui",
+      "group": "ui.renderer",
       "status": "implemented",
       "plugins": [
         "a2ui"
@@ -395,24 +3242,38 @@
       "services": [
         "messageRenderers"
       ],
+      "files": [
+        "src/plugin/plugins/renderers/index.ts",
+        "src/components/chat/bubbleParts/solidMessageText/index.tsx"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md; src/tests/pluginP5bRenderers.test.ts",
       "note": "Existing P0 renderer plugin."
     },
     {
       "blueprintId": "renderer.code-highlight",
-      "group": "renderer",
+      "layer": "ui",
+      "group": "ui.renderer",
       "status": "implemented",
       "plugins": [
-        "renderer.code-highlight"
+        "renderer.code-highlight",
+        "renderer.quote",
+        "renderer.placeholder"
       ],
       "slots": [],
       "services": [
         "messageRenderers"
       ],
+      "files": [
+        "src/plugin/plugins/renderers/index.ts",
+        "src/components/chat/bubbleParts/solidMessageText/index.tsx"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md; src/tests/pluginP5bRenderers.test.ts",
       "note": "Prism/codeLanguages wrapper for single messageEntityPre, sanitized spans + size budgets."
     },
     {
       "blueprintId": "renderer.instant-view",
-      "group": "renderer",
+      "layer": "ui",
+      "group": "ui.renderer",
       "status": "implemented",
       "plugins": [
         "renderer.instant-view"
@@ -421,11 +3282,17 @@
       "services": [
         "messageRenderers"
       ],
+      "files": [
+        "src/plugin/plugins/renderers/index.ts",
+        "src/components/chat/bubbleParts/solidMessageText/index.tsx"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md; src/tests/pluginP5bRenderers.test.ts",
       "note": "Opt-in cached_page block preview (inlinePreview:false by default)."
     },
     {
       "blueprintId": "renderer.webpage",
-      "group": "renderer",
+      "layer": "ui",
+      "group": "ui.renderer",
       "status": "merged",
       "plugins": [
         "ui.bubble.webpage"
@@ -434,11 +3301,17 @@
         "bubble.webpage"
       ],
       "services": [],
+      "files": [
+        "src/plugin/plugins/renderers/index.ts",
+        "src/components/chat/bubbleParts/solidMessageText/index.tsx"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md; src/tests/pluginP5bRenderers.test.ts",
       "note": "Text renderer interface cannot carry webpage media; merged into bubble.webpage UI slot."
     },
     {
       "blueprintId": "renderer.poll",
-      "group": "renderer",
+      "layer": "ui",
+      "group": "ui.renderer",
       "status": "merged",
       "plugins": [
         "ui.bubble.poll"
@@ -447,11 +3320,17 @@
         "bubble.poll"
       ],
       "services": [],
+      "files": [
+        "src/plugin/plugins/renderers/index.ts",
+        "src/components/chat/bubbleParts/solidMessageText/index.tsx"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md; src/tests/pluginP5bRenderers.test.ts",
       "note": "Merged into bubble.poll UI slot."
     },
     {
       "blueprintId": "renderer.media",
-      "group": "renderer",
+      "layer": "ui",
+      "group": "ui.renderer",
       "status": "merged",
       "plugins": [
         "ui.bubble.media"
@@ -460,11 +3339,17 @@
         "bubble.media"
       ],
       "services": [],
+      "files": [
+        "src/plugin/plugins/renderers/index.ts",
+        "src/components/chat/bubbleParts/solidMessageText/index.tsx"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md; src/tests/pluginP5bRenderers.test.ts",
       "note": "Merged into bubble.media UI slot."
     },
     {
       "blueprintId": "renderer.sticker",
-      "group": "renderer",
+      "layer": "ui",
+      "group": "ui.renderer",
       "status": "merged",
       "plugins": [
         "ui.bubble.sticker"
@@ -473,11 +3358,17 @@
         "bubble.sticker"
       ],
       "services": [],
+      "files": [
+        "src/plugin/plugins/renderers/index.ts",
+        "src/components/chat/bubbleParts/solidMessageText/index.tsx"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md; src/tests/pluginP5bRenderers.test.ts",
       "note": "Merged into bubble.sticker UI slot."
     },
     {
       "blueprintId": "renderer.reaction",
-      "group": "renderer",
+      "layer": "ui",
+      "group": "ui.renderer",
       "status": "merged",
       "plugins": [
         "ui.bubble.reactions"
@@ -486,11 +3377,17 @@
         "bubble.reactions"
       ],
       "services": [],
+      "files": [
+        "src/plugin/plugins/renderers/index.ts",
+        "src/components/chat/bubbleParts/solidMessageText/index.tsx"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md; src/tests/pluginP5bRenderers.test.ts",
       "note": "Merged into bubble.reactions UI slot."
     },
     {
       "blueprintId": "renderer.location",
-      "group": "renderer",
+      "layer": "ui",
+      "group": "ui.renderer",
       "status": "merged",
       "plugins": [
         "ui.bubble.geo"
@@ -499,233 +3396,121 @@
         "bubble.geo"
       ],
       "services": [],
+      "files": [
+        "src/plugin/plugins/renderers/index.ts",
+        "src/components/chat/bubbleParts/solidMessageText/index.tsx"
+      ],
+      "evidence": "docs/plugin-p5-coverage.md; src/tests/pluginP5bRenderers.test.ts",
       "note": "Merged into bubble.geo UI slot."
     },
     {
-      "blueprintId": "p5b.extra.bubble-reply",
-      "group": "p5b-extra",
+      "blueprintId": "ui.composer.root",
+      "layer": "ui",
+      "group": "ui.composer",
       "status": "implemented",
       "plugins": [
-        "ui.bubble.reply"
+        "ui.composer.toolbar.formatting",
+        "ui.composer.toolbar.insert",
+        "ui.composer.toolbar.ai",
+        "ui.composer.button.emoji",
+        "ui.composer.button.gift",
+        "ui.composer.button.scheduled",
+        "ui.composer.button.replyMarkup"
       ],
       "slots": [
-        "bubble.reply"
+        "composer.toolbar",
+        "composer.actionButtons",
+        "composer.toolbar.extra"
       ],
       "services": [],
-      "note": "Reply/quote header slot in MessageRender.setReply."
+      "files": [
+        "src/plugin/plugins/ui/composer.ts",
+        "src/plugin/plugins/ui/p5a.ts",
+        "src/components/chat/input.ts"
+      ],
+      "evidence": "实现：输入栏宿主保留壳，工具栏与侧边按钮经 slot 插件化。",
+      "note": "实现：输入栏宿主保留壳，工具栏与侧边按钮经 slot 插件化。"
     },
     {
-      "blueprintId": "p5b.extra.bubble-forward",
-      "group": "p5b-extra",
-      "status": "implemented",
-      "plugins": [
-        "ui.bubble.forward"
-      ],
-      "slots": [
-        "bubble.forward"
-      ],
-      "services": [],
-      "note": "Forward header slot in renderMessage."
-    },
-    {
-      "blueprintId": "p5b.extra.bubble-avatar",
-      "group": "p5b-extra",
-      "status": "implemented",
-      "plugins": [
-        "ui.bubble.avatar"
-      ],
-      "slots": [
-        "bubble.avatar"
-      ],
-      "services": [],
-      "note": "Forward bubble avatar slot."
-    },
-    {
-      "blueprintId": "p5b.extra.bubble-sender",
-      "group": "p5b-extra",
-      "status": "implemented",
-      "plugins": [
-        "ui.bubble.sender"
-      ],
-      "slots": [
-        "bubble.sender"
-      ],
-      "services": [],
-      "note": "Sender title slot in renderMessage."
-    },
-    {
-      "blueprintId": "p5b.extra.bubble-rich-message",
-      "group": "p5b-extra",
-      "status": "implemented",
-      "plugins": [
-        "ui.bubble.richMessage"
-      ],
-      "slots": [
-        "bubble.richMessage"
-      ],
-      "services": [],
-      "note": "RichMessageBubble slot in bubbles.ts legacy/direct path and solidMessageBody Solid host."
-    },
-    {
-      "blueprintId": "p5b.extra.bubble-geo",
-      "group": "p5b-extra",
-      "status": "implemented",
-      "plugins": [
-        "ui.bubble.geo"
-      ],
-      "slots": [
-        "bubble.geo"
-      ],
-      "services": [],
-      "note": "wrapGeo slot (also covers renderer.location merge target)."
-    },
-    {
-      "blueprintId": "p5b.extra.renderer-quote",
-      "group": "p5b-extra",
-      "status": "implemented",
-      "plugins": [
-        "renderer.quote"
-      ],
-      "slots": [],
-      "services": [
-        "messageRenderers"
-      ],
-      "note": "richQuote-normalized quote block renderer (priority below markdown)."
-    },
-    {
-      "blueprintId": "p5b.extra.renderer-placeholder",
-      "group": "p5b-extra",
-      "status": "implemented",
-      "plugins": [
-        "renderer.placeholder"
-      ],
-      "slots": [],
-      "services": [
-        "messageRenderers"
-      ],
-      "note": "Configurable oversized-message placeholder (declines by default)."
-    },
-    {
-      "blueprintId": "p5b.extra.message-parts",
-      "group": "p5b-extra",
-      "status": "implemented",
-      "plugins": [],
-      "slots": [
-        "message.parts"
-      ],
-      "services": [],
-      "note": "Extended-context list slot appended at renderMessage end."
-    },
-    {
-      "blueprintId": "p5b.extra.bubble-state",
-      "group": "p5b-extra",
+      "blueprintId": "ui.composer.editor",
+      "layer": "ui",
+      "group": "ui.composer",
       "status": "merged",
       "plugins": [
-        "ui.bubble.pinnedBadge",
-        "ui.bubble.reactions"
+        "ui.richMessageInput.topbar.undo",
+        "ui.richMessageInput.topbar.redo",
+        "ui.richMessageInput.topbar.expand"
       ],
       "slots": [
-        "bubble.pinnedBadge",
-        "bubble.reactions"
+        "richMessageInput.topbar"
       ],
       "services": [],
-      "note": "Pinned/reaction state already covered by dedicated slots."
+      "files": [
+        "src/components/richMessageInput/index.tsx"
+      ],
+      "evidence": "合并到富消息编辑器宿主 + richMessageInput.topbar 插件：编辑区主体保留上游实现。",
+      "note": "合并到富消息编辑器宿主 + richMessageInput.topbar 插件：编辑区主体保留上游实现。"
     },
     {
-      "blueprintId": "p5c.settings.tab.core",
-      "group": "p5c-ui",
+      "blueprintId": "ui.composer.markdown-toolbar",
+      "layer": "ui",
+      "group": "ui.composer",
       "status": "implemented",
       "plugins": [
-        "ui.settings.tab.general",
-        "ui.settings.tab.language",
-        "ui.settings.tab.chatBackground",
-        "ui.settings.tab.powerSaving",
-        "ui.settings.tab.quickReaction"
+        "ui.composer.toolbar.formatting",
+        "ui.composer.toolbar.insert"
       ],
       "slots": [
-        "sidebar.tab"
+        "composer.toolbar"
       ],
       "services": [],
-      "note": "Settings sub-pages (general/language/chat background/power saving/quick reaction) exposed through the keyed sidebar.tab slot in scaffoldSolidJSTab; default host renders original tab component, disabled falls back, show:false hides content."
+      "files": [
+        "src/components/richMessageInput/toolbar.ts",
+        "src/plugin/plugins/ui/composer.ts"
+      ],
+      "evidence": "实现：Markdown 工具栏 formatting/insert 按钮经 composer.toolbar slot 插件化。",
+      "note": "实现：Markdown 工具栏 formatting/insert 按钮经 composer.toolbar slot 插件化。"
     },
     {
-      "blueprintId": "p5c.settings.tab.account",
-      "group": "p5c-ui",
-      "status": "implemented",
+      "blueprintId": "ui.composer.commands",
+      "layer": "ui",
+      "group": "ui.composer",
+      "status": "merged",
       "plugins": [
-        "ui.settings.tab.notifications",
-        "ui.settings.tab.data",
-        "ui.settings.tab.privacy",
-        "ui.settings.tab.activeSessions",
-        "ui.settings.tab.webSessions",
-        "ui.settings.tab.passkeys",
-        "ui.settings.tab.twoStep",
-        "ui.settings.tab.editProfile"
+        "svc.bots"
       ],
-      "slots": [
-        "sidebar.tab"
+      "slots": [],
+      "services": [
+        "bots.util"
       ],
-      "services": [],
-      "note": "Account settings sub-pages (notifications/data/privacy/sessions/passkeys/2FA/edit profile) exposed through sidebar.tab; same fallback semantics."
+      "files": [
+        "src/components/chat/commandsHelper.ts"
+      ],
+      "evidence": "合并到 svc.bots/app-bridge：命令解析 helper 保留，机器人命令数据由 bots 服务覆盖。",
+      "note": "合并到 svc.bots/app-bridge：命令解析 helper 保留，机器人命令数据由 bots 服务覆盖。"
     },
     {
-      "blueprintId": "p5c.settings.tab.content",
-      "group": "p5c-ui",
-      "status": "implemented",
+      "blueprintId": "ui.composer.autocomplete",
+      "layer": "ui",
+      "group": "ui.composer",
+      "status": "merged",
       "plugins": [
-        "ui.settings.tab.experimental",
-        "ui.settings.tab.shortcuts",
-        "ui.settings.tab.stickers",
-        "ui.settings.tab.speakers",
-        "ui.settings.tab.folders",
-        "ui.settings.tab.privacyMessages"
+        "svc.peers"
       ],
-      "slots": [
-        "sidebar.tab"
+      "slots": [],
+      "services": [
+        "peer.utils"
       ],
-      "services": [],
-      "note": "Content settings sub-pages (experimental/shortcuts/stickers/speakers/folders/privacy messages) exposed through sidebar.tab; same fallback semantics."
+      "files": [
+        "src/components/chat/autocompleteHelper.ts"
+      ],
+      "evidence": "合并到 svc.peers/app-bridge：自动补全 helper 保留，peer 数据由服务覆盖。",
+      "note": "合并到 svc.peers/app-bridge：自动补全 helper 保留，peer 数据由服务覆盖。"
     },
     {
-      "blueprintId": "p5c.popups.gift-wallet",
-      "group": "p5c-ui",
-      "status": "implemented",
-      "plugins": [
-        "ui.popup.body.chooseGift",
-        "ui.popup.body.linkQrCode",
-        "ui.popup.body.payment",
-        "ui.popup.body.stars",
-        "ui.popup.body.sendGift",
-        "ui.popup.body.giftPremium"
-      ],
-      "slots": [
-        "popup.body"
-      ],
-      "services": [],
-      "note": "Wallet/Stars/Premium/gift popup bodies owned by popup.body keyed plugins via PopupElement popupKey; default host delegates original children, disabled falls back, show:false hides body."
-    },
-    {
-      "blueprintId": "p5c.popups.forward-picker",
-      "group": "p5c-ui",
-      "status": "implemented",
-      "plugins": [
-        "ui.popup.body.forward",
-        "ui.popup.body.pickUser",
-        "ui.popup.body.chooseStory",
-        "ui.popup.body.stickers",
-        "ui.popup.body.createPoll",
-        "ui.popup.body.reportAd",
-        "ui.popup.body.storyViewers"
-      ],
-      "slots": [
-        "popup.body"
-      ],
-      "services": [],
-      "note": "Forward/picker/stories/poll/report popup bodies owned by popup.body keyed plugins; default host delegates original children."
-    },
-    {
-      "blueprintId": "p5c.composer.attachMenu",
-      "group": "p5c-ui",
+      "blueprintId": "ui.composer.attach-menu",
+      "layer": "ui",
+      "group": "ui.composer",
       "status": "implemented",
       "plugins": [
         "ui.composer.attachMenu.media",
@@ -746,11 +3531,1197 @@
         "composer.attachMenu"
       ],
       "services": [],
-      "note": "13 composer attachment menu entry options keyed through composer.attachMenu; host returns original ButtonMenuItemOptions, disabled falls back, show:false hides entry."
+      "files": [
+        "src/plugin/plugins/ui/p5c.ts",
+        "src/components/chat/input.ts"
+      ],
+      "evidence": "实现：13 个附件菜单项经 composer.attachMenu keyed slot 插件化。",
+      "note": "实现：13 个附件菜单项经 composer.attachMenu keyed slot 插件化。"
     },
     {
-      "blueprintId": "p5c.mediaViewer.toolbar",
-      "group": "p5c-ui",
+      "blueprintId": "ui.composer.emoji-button",
+      "layer": "ui",
+      "group": "ui.composer",
+      "status": "implemented",
+      "plugins": [
+        "ui.composer.button.emoji"
+      ],
+      "slots": [
+        "composer.actionButtons"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/p5a.ts",
+        "src/components/chat/input.ts"
+      ],
+      "evidence": "实现：表情/键盘切换按钮经 composer.actionButtons slot 插件化。",
+      "note": "实现：表情/键盘切换按钮经 composer.actionButtons slot 插件化。"
+    },
+    {
+      "blueprintId": "ui.composer.voice-recorder",
+      "layer": "ui",
+      "group": "ui.composer",
+      "status": "merged",
+      "plugins": [
+        "svc.files",
+        "ui.bubble.media"
+      ],
+      "slots": [
+        "bubble.media"
+      ],
+      "services": [
+        "app.files"
+      ],
+      "files": [
+        "src/components/chat/recording/videoRecordingPanel.tsx",
+        "src/components/chat/voiceRecording/voiceRecordingPanel.ts"
+      ],
+      "evidence": "合并到 app-bridge/svc.files：录音/语音 UI 保留上游宿主，媒体气泡由 bubble.media 插件覆盖。",
+      "note": "合并到 app-bridge/svc.files：录音/语音 UI 保留上游宿主，媒体气泡由 bubble.media 插件覆盖。"
+    },
+    {
+      "blueprintId": "ui.composer.record-video",
+      "layer": "ui",
+      "group": "ui.composer",
+      "status": "merged",
+      "plugins": [
+        "svc.files"
+      ],
+      "slots": [],
+      "services": [
+        "app.files"
+      ],
+      "files": [
+        "src/components/chat/recording/videoRecordingPanel.tsx"
+      ],
+      "evidence": "合并到 svc.files/app-bridge：视频录制宿主保留，上传走文件/上传服务。",
+      "note": "合并到 svc.files/app-bridge：视频录制宿主保留，上传走文件/上传服务。"
+    },
+    {
+      "blueprintId": "ui.composer.ai-editor",
+      "layer": "ui",
+      "group": "ui.composer",
+      "status": "implemented",
+      "plugins": [
+        "ui.composer.toolbar.ai"
+      ],
+      "slots": [
+        "composer.toolbar"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/composer.ts",
+        "src/components/richMessageInput/toolbar.ts"
+      ],
+      "evidence": "实现：AI 编辑器工具栏入口按钮经 composer.toolbar slot 插件化，编辑器弹窗主体保留上游。",
+      "note": "实现：AI 编辑器工具栏入口按钮经 composer.toolbar slot 插件化，编辑器弹窗主体保留上游。"
+    },
+    {
+      "blueprintId": "ui.composer.ai-send-flight",
+      "layer": "ui",
+      "group": "ui.composer",
+      "status": "merged",
+      "plugins": [
+        "ui.composer.toolbar.ai",
+        "app-bridge"
+      ],
+      "slots": [
+        "composer.toolbar"
+      ],
+      "services": [],
+      "files": [
+        "src/components/chat/aiSendFlight.ts"
+      ],
+      "evidence": "合并到 app-bridge：发送飞行动画/效果保留上游，AI 入口由工具栏插件覆盖。",
+      "note": "合并到 app-bridge：发送飞行动画/效果保留上游，AI 入口由工具栏插件覆盖。"
+    },
+    {
+      "blueprintId": "ui.composer.draft-sync",
+      "layer": "ui",
+      "group": "ui.composer",
+      "status": "implemented",
+      "plugins": [
+        "svc.drafts"
+      ],
+      "slots": [],
+      "services": [
+        "msg.drafts"
+      ],
+      "files": [
+        "src/plugin/domains/drafts.ts",
+        "src/components/chat/input.ts"
+      ],
+      "evidence": "实现：草稿同步/相等/持久化由 svc.drafts 服务提供。",
+      "note": "实现：草稿同步/相等/持久化由 svc.drafts 服务提供。"
+    },
+    {
+      "blueprintId": "ui.composer.send-queue",
+      "layer": "ui",
+      "group": "ui.composer",
+      "status": "merged",
+      "plugins": [
+        "svc.messages"
+      ],
+      "slots": [],
+      "services": [
+        "app.messages"
+      ],
+      "files": [
+        "src/components/chat/input.ts"
+      ],
+      "evidence": "合并到 svc.messages：发送队列/重试保留消息 manager 内实现。",
+      "note": "合并到 svc.messages：发送队列/重试保留消息 manager 内实现。"
+    },
+    {
+      "blueprintId": "ui.composer.shortcuts",
+      "layer": "ui",
+      "group": "ui.composer",
+      "status": "implemented",
+      "plugins": [
+        "svc.shortcuts"
+      ],
+      "slots": [],
+      "services": [
+        "ui.shortcuts"
+      ],
+      "files": [
+        "src/plugin/domains/fine/misc.ts"
+      ],
+      "evidence": "实现：输入/全局快捷键由 svc.shortcuts（ui.shortcuts）提供。",
+      "note": "实现：输入/全局快捷键由 svc.shortcuts（ui.shortcuts）提供。"
+    },
+    {
+      "blueprintId": "ui.sidebar-left.root",
+      "layer": "ui",
+      "group": "ui.sidebar-left",
+      "status": "implemented",
+      "plugins": [
+        "ui.sidebar.action.tools",
+        "ui.sidebar.newChatButton",
+        "ui.sidebar.menu.main",
+        "ui.sidebar.action.emojiStatus",
+        "ui.sidebar.action.lock",
+        "ui.sidebar.action.newsToggle",
+        "ui.sidebar.action.update",
+        "ui.sidebar.section.help"
+      ],
+      "slots": [
+        "sidebar.header.actions",
+        "sidebar.newChatButton",
+        "sidebar.menu",
+        "sidebar.section",
+        "sidebar.section.extra"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/p5a.ts",
+        "src/components/sidebarLeft/index.ts"
+      ],
+      "evidence": "实现：侧栏头部操作/新建会话/工具菜单经 slot 插件化；侧栏宿主保留壳。",
+      "note": "实现：侧栏头部操作/新建会话/工具菜单经 slot 插件化；侧栏宿主保留壳。"
+    },
+    {
+      "blueprintId": "ui.sidebar-left.folders",
+      "layer": "ui",
+      "group": "ui.sidebar-left",
+      "status": "implemented",
+      "plugins": [
+        "ui.foldersTabs.tab.all",
+        "ui.foldersTabs.tab.archive"
+      ],
+      "slots": [
+        "foldersTabs.tab"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/p5e.ts",
+        "src/components/foldersTabs.tsx"
+      ],
+      "evidence": "实现：文件夹标签栏“全部/归档”标签经 foldersTabs.tab 插件化。",
+      "note": "实现：文件夹标签栏“全部/归档”标签经 foldersTabs.tab 插件化。"
+    },
+    {
+      "blueprintId": "ui.sidebar-left.dialog-list",
+      "layer": "ui",
+      "group": "ui.sidebar-left",
+      "status": "implemented",
+      "plugins": [
+        "ui.dialog.badge.unread",
+        "ui.dialog.badge.unreadAvatar",
+        "ui.dialog.badge.mentions",
+        "ui.dialog.badge.reactions",
+        "ui.dialog.badge.pollVotes",
+        "ui.dialog.badge.gram",
+        "ui.dialog.badge.botApp",
+        "ui.dialog.badge.muted",
+        "ui.dialog.badge.pinnedTime",
+        "ui.dialog.badge.pinnedSortable"
+      ],
+      "slots": [
+        "dialog.badges"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/p5a.ts",
+        "src/components/dialogElement.ts"
+      ],
+      "evidence": "实现：会话列表 10 个徽标/置顶胶囊/拖动图标经 dialog.badges 插件化。",
+      "note": "实现：会话列表 10 个徽标/置顶胶囊/拖动图标经 dialog.badges 插件化。"
+    },
+    {
+      "blueprintId": "ui.sidebar-left.dialog-item",
+      "layer": "ui",
+      "group": "ui.sidebar-left",
+      "status": "implemented",
+      "plugins": [
+        "ui.folderTags.tag.list",
+        "ui.folderTags.tag.more",
+        "ui.dialog.badge.pinnedTime",
+        "ui.dialog.badge.pinnedSortable"
+      ],
+      "slots": [
+        "folderTags.tag",
+        "dialog.badges"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/p5d.ts",
+        "src/components/folderTags/dialogFolderTags.tsx"
+      ],
+      "evidence": "实现：会话行内文件夹标签与置顶元素经 folderTags.tag/dialog.badges 插件化。",
+      "note": "实现：会话行内文件夹标签与置顶元素经 folderTags.tag/dialog.badges 插件化。"
+    },
+    {
+      "blueprintId": "ui.sidebar-left.search",
+      "layer": "ui",
+      "group": "ui.sidebar-left",
+      "status": "merged",
+      "plugins": [
+        "svc.search"
+      ],
+      "slots": [],
+      "services": [
+        "search.global"
+      ],
+      "files": [
+        "src/components/sidebarLeft/index.ts"
+      ],
+      "evidence": "合并到 svc.search/app-bridge：搜索框宿主保留，搜索域由 search.global 服务提供。",
+      "note": "合并到 svc.search/app-bridge：搜索框宿主保留，搜索域由 search.global 服务提供。"
+    },
+    {
+      "blueprintId": "ui.sidebar-left.archived",
+      "layer": "ui",
+      "group": "ui.sidebar-left",
+      "status": "implemented",
+      "plugins": [
+        "ui.foldersTabs.tab.archive"
+      ],
+      "slots": [
+        "foldersTabs.tab"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/p5e.ts",
+        "src/components/archiveDialog.tsx"
+      ],
+      "evidence": "实现：归档标签页入口经 foldersTabs.tab 插件化；归档列表主体保留上游。",
+      "note": "实现：归档标签页入口经 foldersTabs.tab 插件化；归档列表主体保留上游。"
+    },
+    {
+      "blueprintId": "ui.sidebar-left.stories-bar",
+      "layer": "ui",
+      "group": "ui.sidebar-left",
+      "status": "merged",
+      "plugins": [
+        "svc.stories"
+      ],
+      "slots": [],
+      "services": [
+        "stories.core"
+      ],
+      "files": [
+        "src/components/stories/list.tsx"
+      ],
+      "evidence": "合并到 svc.stories/app-bridge：侧栏故事栏宿主保留，故事数据由 stories.core 服务覆盖。",
+      "note": "合并到 svc.stories/app-bridge：侧栏故事栏宿主保留，故事数据由 stories.core 服务覆盖。"
+    },
+    {
+      "blueprintId": "ui.sidebar-left.edit-folders",
+      "layer": "ui",
+      "group": "ui.sidebar-left",
+      "status": "implemented",
+      "plugins": [
+        "ui.settings.tab.folders",
+        "ui.settings.tab.editProfile"
+      ],
+      "slots": [
+        "sidebar.tab"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/p5c.ts",
+        "src/components/sidebarLeft/foldersSidebarContent/index.tsx"
+      ],
+      "evidence": "实现：文件夹/资料编辑子页经 sidebar.tab 插件化。",
+      "note": "实现：文件夹/资料编辑子页经 sidebar.tab 插件化。"
+    },
+    {
+      "blueprintId": "ui.sidebar-left.menu",
+      "layer": "ui",
+      "group": "ui.sidebar-left",
+      "status": "implemented",
+      "plugins": [
+        "ui.sidebar.menu.main",
+        "ui.sidebar.menu.discovery"
+      ],
+      "slots": [
+        "sidebar.menu"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/panels.ts",
+        "src/components/sidebarLeft/index.ts"
+      ],
+      "evidence": "实现：侧栏工具菜单条目经 sidebar.menu 两个声明式插件覆盖。",
+      "note": "实现：侧栏工具菜单条目经 sidebar.menu 两个声明式插件覆盖。"
+    },
+    {
+      "blueprintId": "ui.sidebar-left.profile-badge",
+      "layer": "ui",
+      "group": "ui.sidebar-left",
+      "status": "merged",
+      "plugins": [
+        "app-bridge"
+      ],
+      "slots": [],
+      "services": [
+        "app.managers"
+      ],
+      "files": [
+        "src/components/sidebarLeft/index.ts"
+      ],
+      "evidence": "合并到 app-bridge：账号/头像切换 UI 保留侧栏宿主。",
+      "note": "合并到 app-bridge：账号/头像切换 UI 保留侧栏宿主。"
+    },
+    {
+      "blueprintId": "ui.sidebar-left.contacts",
+      "layer": "ui",
+      "group": "ui.sidebar-left",
+      "status": "merged",
+      "plugins": [
+        "svc.contacts"
+      ],
+      "slots": [],
+      "services": [
+        "user.contacts"
+      ],
+      "files": [
+        "src/components/sidebarLeft/contactsList.tsx"
+      ],
+      "evidence": "合并到 svc.contacts + app-bridge：联系人列表宿主保留，联系人服务已拆。",
+      "note": "合并到 svc.contacts + app-bridge：联系人列表宿主保留，联系人服务已拆。"
+    },
+    {
+      "blueprintId": "ui.sidebar-left.animation-list",
+      "layer": "ui",
+      "group": "ui.sidebar-left",
+      "status": "merged",
+      "plugins": [
+        "app-bridge"
+      ],
+      "slots": [],
+      "services": [],
+      "files": [
+        "src/helpers/solid/animationList.ts"
+      ],
+      "evidence": "合并到启动壳/app-bridge：动画列表是通用 UI 辅助库，不单独插件化。",
+      "note": "合并到启动壳/app-bridge：动画列表是通用 UI 辅助库，不单独插件化。"
+    },
+    {
+      "blueprintId": "ui.sidebar-right.root",
+      "layer": "ui",
+      "group": "ui.sidebar-right",
+      "status": "merged",
+      "plugins": [
+        "app-bridge"
+      ],
+      "slots": [],
+      "services": [],
+      "files": [
+        "src/components/sidebarRight/index.ts"
+      ],
+      "evidence": "合并到 app-bridge：右侧栏滑块宿主保留壳。",
+      "note": "合并到 app-bridge：右侧栏滑块宿主保留壳。"
+    },
+    {
+      "blueprintId": "ui.sidebar-right.profile",
+      "layer": "ui",
+      "group": "ui.sidebar-right",
+      "status": "implemented",
+      "plugins": [
+        "ui.profile.actions.edit",
+        "ui.profile.actions.menu",
+        "ui.profile.closeButton",
+        "ui.profile.field.phone",
+        "ui.profile.field.username",
+        "ui.profile.field.bio"
+      ],
+      "slots": [
+        "profile.actions",
+        "profile.closeButton",
+        "profile.field"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/panels.ts",
+        "src/plugin/plugins/ui/p5a.ts",
+        "src/plugin/plugins/ui/p5d.ts",
+        "src/components/peerProfile.tsx"
+      ],
+      "evidence": "实现：资料面板头部操作/关闭按钮/主字段经 slot 插件化。",
+      "note": "实现：资料面板头部操作/关闭按钮/主字段经 slot 插件化。"
+    },
+    {
+      "blueprintId": "ui.sidebar-right.members",
+      "layer": "ui",
+      "group": "ui.sidebar-right",
+      "status": "merged",
+      "plugins": [
+        "svc.chats",
+        "svc.profiles"
+      ],
+      "slots": [],
+      "services": [
+        "app.chats",
+        "user.profiles"
+      ],
+      "files": [
+        "src/components/sidebarRight/tabs/chatMembers.tsx"
+      ],
+      "evidence": "合并到 svc.chats/svc.profiles：成员列表宿主保留，成员数据由服务覆盖。",
+      "note": "合并到 svc.chats/svc.profiles：成员列表宿主保留，成员数据由服务覆盖。"
+    },
+    {
+      "blueprintId": "ui.sidebar-right.shared-media",
+      "layer": "ui",
+      "group": "ui.sidebar-right",
+      "status": "implemented",
+      "plugins": [
+        "ui.profile.closeButton",
+        "ui.mediaViewer.toolbar.close"
+      ],
+      "slots": [
+        "profile.closeButton",
+        "mediaViewer.toolbar"
+      ],
+      "services": [],
+      "files": [
+        "src/components/sidebarRight/tabs/sharedMedia.tsx"
+      ],
+      "evidence": "实现：共享媒体面板关闭按钮经 profile.closeButton 插件化。",
+      "note": "实现：共享媒体面板关闭按钮经 profile.closeButton 插件化。"
+    },
+    {
+      "blueprintId": "ui.sidebar-right.stories",
+      "layer": "ui",
+      "group": "ui.sidebar-right",
+      "status": "implemented",
+      "plugins": [
+        "ui.stories.albumMenu.copyLink",
+        "ui.stories.albumMenu.addStories",
+        "ui.stories.albumMenu.rename",
+        "ui.stories.albumMenu.reorder",
+        "ui.stories.albumMenu.delete",
+        "ui.stories.viewer.action.delete"
+      ],
+      "slots": [
+        "stories.album.menu",
+        "stories.viewer.action"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/p5e.ts",
+        "src/components/stories/profileList.tsx"
+      ],
+      "evidence": "实现：资料故事相册菜单/查看器操作经 slot 插件化。",
+      "note": "实现：资料故事相册菜单/查看器操作经 slot 插件化。"
+    },
+    {
+      "blueprintId": "ui.sidebar-right.gifts",
+      "layer": "ui",
+      "group": "ui.sidebar-right",
+      "status": "implemented",
+      "plugins": [
+        "ui.popup.body.chooseGift",
+        "ui.popup.body.sendGift",
+        "ui.popup.body.giftPremium",
+        "svc.gifts"
+      ],
+      "slots": [
+        "popup.body"
+      ],
+      "services": [
+        "gift.utils"
+      ],
+      "files": [
+        "src/plugin/plugins/ui/p5c.ts",
+        "src/plugin/plugins/ui/p5d.ts"
+      ],
+      "evidence": "实现：礼物弹窗主体经 popup.body 插件化，礼物辅助由 svc.gifts 覆盖。",
+      "note": "实现：礼物弹窗主体经 popup.body 插件化，礼物辅助由 svc.gifts 覆盖。"
+    },
+    {
+      "blueprintId": "ui.sidebar-right.boosts",
+      "layer": "ui",
+      "group": "ui.sidebar-right",
+      "status": "implemented",
+      "plugins": [
+        "ui.popup.body.boost",
+        "svc.boosts"
+      ],
+      "slots": [
+        "popup.body"
+      ],
+      "services": [
+        "boost.core"
+      ],
+      "files": [
+        "src/plugin/plugins/ui/p5d.ts",
+        "src/plugin/domains/p5e.ts"
+      ],
+      "evidence": "实现：Boost 弹窗主体经 popup.body 插件化，Boost 状态缓存由 svc.boosts 提供。",
+      "note": "实现：Boost 弹窗主体经 popup.body 插件化，Boost 状态缓存由 svc.boosts 提供。"
+    },
+    {
+      "blueprintId": "ui.sidebar-right.discussion",
+      "layer": "ui",
+      "group": "ui.sidebar-right",
+      "status": "merged",
+      "plugins": [
+        "svc.chats"
+      ],
+      "slots": [],
+      "services": [
+        "app.chats"
+      ],
+      "files": [
+        "src/components/sidebarRight/tabs/chatDiscussion.tsx"
+      ],
+      "evidence": "合并到 svc.chats/app-bridge：讨论页宿主保留。",
+      "note": "合并到 svc.chats/app-bridge：讨论页宿主保留。"
+    },
+    {
+      "blueprintId": "ui.sidebar-right.forum-tab",
+      "layer": "ui",
+      "group": "ui.sidebar-right",
+      "status": "implemented",
+      "plugins": [
+        "ui.forumTab.menu.edit",
+        "ui.forumTab.menu.mute",
+        "ui.forumTab.menu.unmute",
+        "ui.forumTab.menu.newTopic"
+      ],
+      "slots": [
+        "forumTab.menu"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/p5d.ts",
+        "src/components/forumTab/communityForumTab.tsx"
+      ],
+      "evidence": "实现：论坛/社群头部菜单经 forumTab.menu 插件化。",
+      "note": "实现：论坛/社群头部菜单经 forumTab.menu 插件化。"
+    },
+    {
+      "blueprintId": "ui.sidebar-right.community",
+      "layer": "ui",
+      "group": "ui.sidebar-right",
+      "status": "implemented",
+      "plugins": [
+        "svc.communities",
+        "ui.forumTab.menu.edit"
+      ],
+      "slots": [
+        "forumTab.menu"
+      ],
+      "services": [
+        "chat.communities"
+      ],
+      "files": [
+        "src/plugin/domains/fine/chats.ts",
+        "src/components/communities/communityDialog.tsx"
+      ],
+      "evidence": "实现：社群域由 svc.communities 提供，社群论坛菜单经 forumTab.menu 插件化。",
+      "note": "实现：社群域由 svc.communities 提供，社群论坛菜单经 forumTab.menu 插件化。"
+    },
+    {
+      "blueprintId": "ui.sidebar-right.members-list",
+      "layer": "ui",
+      "group": "ui.sidebar-right",
+      "status": "merged",
+      "plugins": [
+        "svc.profiles",
+        "svc.chat-rights"
+      ],
+      "slots": [],
+      "services": [
+        "user.profiles",
+        "chat.rights"
+      ],
+      "files": [
+        "src/components/sidebarRight/tabs/chatMembers.tsx"
+      ],
+      "evidence": "合并到 svc.profiles/svc.chat-rights：成员资料与权限判定由服务提供。",
+      "note": "合并到 svc.profiles/svc.chat-rights：成员资料与权限判定由服务提供。"
+    },
+    {
+      "blueprintId": "ui.sidebar-right.user-info",
+      "layer": "ui",
+      "group": "ui.sidebar-right",
+      "status": "implemented",
+      "plugins": [
+        "ui.profile.field.phone",
+        "ui.profile.field.username",
+        "ui.profile.field.bio",
+        "ui.memberTag.field.preview",
+        "ui.memberTag.field.input",
+        "ui.popup.body.editMemberTag",
+        "ui.popup.body.contactDetails"
+      ],
+      "slots": [
+        "profile.field",
+        "memberTag.field",
+        "popup.body"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/p5d.ts",
+        "src/components/peerProfile.tsx"
+      ],
+      "evidence": "实现：资料页主字段/成员标签编辑部件经 slot 插件化。",
+      "note": "实现：资料页主字段/成员标签编辑部件经 slot 插件化。"
+    },
+    {
+      "blueprintId": "ui.popups.manager",
+      "layer": "ui",
+      "group": "ui.popups",
+      "status": "implemented",
+      "plugins": [
+        "ui.popups.close",
+        "ui.popups.title",
+        "ui.settings.pluginCenter"
+      ],
+      "slots": [
+        "popup.closeButton",
+        "popup.title"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/panels.ts",
+        "src/plugin/plugins/ui/p5a.ts",
+        "src/components/popups/indexTsx.tsx"
+      ],
+      "evidence": "实现：弹窗容器关闭/标题与插件中心入口插件化，弹窗栈宿主保留。",
+      "note": "实现：弹窗容器关闭/标题与插件中心入口插件化，弹窗栈宿主保留。"
+    },
+    {
+      "blueprintId": "ui.popups.base",
+      "layer": "ui",
+      "group": "ui.popups",
+      "status": "implemented",
+      "plugins": [
+        "ui.popup.body.forward",
+        "ui.popup.body.payment",
+        "ui.popup.body.stars"
+      ],
+      "slots": [
+        "popup.body",
+        "popup.title",
+        "popup.closeButton"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/p5c.ts",
+        "src/components/popups/indexTsx.tsx"
+      ],
+      "evidence": "实现：弹窗基础容器（header/body/close）经 popup.* slot 插件化。",
+      "note": "实现：弹窗基础容器（header/body/close）经 popup.* slot 插件化。"
+    },
+    {
+      "blueprintId": "ui.popups.confirm",
+      "layer": "ui",
+      "group": "ui.popups",
+      "status": "merged",
+      "plugins": [
+        "ui.popups.close"
+      ],
+      "slots": [
+        "popup.closeButton"
+      ],
+      "services": [],
+      "files": [
+        "src/components/confirmationPopup.ts"
+      ],
+      "evidence": "合并到 popup.closeButton/popup.title：确认弹窗主体轻量、保留内置宿主，无独立 key。",
+      "note": "合并到 popup.closeButton/popup.title：确认弹窗主体轻量、保留内置宿主，无独立 key。"
+    },
+    {
+      "blueprintId": "ui.popups.prompt",
+      "layer": "ui",
+      "group": "ui.popups",
+      "status": "merged",
+      "plugins": [
+        "ui.popups.title"
+      ],
+      "slots": [
+        "popup.title"
+      ],
+      "services": [],
+      "files": [
+        "src/components/inputField.ts"
+      ],
+      "evidence": "合并到 popup.title/popup.body：输入提示弹窗保留内置宿主。",
+      "note": "合并到 popup.title/popup.body：输入提示弹窗保留内置宿主。"
+    },
+    {
+      "blueprintId": "ui.popups.menu",
+      "layer": "ui",
+      "group": "ui.popups",
+      "status": "merged",
+      "plugins": [
+        "ui.chat.contextMenu.item.reply",
+        "ui.popup.body.createPoll"
+      ],
+      "slots": [
+        "chat.contextMenu.item",
+        "popup.body"
+      ],
+      "services": [],
+      "files": [
+        "src/components/buttonMenu.ts"
+      ],
+      "evidence": "合并到 chat.contextMenu.item/popup.body：菜单宿主保留，菜单项由 keyed slot 插件化。",
+      "note": "合并到 chat.contextMenu.item/popup.body：菜单宿主保留，菜单项由 keyed slot 插件化。"
+    },
+    {
+      "blueprintId": "ui.popups.edit-message",
+      "layer": "ui",
+      "group": "ui.popups",
+      "status": "merged",
+      "plugins": [
+        "svc.messages",
+        "ui.composer.toolbar.formatting"
+      ],
+      "slots": [
+        "composer.toolbar"
+      ],
+      "services": [
+        "app.messages"
+      ],
+      "files": [
+        "src/components/popups/indexTsx.tsx"
+      ],
+      "evidence": "合并到 svc.messages + composer.toolbar：编辑消息弹窗宿主保留，工具栏按钮已插件化。",
+      "note": "合并到 svc.messages + composer.toolbar：编辑消息弹窗宿主保留，工具栏按钮已插件化。"
+    },
+    {
+      "blueprintId": "ui.popups.forward",
+      "layer": "ui",
+      "group": "ui.popups",
+      "status": "implemented",
+      "plugins": [
+        "ui.popup.body.forward",
+        "ui.popup.body.pickUser"
+      ],
+      "slots": [
+        "popup.body"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/p5c.ts",
+        "src/components/popups/forward.tsx"
+      ],
+      "evidence": "实现：转发/选择用户弹窗主体经 popup.body 插件化。",
+      "note": "实现：转发/选择用户弹窗主体经 popup.body 插件化。"
+    },
+    {
+      "blueprintId": "ui.popups.delete",
+      "layer": "ui",
+      "group": "ui.popups",
+      "status": "implemented",
+      "plugins": [
+        "ui.chat.contextMenu.item.delete"
+      ],
+      "slots": [
+        "chat.contextMenu.item"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/p5c.ts",
+        "src/components/chat/contextMenu.ts"
+      ],
+      "evidence": "实现：删除消息菜单项经 chat.contextMenu.item 插件化，确认弹窗沿用宿主。",
+      "note": "实现：删除消息菜单项经 chat.contextMenu.item 插件化，确认弹窗沿用宿主。"
+    },
+    {
+      "blueprintId": "ui.popups.report",
+      "layer": "ui",
+      "group": "ui.popups",
+      "status": "implemented",
+      "plugins": [
+        "ui.chat.contextMenu.item.report",
+        "ui.popup.body.reportAd"
+      ],
+      "slots": [
+        "chat.contextMenu.item",
+        "popup.body"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/p5c.ts",
+        "src/plugin/plugins/ui/p5d.ts"
+      ],
+      "evidence": "实现：举报消息菜单项与举报广告弹窗主体插件化。",
+      "note": "实现：举报消息菜单项与举报广告弹窗主体插件化。"
+    },
+    {
+      "blueprintId": "ui.popups.share",
+      "layer": "ui",
+      "group": "ui.popups",
+      "status": "merged",
+      "plugins": [
+        "ui.popup.body.pickUser",
+        "ui.chat.contextMenu.item.forward"
+      ],
+      "slots": [
+        "popup.body",
+        "chat.contextMenu.item"
+      ],
+      "services": [],
+      "files": [
+        "src/components/popups/forward.tsx"
+      ],
+      "evidence": "合并到 popup.body/chat.contextMenu.item：分享弹窗宿主保留，选择用户/转发项已插件化。",
+      "note": "合并到 popup.body/chat.contextMenu.item：分享弹窗宿主保留，选择用户/转发项已插件化。"
+    },
+    {
+      "blueprintId": "ui.popups.invite",
+      "layer": "ui",
+      "group": "ui.popups",
+      "status": "merged",
+      "plugins": [
+        "svc.chats",
+        "ui.popup.body.linkQrCode"
+      ],
+      "slots": [
+        "popup.body"
+      ],
+      "services": [
+        "app.chats"
+      ],
+      "files": [
+        "src/components/popups/joinChatInvite.tsx"
+      ],
+      "evidence": "合并到 svc.chats + popup.body：邀请弹窗宿主保留，二维码主体已插件化。",
+      "note": "合并到 svc.chats + popup.body：邀请弹窗宿主保留，二维码主体已插件化。"
+    },
+    {
+      "blueprintId": "ui.popups.qr",
+      "layer": "ui",
+      "group": "ui.popups",
+      "status": "implemented",
+      "plugins": [
+        "ui.popup.body.linkQrCode"
+      ],
+      "slots": [
+        "popup.body"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/p5c.ts",
+        "src/components/popups/linkQrCode.tsx"
+      ],
+      "evidence": "实现：链接二维码弹窗主体经 popup.body 插件化。",
+      "note": "实现：链接二维码弹窗主体经 popup.body 插件化。"
+    },
+    {
+      "blueprintId": "ui.popups.two-factor",
+      "layer": "ui",
+      "group": "ui.popups",
+      "status": "implemented",
+      "plugins": [
+        "ui.settings.tab.twoStep"
+      ],
+      "slots": [
+        "sidebar.tab"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/p5c.ts",
+        "src/components/sidebarLeft/tabs/2fa"
+      ],
+      "evidence": "实现：两步验证子页经 sidebar.tab 插件化。",
+      "note": "实现：两步验证子页经 sidebar.tab 插件化。"
+    },
+    {
+      "blueprintId": "ui.popups.passcode",
+      "layer": "ui",
+      "group": "ui.popups",
+      "status": "implemented",
+      "plugins": [
+        "ui.passcodeLock.action.submit",
+        "ui.passcodeLock.action.logout",
+        "ui.settings.tab.passkeys"
+      ],
+      "slots": [
+        "passcodeLock.action",
+        "sidebar.tab"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/p5d.ts",
+        "src/components/passcodeLock/passcodeLockScreen.tsx"
+      ],
+      "evidence": "实现：密码锁屏操作/通行密钥设置子页插件化。",
+      "note": "实现：密码锁屏操作/通行密钥设置子页插件化。"
+    },
+    {
+      "blueprintId": "ui.popups.settings",
+      "layer": "ui",
+      "group": "ui.popups",
+      "status": "implemented",
+      "plugins": [
+        "ui.settings.tab.general",
+        "ui.settings.tab.language",
+        "ui.settings.tab.notifications",
+        "ui.settings.tab.data",
+        "ui.settings.tab.privacy",
+        "ui.settings.tab.experimental",
+        "ui.popup.body.ageVerification",
+        "ui.popup.body.birthday"
+      ],
+      "slots": [
+        "sidebar.tab"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/p5c.ts",
+        "src/components/sidebarLeft/tabs/settings.tsx"
+      ],
+      "evidence": "实现：设置主要子页经 sidebar.tab 插件化。",
+      "note": "实现：设置主要子页经 sidebar.tab 插件化。"
+    },
+    {
+      "blueprintId": "ui.popups.privacy",
+      "layer": "ui",
+      "group": "ui.popups",
+      "status": "implemented",
+      "plugins": [
+        "ui.settings.tab.privacy",
+        "ui.settings.tab.privacyMessages",
+        "svc.privacy"
+      ],
+      "slots": [
+        "sidebar.tab"
+      ],
+      "services": [
+        "privacy.rules"
+      ],
+      "files": [
+        "src/plugin/plugins/ui/p5c.ts",
+        "src/plugin/domains/fine/misc.ts"
+      ],
+      "evidence": "实现：隐私与安全子页/隐私消息子页插件化，隐私规则由 svc.privacy 提供。",
+      "note": "实现：隐私与安全子页/隐私消息子页插件化，隐私规则由 svc.privacy 提供。"
+    },
+    {
+      "blueprintId": "ui.popups.notifications",
+      "layer": "ui",
+      "group": "ui.popups",
+      "status": "implemented",
+      "plugins": [
+        "ui.settings.tab.notifications",
+        "svc.notifications"
+      ],
+      "slots": [
+        "sidebar.tab"
+      ],
+      "services": [
+        "notify.core"
+      ],
+      "files": [
+        "src/plugin/plugins/ui/p5c.ts",
+        "src/plugin/domains/notifications.ts"
+      ],
+      "evidence": "实现：通知设置子页插件化，通知策略由 svc.notifications 提供。",
+      "note": "实现：通知设置子页插件化，通知策略由 svc.notifications 提供。"
+    },
+    {
+      "blueprintId": "ui.popups.stickers",
+      "layer": "ui",
+      "group": "ui.popups",
+      "status": "implemented",
+      "plugins": [
+        "ui.popup.body.stickers",
+        "ui.settings.tab.stickers"
+      ],
+      "slots": [
+        "popup.body",
+        "sidebar.tab"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/p5c.ts"
+      ],
+      "evidence": "实现：贴纸包弹窗主体与贴纸设置子页经 slot 插件化。",
+      "note": "实现：贴纸包弹窗主体与贴纸设置子页经 slot 插件化。"
+    },
+    {
+      "blueprintId": "ui.popups.attach-menu-bot",
+      "layer": "ui",
+      "group": "ui.popups",
+      "status": "implemented",
+      "plugins": [
+        "ui.composer.attachMenu.giftPremium",
+        "ui.composer.attachMenu.sendMoney",
+        "svc.attach-menu"
+      ],
+      "slots": [
+        "composer.attachMenu"
+      ],
+      "services": [
+        "attach.menu"
+      ],
+      "files": [
+        "src/plugin/plugins/ui/p5c.ts",
+        "src/plugin/domains/fine/misc.ts"
+      ],
+      "evidence": "实现：附件菜单项经 composer.attachMenu 插件化，机器人附件菜单匹配由 svc.attach-menu 提供。",
+      "note": "实现：附件菜单项经 composer.attachMenu 插件化，机器人附件菜单匹配由 svc.attach-menu 提供。"
+    },
+    {
+      "blueprintId": "ui.popups.bot-command",
+      "layer": "ui",
+      "group": "ui.popups",
+      "status": "merged",
+      "plugins": [
+        "svc.bots",
+        "ui.composer.toolbar.insert"
+      ],
+      "slots": [
+        "composer.toolbar"
+      ],
+      "services": [
+        "bots.util"
+      ],
+      "files": [
+        "src/components/chat/botCommands.ts"
+      ],
+      "evidence": "合并到 svc.bots + composer.toolbar：机器人命令菜单宿主保留。",
+      "note": "合并到 svc.bots + composer.toolbar：机器人命令菜单宿主保留。"
+    },
+    {
+      "blueprintId": "ui.popups.payment",
+      "layer": "ui",
+      "group": "ui.popups",
+      "status": "implemented",
+      "plugins": [
+        "ui.popup.body.payment",
+        "ui.popup.body.linkQrCode",
+        "svc.payments"
+      ],
+      "slots": [
+        "popup.body"
+      ],
+      "services": [
+        "pay.util"
+      ],
+      "files": [
+        "src/plugin/plugins/ui/p5c.ts",
+        "src/plugin/domains/fine/misc.ts"
+      ],
+      "evidence": "实现：支付/二维码弹窗主体插件化，金额/交易辅助由 svc.payments 提供。",
+      "note": "实现：支付/二维码弹窗主体插件化，金额/交易辅助由 svc.payments 提供。"
+    },
+    {
+      "blueprintId": "ui.popups.gift",
+      "layer": "ui",
+      "group": "ui.popups",
+      "status": "implemented",
+      "plugins": [
+        "ui.popup.body.chooseGift",
+        "ui.popup.body.sendGift",
+        "ui.popup.body.giftPremium"
+      ],
+      "slots": [
+        "popup.body"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/p5c.ts",
+        "src/plugin/plugins/ui/p5d.ts"
+      ],
+      "evidence": "实现：选择/发送礼物与赠送 Premium 弹窗主体插件化。",
+      "note": "实现：选择/发送礼物与赠送 Premium 弹窗主体插件化。"
+    },
+    {
+      "blueprintId": "ui.popups.stars",
+      "layer": "ui",
+      "group": "ui.popups",
+      "status": "implemented",
+      "plugins": [
+        "ui.popup.body.stars",
+        "svc.stars-balance"
+      ],
+      "slots": [
+        "popup.body"
+      ],
+      "services": [
+        "stars.balance"
+      ],
+      "files": [
+        "src/plugin/plugins/ui/p5c.ts",
+        "src/plugin/domains/p5e.ts"
+      ],
+      "evidence": "实现：Stars 弹窗主体插件化，余额账本由 svc.stars-balance 提供。",
+      "note": "实现：Stars 弹窗主体插件化，余额账本由 svc.stars-balance 提供。"
+    },
+    {
+      "blueprintId": "ui.popups.wallet",
+      "layer": "ui",
+      "group": "ui.popups",
+      "status": "implemented",
+      "plugins": [
+        "ui.wallet.header.back",
+        "ui.wallet.header.close",
+        "ui.wallet.menu.currency",
+        "ui.wallet.menu.keys",
+        "ui.wallet.menu.apps",
+        "ui.wallet.menu.passcode",
+        "ui.wallet.menu.whatIsWallet",
+        "ui.wallet.section.actions",
+        "ui.wallet.section.parked",
+        "ui.wallet.section.earnings"
+      ],
+      "slots": [
+        "wallet.header.button",
+        "wallet.menu",
+        "wallet.section"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/p5d.ts",
+        "src/plugin/plugins/ui/p5e.ts",
+        "src/components/wallet/parts.tsx"
+      ],
+      "evidence": "实现：钱包子屏头部按钮/菜单/主屏区块经 slot 插件化；各子屏表单宿主保留。",
+      "note": "实现：钱包子屏头部按钮/菜单/主屏区块经 slot 插件化；各子屏表单宿主保留。"
+    },
+    {
+      "blueprintId": "ui.media.viewer",
+      "layer": "ui",
+      "group": "ui.media",
       "status": "implemented",
       "plugins": [
         "ui.mediaViewer.toolbar.edit",
@@ -766,59 +4737,46 @@
         "mediaViewer.toolbar"
       ],
       "services": [],
-      "note": "8 media viewer toolbar buttons keyed through mediaViewer.toolbar in AppMediaViewerBase; default host builds original ButtonIcon, disabled falls back, show:false hides button."
+      "files": [
+        "src/plugin/plugins/ui/p5c.ts",
+        "src/components/mediaViewer/base.ts"
+      ],
+      "evidence": "实现：媒体查看器 8 个工具栏按钮插件化。",
+      "note": "实现：媒体查看器 8 个工具栏按钮插件化。"
     },
     {
-      "blueprintId": "p5c.emoticons.tabContent",
-      "group": "p5c-ui",
-      "status": "implemented",
-      "plugins": [
-        "ui.emoticons.tabContent.emoji",
-        "ui.emoticons.tabContent.stickers",
-        "ui.emoticons.tabContent.gifs"
-      ],
-      "slots": [
-        "emoticons.tabContent"
-      ],
-      "services": [],
-      "note": "Emoji/stickers/GIF dropdown panel containers keyed through emoticons.tabContent; default host returns original tab.container, disabled falls back, show:false hides."
-    },
-    {
-      "blueprintId": "p5d.mediaEditor.tabs",
-      "group": "p5d-ui",
+      "blueprintId": "ui.media.editor",
+      "layer": "ui",
+      "group": "ui.media",
       "status": "implemented",
       "plugins": [
         "ui.mediaEditor.tab.adjustments",
         "ui.mediaEditor.tab.crop",
         "ui.mediaEditor.tab.text",
         "ui.mediaEditor.tab.brush",
-        "ui.mediaEditor.tab.stickers"
-      ],
-      "slots": [
-        "mediaEditor.tabs"
-      ],
-      "services": [],
-      "note": "5 media editor tab entries keyed through mediaEditor.tabs; default host returns original tab DOM, disabled falls back, show:false hides the tab."
-    },
-    {
-      "blueprintId": "p5d.mediaEditor.topbar",
-      "group": "p5d-ui",
-      "status": "implemented",
-      "plugins": [
+        "ui.mediaEditor.tab.stickers",
         "ui.mediaEditor.topbar.close",
         "ui.mediaEditor.topbar.undo",
         "ui.mediaEditor.topbar.redo",
         "ui.mediaEditor.topbar.done"
       ],
       "slots": [
+        "mediaEditor.tabs",
         "mediaEditor.topbar"
       ],
       "services": [],
-      "note": "4 media editor topbar controls keyed through mediaEditor.topbar; default host renders original button, disabled falls back, show:false hides."
+      "files": [
+        "src/plugin/plugins/ui/p5d.ts",
+        "src/components/mediaEditor/tabs/tabs.tsx",
+        "src/components/mediaEditor/topbar.tsx"
+      ],
+      "evidence": "实现：媒体编辑器 5 标签 + 4 顶栏按钮插件化。",
+      "note": "实现：媒体编辑器 5 标签 + 4 顶栏按钮插件化。"
     },
     {
-      "blueprintId": "p5d.pdfViewer.toolbar",
-      "group": "p5d-ui",
+      "blueprintId": "ui.media.pdf",
+      "layer": "ui",
+      "group": "ui.media",
       "status": "implemented",
       "plugins": [
         "ui.pdfViewer.toolbar.download",
@@ -830,11 +4788,155 @@
         "pdfViewer.toolbar"
       ],
       "services": [],
-      "note": "4 PDF viewer tools keyed through pdfViewer.toolbar (error download button/menu item, search prev/next, zoom menu); default host returns original, disabled falls back, show:false hides/disables."
+      "files": [
+        "src/plugin/plugins/ui/p5d.ts",
+        "src/components/pdfViewer/index.tsx"
+      ],
+      "evidence": "实现：PDF 查看器工具栏/搜索/缩放菜单插件化。",
+      "note": "实现：PDF 查看器工具栏/搜索/缩放菜单插件化。"
     },
     {
-      "blueprintId": "p5d.stories.viewer.action",
-      "group": "p5d-ui",
+      "blueprintId": "ui.media.peek",
+      "layer": "ui",
+      "group": "ui.media",
+      "status": "implemented",
+      "plugins": [
+        "ui.mediaPeek.kind.sticker",
+        "ui.mediaPeek.kind.gif",
+        "ui.mediaPeek.kind.photo",
+        "ui.mediaPeek.kind.video"
+      ],
+      "slots": [
+        "mediaPeek.kind"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/p5d.ts",
+        "src/components/mediaPeek/index.tsx"
+      ],
+      "evidence": "实现：按住预览 4 种媒体类型开关插件化。",
+      "note": "实现：按住预览 4 种媒体类型开关插件化。"
+    },
+    {
+      "blueprintId": "ui.media.cropper",
+      "layer": "ui",
+      "group": "ui.media",
+      "status": "merged",
+      "plugins": [
+        "ui.mediaEditor.tab.crop"
+      ],
+      "slots": [
+        "mediaEditor.tabs"
+      ],
+      "services": [],
+      "files": [
+        "src/components/mediaEditor/tabs/tabContent.tsx"
+      ],
+      "evidence": "合并到 mediaEditor.tabs（crop 标签）：裁剪画布主体保留上游。",
+      "note": "合并到 mediaEditor.tabs（crop 标签）：裁剪画布主体保留上游。"
+    },
+    {
+      "blueprintId": "ui.media.photo-editor",
+      "layer": "ui",
+      "group": "ui.media",
+      "status": "merged",
+      "plugins": [
+        "ui.mediaEditor.tab.adjustments",
+        "ui.mediaEditor.topbar.done"
+      ],
+      "slots": [
+        "mediaEditor.tabs",
+        "mediaEditor.topbar"
+      ],
+      "services": [],
+      "files": [
+        "src/components/mediaEditor/tabs/tabContent.tsx"
+      ],
+      "evidence": "合并到 mediaEditor.tabs/topbar：照片编辑主体保留上游标签内容。",
+      "note": "合并到 mediaEditor.tabs/topbar：照片编辑主体保留上游标签内容。"
+    },
+    {
+      "blueprintId": "ui.media.video-editor",
+      "layer": "ui",
+      "group": "ui.media",
+      "status": "merged",
+      "plugins": [
+        "ui.mediaEditor.topbar.undo"
+      ],
+      "slots": [
+        "mediaEditor.tabs",
+        "mediaEditor.topbar"
+      ],
+      "services": [],
+      "files": [
+        "src/components/mediaEditor/utils.ts"
+      ],
+      "evidence": "合并到 mediaEditor.tabs/topbar：视频编辑时间线与播放器保留上游。",
+      "note": "合并到 mediaEditor.tabs/topbar：视频编辑时间线与播放器保留上游。"
+    },
+    {
+      "blueprintId": "ui.media.audio-player",
+      "layer": "ui",
+      "group": "ui.media",
+      "status": "merged",
+      "plugins": [
+        "ui.bubble.media",
+        "svc.media"
+      ],
+      "slots": [
+        "bubble.media"
+      ],
+      "services": [
+        "media.cache"
+      ],
+      "files": [
+        "src/components/chat/audio.tsx"
+      ],
+      "evidence": "合并到 bubble.media + svc.media：音频播放器 UI 随媒体气泡保留，缓存由 media.cache 提供。",
+      "note": "合并到 bubble.media + svc.media：音频播放器 UI 随媒体气泡保留，缓存由 media.cache 提供。"
+    },
+    {
+      "blueprintId": "ui.media.voice-message",
+      "layer": "ui",
+      "group": "ui.media",
+      "status": "merged",
+      "plugins": [
+        "ui.bubble.media"
+      ],
+      "slots": [
+        "bubble.media"
+      ],
+      "services": [],
+      "files": [
+        "src/components/chat/voiceRecording/voiceRecordingPanel.ts"
+      ],
+      "evidence": "合并到 bubble.media：语音消息渲染与波形保留上游，媒体气泡由 UI 插件覆盖。",
+      "note": "合并到 bubble.media：语音消息渲染与波形保留上游，媒体气泡由 UI 插件覆盖。"
+    },
+    {
+      "blueprintId": "ui.media.gif-viewer",
+      "layer": "ui",
+      "group": "ui.media",
+      "status": "merged",
+      "plugins": [
+        "ui.mediaPeek.kind.gif",
+        "ui.mediaViewer.toolbar.close"
+      ],
+      "slots": [
+        "mediaPeek.kind",
+        "mediaViewer.toolbar"
+      ],
+      "services": [],
+      "files": [
+        "src/components/mediaViewer/base.ts"
+      ],
+      "evidence": "合并到 mediaPeek.kind.gif + mediaViewer.toolbar：GIF 查看复用查看器宿主。",
+      "note": "合并到 mediaPeek.kind.gif + mediaViewer.toolbar：GIF 查看复用查看器宿主。"
+    },
+    {
+      "blueprintId": "ui.stories.viewer",
+      "layer": "ui",
+      "group": "ui.stories",
       "status": "implemented",
       "plugins": [
         "ui.stories.viewer.action.album",
@@ -847,12 +4949,136 @@
       "slots": [
         "stories.viewer.action"
       ],
-      "services": [],
-      "note": "6 stories viewer menu actions keyed through stories.viewer.action; host returns original menu item object, disabled falls back, show:false removes entry."
+      "services": [
+        "stories.viewer"
+      ],
+      "files": [
+        "src/plugin/plugins/ui/p5d.ts",
+        "src/plugin/domains/p5e.ts",
+        "src/components/stories/viewer.tsx"
+      ],
+      "evidence": "实现：故事查看器 6 个菜单操作插件化，查看器队列状态由 svc.stories-viewer 提供。",
+      "note": "实现：故事查看器 6 个菜单操作插件化，查看器队列状态由 svc.stories-viewer 提供。"
     },
     {
-      "blueprintId": "p5d.call.control",
-      "group": "p5d-ui",
+      "blueprintId": "ui.stories.ring",
+      "layer": "ui",
+      "group": "ui.stories",
+      "status": "implemented",
+      "plugins": [
+        "ui.stories.albumMenu.copyLink",
+        "ui.stories.albumMenu.addStories",
+        "ui.stories.albumMenu.rename",
+        "ui.stories.albumMenu.reorder",
+        "ui.stories.albumMenu.delete"
+      ],
+      "slots": [
+        "stories.album.menu"
+      ],
+      "services": [
+        "stories.albums"
+      ],
+      "files": [
+        "src/plugin/plugins/ui/p5e.ts",
+        "src/plugin/domains/p5e.ts",
+        "src/components/stories/profileList.tsx"
+      ],
+      "evidence": "实现：故事相册/资料 story ring 菜单插件化，相册数据由 svc.stories-albums 提供。",
+      "note": "实现：故事相册/资料 story ring 菜单插件化，相册数据由 svc.stories-albums 提供。"
+    },
+    {
+      "blueprintId": "ui.stories.editor",
+      "layer": "ui",
+      "group": "ui.stories",
+      "status": "merged",
+      "plugins": [
+        "app-bridge",
+        "svc.stories"
+      ],
+      "slots": [],
+      "services": [
+        "stories.core"
+      ],
+      "files": [
+        "src/components/stories/viewer.tsx",
+        "src/components/popups/storySettings.tsx"
+      ],
+      "evidence": "合并到 app-bridge + svc.stories：故事发布/编辑器宿主保留上游，未单独拆编辑器 UI 插件。",
+      "note": "合并到 app-bridge + svc.stories：故事发布/编辑器宿主保留上游，未单独拆编辑器 UI 插件。"
+    },
+    {
+      "blueprintId": "ui.stories.albums",
+      "layer": "ui",
+      "group": "ui.stories",
+      "status": "implemented",
+      "plugins": [
+        "ui.stories.albumMenu.copyLink",
+        "ui.popup.body.chooseStory",
+        "ui.popup.body.storyViewers"
+      ],
+      "slots": [
+        "stories.album.menu",
+        "popup.body"
+      ],
+      "services": [
+        "stories.albums"
+      ],
+      "files": [
+        "src/plugin/plugins/ui/p5c.ts",
+        "src/plugin/plugins/ui/p5e.ts",
+        "src/plugin/domains/p5e.ts"
+      ],
+      "evidence": "实现：故事相册菜单/选择故事/浏览者弹窗主体插件化。",
+      "note": "实现：故事相册菜单/选择故事/浏览者弹窗主体插件化。"
+    },
+    {
+      "blueprintId": "ui.stories.reactions",
+      "layer": "ui",
+      "group": "ui.stories",
+      "status": "merged",
+      "plugins": [
+        "svc.reactions",
+        "ui.bubble.reactions"
+      ],
+      "slots": [
+        "bubble.reactions"
+      ],
+      "services": [
+        "msg.reactions"
+      ],
+      "files": [
+        "src/components/stories/viewer.tsx"
+      ],
+      "evidence": "合并到 svc.reactions + bubble.reactions：故事回应复用消息回应服务与气泡回应插件。",
+      "note": "合并到 svc.reactions + bubble.reactions：故事回应复用消息回应服务与气泡回应插件。"
+    },
+    {
+      "blueprintId": "ui.stories.privacy",
+      "layer": "ui",
+      "group": "ui.stories",
+      "status": "implemented",
+      "plugins": [
+        "ui.stories.viewer.action.settings",
+        "svc.stories-stealth"
+      ],
+      "slots": [
+        "stories.viewer.action"
+      ],
+      "services": [
+        "stories.stealth"
+      ],
+      "files": [
+        "src/plugin/plugins/ui/p5d.ts",
+        "src/plugin/domains/p5e.ts",
+        "src/components/popups/storySettings.tsx"
+      ],
+      "evidence": "实现：故事设置菜单项插件化，隐身冷却由 svc.stories-stealth 提供；故事隐私设置弹窗主体保留上游。",
+      "note": "实现：故事设置菜单项插件化，隐身冷却由 svc.stories-stealth 提供；故事隐私设置弹窗主体保留上游。"
+    },
+    {
+      "blueprintId": "ui.calls.panel",
+      "layer": "ui",
+      "group": "ui.calls",
       "status": "implemented",
       "plugins": [
         "ui.call.control.camera",
@@ -866,11 +5092,17 @@
         "call.control"
       ],
       "services": [],
-      "note": "6 1:1 call controls keyed through call.control; default host renders original CallButton/header button, disabled falls back, show:false hides."
+      "files": [
+        "src/plugin/plugins/ui/p5d.ts",
+        "src/components/call/index.tsx"
+      ],
+      "evidence": "实现：1v1 通话 6 个控件经 call.control 插件化。",
+      "note": "实现：1v1 通话 6 个控件经 call.control 插件化。"
     },
     {
-      "blueprintId": "p5d.groupCall.control",
-      "group": "p5d-ui",
+      "blueprintId": "ui.calls.group",
+      "layer": "ui",
+      "group": "ui.calls",
       "status": "implemented",
       "plugins": [
         "ui.groupCall.control.camera",
@@ -882,87 +5114,409 @@
         "groupCall.control"
       ],
       "services": [],
-      "note": "4 group call control bar buttons keyed through groupCall.control; default host renders original CallButton, disabled falls back, show:false hides."
+      "files": [
+        "src/plugin/plugins/ui/p5d.ts",
+        "src/components/groupCall/index.tsx"
+      ],
+      "evidence": "实现：群通话控制栏 4 控件经 groupCall.control 插件化。",
+      "note": "实现：群通话控制栏 4 控件经 groupCall.control 插件化。"
     },
     {
-      "blueprintId": "p5d.wallet.menu",
-      "group": "p5d-ui",
-      "status": "implemented",
+      "blueprintId": "ui.calls.conference",
+      "layer": "ui",
+      "group": "ui.calls",
+      "status": "merged",
       "plugins": [
-        "ui.wallet.menu.currency",
-        "ui.wallet.menu.keys",
-        "ui.wallet.menu.apps",
-        "ui.wallet.menu.passcode",
-        "ui.wallet.menu.whatIsWallet"
+        "ui.groupCall.control.camera",
+        "svc.calls",
+        "svc.group-calls"
       ],
       "slots": [
-        "wallet.menu"
+        "groupCall.control"
       ],
-      "services": [],
-      "note": "5 wallet main menu entries keyed through wallet.menu; host returns original menu option, disabled falls back, show:false removes entry."
+      "services": [
+        "calls.core",
+        "group.calls"
+      ],
+      "files": [
+        "src/components/groupCall/index.tsx"
+      ],
+      "evidence": "合并到 groupCall.control + svc.group-calls：会议 UI 复用群通话控制栏宿主。",
+      "note": "合并到 groupCall.control + svc.group-calls：会议 UI 复用群通话控制栏宿主。"
     },
     {
-      "blueprintId": "p5d.wallet.section",
-      "group": "p5d-ui",
+      "blueprintId": "ui.calls.rtmp",
+      "layer": "ui",
+      "group": "ui.calls",
       "status": "implemented",
       "plugins": [
-        "ui.wallet.section.actions",
-        "ui.wallet.section.parked",
-        "ui.wallet.section.earnings"
+        "ui.rtmp.action.copyUrl",
+        "ui.rtmp.action.copyKey",
+        "ui.rtmp.action.revoke",
+        "svc.rtmp"
       ],
       "slots": [
-        "wallet.section"
+        "rtmp.action"
       ],
-      "services": [],
-      "note": "3 wallet main screen sections keyed through wallet.section; default host delegates original JSX, disabled falls back, show:false hides."
+      "services": [
+        "call.rtmp"
+      ],
+      "files": [
+        "src/plugin/plugins/ui/p5e.ts",
+        "src/plugin/domains/p5e.ts",
+        "src/components/rtmp/rtmpData.tsx"
+      ],
+      "evidence": "实现：RTMP 推流信息 3 个操作行插件化，推流/录制服务由 svc.rtmp 提供。",
+      "note": "实现：RTMP 推流信息 3 个操作行插件化，推流/录制服务由 svc.rtmp 提供。"
     },
     {
-      "blueprintId": "p5d.mediaPeek.kind",
-      "group": "p5d-ui",
+      "blueprintId": "ui.calls.devices",
+      "layer": "ui",
+      "group": "ui.calls",
       "status": "implemented",
       "plugins": [
-        "ui.mediaPeek.kind.sticker",
-        "ui.mediaPeek.kind.gif",
-        "ui.mediaPeek.kind.photo",
-        "ui.mediaPeek.kind.video"
+        "ui.call.control.settings",
+        "ui.groupCall.control.settings"
       ],
       "slots": [
-        "mediaPeek.kind"
+        "call.control",
+        "groupCall.control"
       ],
       "services": [],
-      "note": "4 media peek kind switches keyed through mediaPeek.kind; host returns boolean, default enables all, disabled falls back, show:false disables press-hold peek for that kind."
+      "files": [
+        "src/plugin/plugins/ui/p5d.ts",
+        "src/components/rtmp/outputDevicePopup.tsx"
+      ],
+      "evidence": "实现：通话/群通话设置按钮插件化；输出设备弹窗主体保留上游。",
+      "note": "实现：通话/群通话设置按钮插件化；输出设备弹窗主体保留上游。"
     },
     {
-      "blueprintId": "p5d.passcodeLock.action",
-      "group": "p5d-ui",
+      "blueprintId": "ui.calls.records",
+      "layer": "ui",
+      "group": "ui.calls",
       "status": "implemented",
       "plugins": [
-        "ui.passcodeLock.action.submit",
-        "ui.passcodeLock.action.logout"
+        "svc.rtmp"
       ],
-      "slots": [
-        "passcodeLock.action"
+      "slots": [],
+      "services": [
+        "call.rtmp"
       ],
-      "services": [],
-      "note": "2 passcode lock screen actions keyed through passcodeLock.action; default host renders original controls, disabled falls back, show:false hides."
+      "files": [
+        "src/plugin/domains/p5e.ts",
+        "src/components/rtmp/recordPopup.tsx"
+      ],
+      "evidence": "实现：录制开始/停止由 svc.rtmp 提供；录制弹窗主体保留上游。",
+      "note": "实现：录制开始/停止由 svc.rtmp 提供；录制弹窗主体保留上游。"
     },
     {
-      "blueprintId": "p5d.memberTag.field",
-      "group": "p5d-ui",
+      "blueprintId": "ui.settings.root",
+      "layer": "ui",
+      "group": "ui.settings",
       "status": "implemented",
       "plugins": [
-        "ui.memberTag.field.preview",
-        "ui.memberTag.field.input"
+        "ui.settings.domains",
+        "ui.settings.pluginCenter",
+        "ui.settings.language",
+        "ui.settings.shortcuts",
+        "ui.settings.versionButton",
+        "ui.settings.section.premium",
+        "ui.settings.section.wallet",
+        "ui.settings.subtabs.account",
+        "ui.settings.subtabs.data"
       ],
       "slots": [
-        "memberTag.field"
+        "settings.page",
+        "settings.subtab",
+        "settings.section",
+        "settings.versionButton"
       ],
       "services": [],
-      "note": "2 member tag editor parts keyed through memberTag.field; default host delegates original preview/input, disabled falls back, show:false hides."
+      "files": [
+        "src/plugin/plugins/ui/settings.ts",
+        "src/plugin/plugins/ui/panels.ts",
+        "src/components/sidebarLeft/tabs/settings.tsx"
+      ],
+      "evidence": "实现：设置主页行/子页分类/分区/版本按钮/插件中心经 slot 插件化。",
+      "note": "实现：设置主页行/子页分类/分区/版本按钮/插件中心经 slot 插件化。"
     },
     {
-      "blueprintId": "p5d.folderTags.tag",
-      "group": "p5d-ui",
+      "blueprintId": "ui.settings.general",
+      "layer": "ui",
+      "group": "ui.settings",
+      "status": "implemented",
+      "plugins": [
+        "ui.settings.tab.general",
+        "ui.settings.tab.chatBackground",
+        "ui.settings.tab.powerSaving",
+        "ui.settings.tab.quickReaction",
+        "ui.settings.tab.shortcuts"
+      ],
+      "slots": [
+        "sidebar.tab"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/p5c.ts",
+        "src/components/sidebarLeft/tabs/settings.tsx"
+      ],
+      "evidence": "实现：通用/聊天背景/省电/双击回应/快捷键子页经 sidebar.tab 插件化。",
+      "note": "实现：通用/聊天背景/省电/双击回应/快捷键子页经 sidebar.tab 插件化。"
+    },
+    {
+      "blueprintId": "ui.settings.privacy",
+      "layer": "ui",
+      "group": "ui.settings",
+      "status": "implemented",
+      "plugins": [
+        "ui.settings.tab.privacy",
+        "ui.settings.tab.privacyMessages",
+        "svc.privacy"
+      ],
+      "slots": [
+        "sidebar.tab"
+      ],
+      "services": [
+        "privacy.rules"
+      ],
+      "files": [
+        "src/plugin/plugins/ui/p5c.ts",
+        "src/plugin/domains/fine/misc.ts"
+      ],
+      "evidence": "实现：隐私与安全/隐私消息子页插件化，规则由 svc.privacy 提供。",
+      "note": "实现：隐私与安全/隐私消息子页插件化，规则由 svc.privacy 提供。"
+    },
+    {
+      "blueprintId": "ui.settings.notifications",
+      "layer": "ui",
+      "group": "ui.settings",
+      "status": "implemented",
+      "plugins": [
+        "ui.settings.tab.notifications"
+      ],
+      "slots": [
+        "sidebar.tab"
+      ],
+      "services": [
+        "notify.core"
+      ],
+      "files": [
+        "src/plugin/plugins/ui/p5c.ts",
+        "src/plugin/plugins/domains/notifications.ts"
+      ],
+      "evidence": "实现：通知子页插件化。",
+      "note": "实现：通知子页插件化。"
+    },
+    {
+      "blueprintId": "ui.settings.data-storage",
+      "layer": "ui",
+      "group": "ui.settings",
+      "status": "implemented",
+      "plugins": [
+        "ui.settings.tab.data",
+        "ui.settings.tab.speakers",
+        "ui.settings.tab.folders",
+        "ui.settings.tab.editProfile"
+      ],
+      "slots": [
+        "sidebar.tab"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/p5c.ts"
+      ],
+      "evidence": "实现：数据与存储/扬声器摄像头/文件夹/编辑资料子页插件化。",
+      "note": "实现：数据与存储/扬声器摄像头/文件夹/编辑资料子页插件化。"
+    },
+    {
+      "blueprintId": "ui.settings.language",
+      "layer": "ui",
+      "group": "ui.settings",
+      "status": "implemented",
+      "plugins": [
+        "ui.settings.tab.language",
+        "ui.settings.language",
+        "svc.langpack"
+      ],
+      "slots": [
+        "sidebar.tab",
+        "settings.page"
+      ],
+      "services": [
+        "lang.pack"
+      ],
+      "files": [
+        "src/plugin/plugins/ui/p5c.ts",
+        "src/plugin/plugins/ui/settings.ts",
+        "src/plugin/domains/p5e.ts"
+      ],
+      "evidence": "实现：语言子页/设置行插件化，语言包由 svc.langpack 提供。",
+      "note": "实现：语言子页/设置行插件化，语言包由 svc.langpack 提供。"
+    },
+    {
+      "blueprintId": "ui.settings.experimental",
+      "layer": "ui",
+      "group": "ui.settings",
+      "status": "implemented",
+      "plugins": [
+        "ui.settings.tab.experimental",
+        "ui.settings.versionButton"
+      ],
+      "slots": [
+        "sidebar.tab",
+        "settings.versionButton"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/p5c.ts",
+        "src/plugin/plugins/ui/p5a.ts"
+      ],
+      "evidence": "实现：实验功能子页与版本/实验功能按钮插件化。",
+      "note": "实现：实验功能子页与版本/实验功能按钮插件化。"
+    },
+    {
+      "blueprintId": "ui.settings.devices",
+      "layer": "ui",
+      "group": "ui.settings",
+      "status": "implemented",
+      "plugins": [
+        "ui.settings.devices",
+        "ui.settings.tab.activeSessions",
+        "ui.settings.tab.webSessions"
+      ],
+      "slots": [
+        "settings.page",
+        "sidebar.tab"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/p5a.ts",
+        "src/plugin/plugins/ui/p5c.ts"
+      ],
+      "evidence": "实现：Devices 设置行与活跃/网页会话子页插件化。",
+      "note": "实现：Devices 设置行与活跃/网页会话子页插件化。"
+    },
+    {
+      "blueprintId": "ui.settings.about",
+      "layer": "ui",
+      "group": "ui.settings",
+      "status": "implemented",
+      "plugins": [
+        "ui.settings.versionButton",
+        "ui.settings.tab.experimental"
+      ],
+      "slots": [
+        "settings.versionButton",
+        "sidebar.tab"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/p5a.ts"
+      ],
+      "evidence": "实现：关于/版本入口经版本按钮与实验子页插件覆盖。",
+      "note": "实现：关于/版本入口经版本按钮与实验子页插件覆盖。"
+    },
+    {
+      "blueprintId": "ui.emoticons.dropdown",
+      "layer": "ui",
+      "group": "ui.emoticons",
+      "status": "implemented",
+      "plugins": [
+        "ui.emoticons.tabs.core",
+        "ui.emoticons.tabs.media"
+      ],
+      "slots": [
+        "emoticons.tabs"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/panels.ts",
+        "src/components/emoticonsDropdown/index.ts"
+      ],
+      "evidence": "实现：表情/贴纸下拉标签经 emoticons.tabs 插件化。",
+      "note": "实现：表情/贴纸下拉标签经 emoticons.tabs 插件化。"
+    },
+    {
+      "blueprintId": "ui.emoticons.emoji-panel",
+      "layer": "ui",
+      "group": "ui.emoticons",
+      "status": "implemented",
+      "plugins": [
+        "ui.emoticons.tabContent.emoji"
+      ],
+      "slots": [
+        "emoticons.tabContent"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/p5c.ts",
+        "src/components/emoticonsDropdown/index.ts"
+      ],
+      "evidence": "实现：Emoji 面板内容容器经 emoticons.tabContent 插件化。",
+      "note": "实现：Emoji 面板内容容器经 emoticons.tabContent 插件化。"
+    },
+    {
+      "blueprintId": "ui.emoticons.sticker-panel",
+      "layer": "ui",
+      "group": "ui.emoticons",
+      "status": "implemented",
+      "plugins": [
+        "ui.emoticons.tabContent.stickers"
+      ],
+      "slots": [
+        "emoticons.tabContent"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/p5c.ts",
+        "src/components/emoticonsDropdown/index.ts"
+      ],
+      "evidence": "实现：贴纸面板内容容器经 emoticons.tabContent 插件化。",
+      "note": "实现：贴纸面板内容容器经 emoticons.tabContent 插件化。"
+    },
+    {
+      "blueprintId": "ui.emoticons.gif-panel",
+      "layer": "ui",
+      "group": "ui.emoticons",
+      "status": "implemented",
+      "plugins": [
+        "ui.emoticons.tabContent.gifs"
+      ],
+      "slots": [
+        "emoticons.tabContent"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/p5c.ts",
+        "src/components/emoticonsDropdown/index.ts"
+      ],
+      "evidence": "实现：GIF 面板内容容器经 emoticons.tabContent 插件化。",
+      "note": "实现：GIF 面板内容容器经 emoticons.tabContent 插件化。"
+    },
+    {
+      "blueprintId": "ui.emoticons.search",
+      "layer": "ui",
+      "group": "ui.emoticons",
+      "status": "merged",
+      "plugins": [
+        "svc.stickers",
+        "svc.emoji-text"
+      ],
+      "slots": [],
+      "services": [
+        "sticker.sets",
+        "emoji.text"
+      ],
+      "files": [
+        "src/components/emoticonsDropdown/index.ts"
+      ],
+      "evidence": "合并到 svc.stickers/svc.emoji-text：表情搜索/分类宿主保留上游，搜索数据由服务覆盖。",
+      "note": "合并到 svc.stickers/svc.emoji-text：表情搜索/分类宿主保留上游，搜索数据由服务覆盖。"
+    },
+    {
+      "blueprintId": "ui.folder-tags",
+      "layer": "ui",
+      "group": "ui.foldersForum",
       "status": "implemented",
       "plugins": [
         "ui.folderTags.tag.list",
@@ -972,26 +5526,37 @@
         "folderTags.tag"
       ],
       "services": [],
-      "note": "2 dialog folder tag parts keyed through folderTags.tag; default host delegates original tag list/more badge, disabled falls back, show:false hides."
+      "files": [
+        "src/plugin/plugins/ui/p5d.ts",
+        "src/components/folderTags/dialogFolderTags.tsx"
+      ],
+      "evidence": "实现：会话行内文件夹标签列表/+N 徽标插件化。",
+      "note": "实现：会话行内文件夹标签列表/+N 徽标插件化。"
     },
     {
-      "blueprintId": "p5d.chatTips.card",
-      "group": "p5d-ui",
+      "blueprintId": "ui.folder-picker",
+      "layer": "ui",
+      "group": "ui.foldersForum",
       "status": "implemented",
       "plugins": [
-        "ui.chatTips.card.appearance",
-        "ui.chatTips.card.stickers",
-        "ui.chatTips.card.chats"
+        "ui.foldersTabs.tab.all",
+        "ui.foldersTabs.tab.archive"
       ],
       "slots": [
-        "chatTips.card"
+        "foldersTabs.tab"
       ],
       "services": [],
-      "note": "3 empty-chat tip cards keyed through chatTips.card; host returns original card component, disabled falls back, show:false removes card."
+      "files": [
+        "src/plugin/plugins/ui/p5e.ts",
+        "src/components/foldersTabs.tsx"
+      ],
+      "evidence": "实现：文件夹标签栏全部/归档标签内容插件化。",
+      "note": "实现：文件夹标签栏全部/归档标签内容插件化。"
     },
     {
-      "blueprintId": "p5d.forumTab.menu",
-      "group": "p5d-ui",
+      "blueprintId": "ui.forum-tabs",
+      "layer": "ui",
+      "group": "ui.foldersForum",
       "status": "implemented",
       "plugins": [
         "ui.forumTab.menu.edit",
@@ -1003,85 +5568,504 @@
         "forumTab.menu"
       ],
       "services": [],
-      "note": "4 community/forum header menu entries keyed through forumTab.menu; host returns original menu option, disabled falls back, show:false removes entry."
+      "files": [
+        "src/plugin/plugins/ui/p5d.ts",
+        "src/components/forumTab/communityForumTab.tsx"
+      ],
+      "evidence": "实现：论坛/社群头部菜单 4 项插件化。",
+      "note": "实现：论坛/社群头部菜单 4 项插件化。"
     },
     {
-      "blueprintId": "p5d.news.action",
-      "group": "p5d-ui",
+      "blueprintId": "ui.communities",
+      "layer": "ui",
+      "group": "ui.foldersForum",
+      "status": "implemented",
+      "plugins": [
+        "svc.communities",
+        "ui.forumTab.menu.edit"
+      ],
+      "slots": [
+        "forumTab.menu"
+      ],
+      "services": [
+        "chat.communities"
+      ],
+      "files": [
+        "src/plugin/domains/fine/chats.ts",
+        "src/components/communities/communityDialog.tsx"
+      ],
+      "evidence": "实现：社群分类/候选缓存由 svc.communities 提供，社群/论坛菜单插件化；社群管理弹窗主体保留上游。",
+      "note": "实现：社群分类/候选缓存由 svc.communities 提供，社群/论坛菜单插件化；社群管理弹窗主体保留上游。"
+    },
+    {
+      "blueprintId": "ui.news",
+      "layer": "ui",
+      "group": "ui.foldersForum",
       "status": "implemented",
       "plugins": [
         "ui.news.action.headerToggle",
         "ui.news.action.interesting",
         "ui.news.action.notInterested",
         "ui.news.action.translate",
-        "ui.news.action.share"
+        "ui.news.action.share",
+        "svc.news"
       ],
       "slots": [
         "news.action"
       ],
-      "services": [],
-      "note": "5 news sidebar toggle and post menu entries keyed through news.action; default host delegates original toggle/menu item, disabled falls back, show:false hides/removes."
+      "services": [
+        "news.core"
+      ],
+      "files": [
+        "src/plugin/plugins/ui/p5d.ts",
+        "src/plugin/domains/fine/misc.ts",
+        "src/components/news/menu.ts"
+      ],
+      "evidence": "实现：新闻入口开关/帖子菜单 5 项插件化，新闻核心辅助由 svc.news 提供。",
+      "note": "实现：新闻入口开关/帖子菜单 5 项插件化，新闻核心辅助由 svc.news 提供。"
     },
     {
-      "blueprintId": "p5d.premium.section",
-      "group": "p5d-ui",
+      "blueprintId": "ui.chat-tips",
+      "layer": "ui",
+      "group": "ui.foldersForum",
       "status": "implemented",
       "plugins": [
-        "ui.premium.section.optionsForm",
-        "ui.premium.section.sponsoredToggle"
+        "ui.chatTips.card.appearance",
+        "ui.chatTips.card.stickers",
+        "ui.chatTips.card.chats"
       ],
       "slots": [
-        "premium.section"
+        "chatTips.card"
       ],
       "services": [],
-      "note": "2 premium/business internal sections keyed through premium.section; default host delegates original component, disabled falls back, show:false hides."
+      "files": [
+        "src/plugin/plugins/ui/p5d.ts",
+        "src/components/chatTips/index.tsx"
+      ],
+      "evidence": "实现：空聊天页 3 张提示卡片插件化。",
+      "note": "实现：空聊天页 3 张提示卡片插件化。"
     },
     {
-      "blueprintId": "p5d.profile.field",
-      "group": "p5d-ui",
+      "blueprintId": "ui.theme.switcher",
+      "layer": "ui",
+      "group": "ui.theme",
       "status": "implemented",
       "plugins": [
-        "ui.profile.field.phone",
-        "ui.profile.field.username",
-        "ui.profile.field.bio"
+        "svc.themes",
+        "ui.theme.tokens"
       ],
       "slots": [
-        "profile.field"
+        "theme.tokens"
       ],
-      "services": [],
-      "note": "3 profile main fields keyed through profile.field; host returns boolean, default shows all, disabled falls back, show:false hides field."
+      "services": [
+        "theme.core"
+      ],
+      "files": [
+        "src/plugin/domains/p5e.ts",
+        "src/plugin/plugins/ui/theme.ts",
+        "src/helpers/themeController.ts"
+      ],
+      "evidence": "实现：主题列表/当前主题/夜间判定由 svc.themes 提供，主题变量扩展经 theme.tokens 插件。",
+      "note": "实现：主题列表/当前主题/夜间判定由 svc.themes 提供，主题变量扩展经 theme.tokens 插件。"
     },
     {
-      "blueprintId": "p5d.richMessageInput.topbar",
-      "group": "p5d-ui",
+      "blueprintId": "ui.theme.wallpaper",
+      "layer": "ui",
+      "group": "ui.theme",
       "status": "implemented",
       "plugins": [
-        "ui.richMessageInput.topbar.undo",
-        "ui.richMessageInput.topbar.redo",
-        "ui.richMessageInput.topbar.expand"
+        "svc.themes"
+      ],
+      "slots": [],
+      "services": [
+        "theme.core"
+      ],
+      "files": [
+        "src/plugin/domains/p5e.ts",
+        "src/helpers/themeController.ts"
+      ],
+      "evidence": "实现：壁纸列表缓存/去重由 svc.themes.getWallPapers 提供；壁纸选择 UI 保留上游。",
+      "note": "实现：壁纸列表缓存/去重由 svc.themes.getWallPapers 提供；壁纸选择 UI 保留上游。"
+    },
+    {
+      "blueprintId": "ui.theme.chat-bubbles",
+      "layer": "ui",
+      "group": "ui.theme",
+      "status": "merged",
+      "plugins": [
+        "ui.bubble.media",
+        "ui.theme.tokens"
       ],
       "slots": [
-        "richMessageInput.topbar"
+        "bubble.media",
+        "theme.tokens"
       ],
       "services": [],
-      "note": "3 rich message input topbar buttons keyed through richMessageInput.topbar; default host returns original button, disabled falls back, show:false adds hide."
+      "files": [
+        "src/components/chat/chatTheme.ts"
+      ],
+      "evidence": "合并到 bubble.* 插件 + theme.tokens：聊天气泡主题样式留上游，渲染部件与主题变量已插件化。",
+      "note": "合并到 bubble.* 插件 + theme.tokens：聊天气泡主题样式留上游，渲染部件与主题变量已插件化。"
     },
     {
-      "blueprintId": "p5d.popup.body.extra",
-      "group": "p5d-ui",
+      "blueprintId": "ui.theme.emojis",
+      "layer": "ui",
+      "group": "ui.theme",
+      "status": "merged",
+      "plugins": [
+        "svc.emoji-text",
+        "svc.themes"
+      ],
+      "slots": [],
+      "services": [
+        "emoji.text",
+        "theme.core"
+      ],
+      "files": [
+        "src/plugin/domains/fine/misc.ts"
+      ],
+      "evidence": "合并到 svc.emoji-text/svc.themes：Emoji 皮肤/主题辅助由服务覆盖，不单列插件。",
+      "note": "合并到 svc.emoji-text/svc.themes：Emoji 皮肤/主题辅助由服务覆盖，不单列插件。"
+    },
+    {
+      "blueprintId": "ui.wallet",
+      "layer": "ui",
+      "group": "ui.wallet",
       "status": "implemented",
       "plugins": [
-        "ui.popup.body.ageVerification",
-        "ui.popup.body.birthday",
-        "ui.popup.body.boost",
-        "ui.popup.body.editMemberTag",
-        "ui.popup.body.contactDetails"
+        "ui.wallet.menu.currency",
+        "ui.wallet.menu.keys",
+        "ui.wallet.menu.apps",
+        "ui.wallet.menu.passcode",
+        "ui.wallet.menu.whatIsWallet",
+        "ui.wallet.section.actions",
+        "ui.wallet.section.parked",
+        "ui.wallet.section.earnings",
+        "ui.wallet.header.back",
+        "ui.wallet.header.close"
+      ],
+      "slots": [
+        "wallet.menu",
+        "wallet.section",
+        "wallet.header.button"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/p5d.ts",
+        "src/plugin/plugins/ui/p5e.ts",
+        "src/components/wallet/screens/main.tsx",
+        "src/components/wallet/parts.tsx"
+      ],
+      "evidence": "实现：钱包主屏菜单/区块与各子屏头部按钮插件化；钱包子屏表单主体保留上游。",
+      "note": "实现：钱包主屏菜单/区块与各子屏头部按钮插件化；钱包子屏表单主体保留上游。"
+    },
+    {
+      "blueprintId": "ui.stars.balance",
+      "layer": "ui",
+      "group": "ui.wallet",
+      "status": "implemented",
+      "plugins": [
+        "svc.stars-balance"
+      ],
+      "slots": [],
+      "services": [
+        "stars.balance"
+      ],
+      "files": [
+        "src/plugin/domains/p5e.ts",
+        "src/components/stars/starsAmount.tsx"
+      ],
+      "evidence": "实现：Stars 余额账本/历史由 svc.stars-balance 提供。",
+      "note": "实现：Stars 余额账本/历史由 svc.stars-balance 提供。"
+    },
+    {
+      "blueprintId": "ui.stars.topup",
+      "layer": "ui",
+      "group": "ui.wallet",
+      "status": "implemented",
+      "plugins": [
+        "ui.popup.body.stars"
       ],
       "slots": [
         "popup.body"
       ],
       "services": [],
-      "note": "5 extra popup bodies wired through PopupElement popupKey into existing popup.body slot; default host delegates original children, disabled falls back, show:false hides body."
+      "files": [
+        "src/plugin/plugins/ui/p5c.ts",
+        "src/components/popups/stars.tsx"
+      ],
+      "evidence": "实现：Stars 弹窗主体经 popup.body 插件化。",
+      "note": "实现：Stars 弹窗主体经 popup.body 插件化。"
+    },
+    {
+      "blueprintId": "ui.gifts.saved",
+      "layer": "ui",
+      "group": "ui.wallet",
+      "status": "implemented",
+      "plugins": [
+        "svc.gifts",
+        "ui.popup.body.chooseGift"
+      ],
+      "slots": [
+        "popup.body"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/domains/fine/misc.ts",
+        "src/plugin/plugins/ui/p5c.ts"
+      ],
+      "evidence": "实现：礼物辅助由 svc.gifts 提供，选择收藏礼物弹窗主体插件化。",
+      "note": "实现：礼物辅助由 svc.gifts 提供，选择收藏礼物弹窗主体插件化。"
+    },
+    {
+      "blueprintId": "ui.gifts.collectible",
+      "layer": "ui",
+      "group": "ui.wallet",
+      "status": "implemented",
+      "plugins": [
+        "svc.gifts",
+        "ui.popup.body.sendGift"
+      ],
+      "slots": [
+        "popup.body"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/domains/fine/misc.ts",
+        "src/plugin/plugins/ui/p5c.ts"
+      ],
+      "evidence": "实现：收藏品名称/属性辅助由 svc.gifts 提供，发送礼物弹窗主体插件化。",
+      "note": "实现：收藏品名称/属性辅助由 svc.gifts 提供，发送礼物弹窗主体插件化。"
+    },
+    {
+      "blueprintId": "ui.stargifts.viewer",
+      "layer": "ui",
+      "group": "ui.wallet",
+      "status": "implemented",
+      "plugins": [
+        "ui.popup.body.chooseGift",
+        "ui.popup.body.giftPremium"
+      ],
+      "slots": [
+        "popup.body"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/p5c.ts",
+        "src/components/stargifts/profileList.tsx"
+      ],
+      "evidence": "实现：星礼收藏/赠送弹窗主体插件化；3D 预览站点保留上游。",
+      "note": "实现：星礼收藏/赠送弹窗主体插件化；3D 预览站点保留上游。"
+    },
+    {
+      "blueprintId": "ui.premium",
+      "layer": "ui",
+      "group": "ui.wallet",
+      "status": "implemented",
+      "plugins": [
+        "ui.premium.section.optionsForm",
+        "ui.premium.section.sponsoredToggle",
+        "svc.premium"
+      ],
+      "slots": [
+        "premium.section"
+      ],
+      "services": [
+        "pay.premium"
+      ],
+      "files": [
+        "src/plugin/plugins/ui/p5d.ts",
+        "src/plugin/domains/p5e.ts",
+        "src/components/premium/promoSlide.tsx"
+      ],
+      "evidence": "实现：Premium 订阅周期/商业赞助区块插件化，Promo 缓存由 svc.premium 提供。",
+      "note": "实现：Premium 订阅周期/商业赞助区块插件化，Promo 缓存由 svc.premium 提供。"
+    },
+    {
+      "blueprintId": "ui.payments.form",
+      "layer": "ui",
+      "group": "ui.wallet",
+      "status": "implemented",
+      "plugins": [
+        "ui.popup.body.payment",
+        "svc.payments"
+      ],
+      "slots": [
+        "popup.body"
+      ],
+      "services": [
+        "pay.util"
+      ],
+      "files": [
+        "src/plugin/plugins/ui/p5c.ts",
+        "src/plugin/domains/fine/misc.ts"
+      ],
+      "evidence": "实现：支付弹窗主体插件化，支付金额/交易展示由 svc.payments 提供。",
+      "note": "实现：支付弹窗主体插件化，支付金额/交易展示由 svc.payments 提供。"
+    },
+    {
+      "blueprintId": "ui.widget.viewer",
+      "layer": "ui",
+      "group": "ui.widgets",
+      "status": "merged",
+      "plugins": [
+        "app-bridge"
+      ],
+      "slots": [],
+      "services": [
+        "app.managers"
+      ],
+      "files": [
+        "src/lib/widgetSandbox/messageWidget.ts"
+      ],
+      "evidence": "合并到 app-bridge：Widget 查看器/存储依赖外部 widgetSandbox 库，经 app.managers 懒代理可达，无独立 UI 插件。",
+      "note": "合并到 app-bridge：Widget 查看器/存储依赖外部 widgetSandbox 库，经 app.managers 懒代理可达，无独立 UI 插件。"
+    },
+    {
+      "blueprintId": "ui.widget.sandbox",
+      "layer": "ui",
+      "group": "ui.widgets",
+      "status": "dropped",
+      "plugins": [],
+      "slots": [],
+      "services": [],
+      "files": [
+        "src/components/widgetSandbox/widgetBlock.tsx"
+      ],
+      "evidence": "docs/plugin-p5-plan.md §4.3; kept as dev library",
+      "note": "剔除：widgetSandbox 属外部沙箱引擎与 dev/preview 工具，非生产插件；保留库代码由外部运行时/开发页面使用。"
+    },
+    {
+      "blueprintId": "ui.rtmp.stream",
+      "layer": "ui",
+      "group": "ui.widgets",
+      "status": "implemented",
+      "plugins": [
+        "ui.rtmp.action.copyUrl",
+        "ui.rtmp.action.copyKey",
+        "ui.rtmp.action.revoke",
+        "svc.rtmp"
+      ],
+      "slots": [
+        "rtmp.action"
+      ],
+      "services": [
+        "call.rtmp"
+      ],
+      "files": [
+        "src/plugin/plugins/ui/p5e.ts",
+        "src/plugin/domains/p5e.ts",
+        "src/components/rtmp/rtmpData.tsx"
+      ],
+      "evidence": "实现：RTMP 推流信息操作插件化，推流/录制核心由 svc.rtmp 提供。",
+      "note": "实现：RTMP 推流信息操作插件化，推流/录制核心由 svc.rtmp 提供。"
+    },
+    {
+      "blueprintId": "ui.games",
+      "layer": "ui",
+      "group": "ui.widgets",
+      "status": "dropped",
+      "plugins": [],
+      "slots": [],
+      "services": [],
+      "files": [
+        "src/lib/appManagers/appGamesManager.ts"
+      ],
+      "evidence": "kept upstream manager behind app-bridge",
+      "note": "剔除：游戏/小应用管理为实验性 manager，无独立生产 UI 入口，不单列插件。"
+    },
+    {
+      "blueprintId": "ui.ai.tones",
+      "layer": "ui",
+      "group": "ui.widgets",
+      "status": "merged",
+      "plugins": [
+        "app-bridge"
+      ],
+      "slots": [],
+      "services": [
+        "app.managers"
+      ],
+      "files": [
+        "src/lib/appManagers/aiTonesManager.ts"
+      ],
+      "evidence": "合并到 app-bridge：AI 语气管理保留 manager 单例，经懒代理可达，无独立 UI 插件。",
+      "note": "合并到 app-bridge：AI 语气管理保留 manager 单例，经懒代理可达，无独立 UI 插件。"
+    },
+    {
+      "blueprintId": "ui.ai.compose",
+      "layer": "ui",
+      "group": "ui.widgets",
+      "status": "implemented",
+      "plugins": [
+        "ui.composer.toolbar.ai"
+      ],
+      "slots": [
+        "composer.toolbar"
+      ],
+      "services": [],
+      "files": [
+        "src/plugin/plugins/ui/composer.ts",
+        "src/components/richMessageInput/toolbar.ts"
+      ],
+      "evidence": "实现：AI 撰写入口按钮经 composer.toolbar 插件化；AI 编辑弹窗主体保留上游。",
+      "note": "实现：AI 撰写入口按钮经 composer.toolbar 插件化；AI 编辑弹窗主体保留上游。"
+    },
+    {
+      "blueprintId": "ui.dev.popup-sandbox",
+      "layer": "ui",
+      "group": "ui.dev",
+      "status": "dropped",
+      "plugins": [],
+      "slots": [],
+      "services": [],
+      "files": [
+        "src/components/popupSandbox/bootstrapState.ts"
+      ],
+      "evidence": "dev-only tool; not in production plugin catalog",
+      "note": "剔除：弹窗 sandbox 为本地开发/预览工具，不进生产插件清单（上游组件保留）。"
+    },
+    {
+      "blueprintId": "ui.dev.bubble-sandbox",
+      "layer": "ui",
+      "group": "ui.dev",
+      "status": "dropped",
+      "plugins": [],
+      "slots": [],
+      "services": [],
+      "files": [
+        "src/components/bubbleSandbox/index.tsx"
+      ],
+      "evidence": "dev-only tool",
+      "note": "剔除：气泡 sandbox 为开发/预览工具，无生产插件价值。"
+    },
+    {
+      "blueprintId": "ui.dev.widget-sandbox",
+      "layer": "ui",
+      "group": "ui.dev",
+      "status": "dropped",
+      "plugins": [],
+      "slots": [],
+      "services": [],
+      "files": [
+        "src/components/widgetSandbox/widgetBlock.tsx"
+      ],
+      "evidence": "dev-only tool",
+      "note": "剔除：widget sandbox 为开发/预览工具，保留上游组件。"
+    },
+    {
+      "blueprintId": "ui.dev.popup-gallery",
+      "layer": "ui",
+      "group": "ui.dev",
+      "status": "dropped",
+      "plugins": [],
+      "slots": [],
+      "services": [],
+      "files": [
+        "src/components/popupSandbox/bootstrapState.ts"
+      ],
+      "evidence": "dev-only tool",
+      "note": "剔除：弹窗 gallery 为开发/预览工具。"
     }
   ]
 }

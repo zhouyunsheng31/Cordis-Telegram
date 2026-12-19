@@ -83,7 +83,7 @@ describe('P5c UI area plugin catalog', () => {
   test('defines 73 slots with 6 new keyed P5c slots and boots all 69 new plugins', async() => {
     const registry = new UISlotRegistry();
     const byName = Object.fromEntries(registry.listSlots().map((slot) => [slot.name, slot]));
-    expect(registry.listSlots()).toHaveLength(73);
+    expect(registry.listSlots()).toHaveLength(78);
     for(const [name] of SLOT_CONTRIBUTION_COUNTS) {
       const slot = byName[name];
       expect(slot, name).toBeTruthy();

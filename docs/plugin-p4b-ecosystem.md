@@ -79,7 +79,7 @@ P3b 新增 slot 均映射到独立的低风险 `ui.slot:*` 能力（封闭目录
 | `sidebar.menu` | `ui.slot:sidebar`（新增） | 左侧栏工具菜单条目 |
 | `profile.actions` | `ui.slot:profile`（新增） | 右侧资料面板头部操作 |
 | `popup.closeButton` | `ui.slot:popup`（新增） | 弹窗关闭/返回按钮 |
-| 原有 `composer.toolbar*` / `settings.page` / `sidebar.section*` / `bubble.*` / `theme.tokens` | 不变 | 保持兼容 |
+| 原有 `composer.toolbar*` / `settings.page` / `sidebar.section*` / 7 个 P2a 气泡元数据 slot（`bubble.time` / `bubble.edited` / `bubble.views` / `bubble.status` / `bubble.replies` / `bubble.parts` / `bubble.after`） / `theme.tokens` | 不变 | 保持兼容；P5.1–P5.5 新增的 `bubble.*` 与其他新 slot 不开放（`requiredPermissionForUISlot === null`），见 `docs/plugin-p5-external-sdk.md` |
 
 ### 2.2 权限模型与校验
 
@@ -295,3 +295,6 @@ node scripts/plugin-e2e.mjs
 | `docs/plugin-p4b-e2e-results.json`、`docs/plugin-p4b-e2e-*.png` | E2E 结果与截图 |
 | `.github/workflows/plugin-ci.yml` | GitHub Actions 插件 CI |
 | `docs/plugin-p4b-ecosystem.md` | 本文档 |
+
+
+> P5.5 更新：新 slot 权限审计表与安全回归见 `docs/plugin-p5-external-sdk.md`；`requiredPermissionForUISlot` 已收窄为精确 legacy 白名单，P5 新 slot 全部 `null`。

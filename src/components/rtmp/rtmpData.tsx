@@ -9,6 +9,7 @@ import {toastNew} from '@components/toast';
 import classNames from '@helpers/string/classNames';
 import I18n, {LangPackKey, i18n} from '@lib/langPack';
 import A11yButton from '@components/a11yButton';
+import {P5dSlotHost} from '@/plugin/tweb/P5dSlotHost';
 
 export interface RtmpDataProps {
   key: string;
@@ -46,26 +47,40 @@ export const RtmpData = (props: RtmpDataProps) => {
       [cnRtmpData()]: true,
       [cnRtmpData('_contrast')]: props.contrast
     }}>
-      <A11yButton
-        disabled={props.loading}
-        onClick={() => onCopy(props.url, 'Rtmp.StreamPopup.URLCopied')}
-        aria-label={I18n.format('AccDescr.CopyStreamURL', true)}
-        class={cnRtmpData('-row')}
-      >
-        <IconTsx icon="link" class={cnRtmpData('-row-icon')} />
-        <div class={cnRtmpData('-row-item')}>
-          <div class={cnRtmpData('-row-item-text')} dir="ltr">
-            <Skeleton loading={props.loading}>
-              {props.url}
-            </Skeleton>
-          </div>
-          <div class={cnRtmpData('-row-item-label')}>
-            {i18n('Rtmp.StreamPopup.ServerURL')}
-          </div>
-        </div>
-        <IconTsx icon="copy" class={cnRtmpData('-row-icon')} />
-      </A11yButton>
+      <P5dSlotHost
+        slot="rtmp.action"
+        slotKey="copyUrl"
+        hostComponent="rtmpAction"
+        context={() => ({loading: props.loading, url: props.url})}
+        fallback={() => (
+          <A11yButton
+            disabled={props.loading}
+            onClick={() => onCopy(props.url, 'Rtmp.StreamPopup.URLCopied')}
+            aria-label={I18n.format('AccDescr.CopyStreamURL', true)}
+            class={cnRtmpData('-row')}
+          >
+            <IconTsx icon="link" class={cnRtmpData('-row-icon')} />
+            <div class={cnRtmpData('-row-item')}>
+              <div class={cnRtmpData('-row-item-text')} dir="ltr">
+                <Skeleton loading={props.loading}>
+                  {props.url}
+                </Skeleton>
+              </div>
+              <div class={cnRtmpData('-row-item-label')}>
+                {i18n('Rtmp.StreamPopup.ServerURL')}
+              </div>
+            </div>
+            <IconTsx icon="copy" class={cnRtmpData('-row-icon')} />
+          </A11yButton>
+        )}
+      />
 
+      <P5dSlotHost
+        slot="rtmp.action"
+        slotKey="copyKey"
+        hostComponent="rtmpAction"
+        context={() => ({loading: props.loading})}
+        fallback={() => (
       <div
         onClick={() => onCopy(props.key, 'Rtmp.StreamPopup.KeyCopied')}
         class={cnRtmpData('-row')}
@@ -99,21 +114,31 @@ export const RtmpData = (props: RtmpDataProps) => {
           </button>
         ) : <IconTsx icon="copy" class={cnRtmpData('-row-icon')} />}
       </div>
+        )}
+      />
 
       <Show when={props.showRevoke}>
-        <A11yButton
-          disabled={props.loading}
-          onClick={props.onRevoke}
-          aria-label={I18n.format('Rtmp.StreamPopup.RevokeStreamKey', true)}
-          class={classNames(cnRtmpData('-row'), cnRtmpData('-row_danger'))}
-        >
-          <IconTsx icon="rotate_left" class={cnRtmpData('-row-icon')} />
-          <div class={cnRtmpData('-row-item')}>
-            <div class={cnRtmpData('-row-item-label')}>
-              {i18n('Rtmp.StreamPopup.RevokeStreamKey')}
-            </div>
-          </div>
-        </A11yButton>
+        <P5dSlotHost
+          slot="rtmp.action"
+          slotKey="revoke"
+          hostComponent="rtmpAction"
+          context={() => ({loading: props.loading})}
+          fallback={() => (
+            <A11yButton
+              disabled={props.loading}
+              onClick={props.onRevoke}
+              aria-label={I18n.format('Rtmp.StreamPopup.RevokeStreamKey', true)}
+              class={classNames(cnRtmpData('-row'), cnRtmpData('-row_danger'))}
+            >
+              <IconTsx icon="rotate_left" class={cnRtmpData('-row-icon')} />
+              <div class={cnRtmpData('-row-item')}>
+                <div class={cnRtmpData('-row-item-label')}>
+                  {i18n('Rtmp.StreamPopup.RevokeStreamKey')}
+                </div>
+              </div>
+            </A11yButton>
+          )}
+        />
       </Show>
     </div>
   );

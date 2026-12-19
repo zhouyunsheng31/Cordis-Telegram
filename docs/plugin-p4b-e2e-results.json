@@ -1,17 +1,17 @@
 {
-  "at": "2026-12-19T08:29:53.518Z",
+  "at": "2026-12-19T09:18:49.414Z",
   "node": "v24.24.0",
   "chromium": "/root/.cache/ms-playwright/chromium-1259/chrome-linux64/chrome",
-  "baseUrl": "http://127.0.0.1:35297",
+  "baseUrl": "http://127.0.0.1:35527",
   "build": {
     "distIndexBytes": 34437
   },
   "checks": {
     "boot": {
       "version": "0.2.0",
-      "total": 269,
-      "enabled": 269,
-      "active": 269,
+      "total": 300,
+      "enabled": 300,
+      "active": 300,
       "kernelEnabled": true,
       "profile": "standard",
       "hasBubbleTime": true,
@@ -32,7 +32,10 @@
       "p5cSlots": 6,
       "p5dSlots": 18,
       "hasP5dPlugins": true,
-      "slots": 73,
+      "p5eActiveCount": 15,
+      "p5eSlots": 5,
+      "hasP5ePlugins": true,
+      "slots": 78,
       "indexApi": true,
       "persistenceEnabled": true,
       "bodyTitle": "Telegram Web"
@@ -56,7 +59,7 @@
       "record": {
         "pluginId": "org.example.word-count",
         "version": "1.0.0",
-        "installedAt": 1797668996233,
+        "installedAt": 1797671933030,
         "packageHash": "65def785ebb3f397ca683cb805f6bca2a763a99914879131a0bd23bac27539f6",
         "origin": {
           "kind": "local"
@@ -90,10 +93,10 @@
       ],
       "status": {
         "loaded": true,
-        "indexUrl": "http://127.0.0.1:35297/__e2e__/index.json",
-        "baseUrl": "http://127.0.0.1:35297/__e2e__/",
+        "indexUrl": "http://127.0.0.1:35527/__e2e__/index.json",
+        "baseUrl": "http://127.0.0.1:35527/__e2e__/",
         "indexId": "e2e-static",
-        "updatedAt": "2026-12-19T08:29:53.061Z",
+        "updatedAt": "2026-12-19T09:18:48.678Z",
         "sequence": 1,
         "entryCount": 1,
         "trustedKeyIds": [
@@ -135,12 +138,12 @@
         "record": {
           "pluginId": "org.e2e.signed",
           "version": "1.0.0",
-          "installedAt": 1797668998336,
+          "installedAt": 1797671935685,
           "packageHash": "5a2ff810bb6f86e4403e280e0ee39c2c908c2b3b5d6bbb42047e0ba7e9fa258d",
           "packageSha256": "c33e9cbc0e1b721767076d2eab0005cb1f34980b5c2d087ccc6f64288f127645",
           "origin": {
             "kind": "static-index",
-            "url": "http://127.0.0.1:35297/__e2e__/packages/signed.json",
+            "url": "http://127.0.0.1:35527/__e2e__/packages/signed.json",
             "indexEntryId": "org.e2e.signed@1.0.0"
           },
           "verification": {
@@ -169,8 +172,8 @@
     "pluginCenter": {
       "overlay": true,
       "root": true,
-      "summary": "kernel enabled · profile standard · layers manifestDefaults → buildDefaults → profile → localPatch → securityPolicy · 272/272 enabled · 3 external",
-      "builtinRows": 269,
+      "summary": "kernel enabled · profile standard · layers manifestDefaults → buildDefaults → profile → localPatch → securityPolicy · 303/303 enabled · 3 external",
+      "builtinRows": 300,
       "externalRows": 3,
       "externalIds": [
         "org.example.word-count",
@@ -186,8 +189,8 @@
       "disabledReason": "config:url",
       "bubbleTimeContributions": 0,
       "bubbleViewsEnabled": true,
-      "enabledCount": 268,
-      "totalCount": 269
+      "enabledCount": 299,
+      "totalCount": 300
     },
     "p5bUrlFilter": {
       "pollEnabled": false,
@@ -222,8 +225,8 @@
       "toolbarContributions": 7,
       "emoticonsContributions": 2,
       "contextMenuContributions": 12,
-      "slots": 73,
-      "activeCount": 263
+      "slots": 78,
+      "activeCount": 294
     },
     "p5dUrlFilter": {
       "disabledByUrl": true,
@@ -247,8 +250,19 @@
       "richMessageInputTopbar": 2,
       "popupBody": 17,
       "auditDisabledContributions": true,
-      "slots": 73,
-      "activeCount": 250
+      "slots": 78,
+      "activeCount": 281
+    },
+    "p5eUrlFilter": {
+      "disabledByUrl": true,
+      "rtmpAction": 2,
+      "walletHeaderButton": 1,
+      "foldersTabsTab": 1,
+      "storiesAlbumMenu": 4,
+      "chatPinnedAction": 2,
+      "auditDisabledContributions": true,
+      "slots": 78,
+      "activeCount": 295
     },
     "pluginsOff": {
       "hasApi": false,
@@ -270,6 +284,9 @@
     },
     {
       "label": "p5d-url-filter"
+    },
+    {
+      "label": "p5e-url-filter"
     },
     {
       "label": "plugins-off"

@@ -31,6 +31,7 @@ import getWebPageActionOnClick from '@components/chat/getWebPageActionOnClick';
 import {translatesMessage} from '@components/chat/chatType';
 import getMessageThreadId from '@appManagers/utils/messages/getMessageThreadId';
 import {setDirection} from '@helpers/dom/setInnerHTML';
+import {applyPinnedMessageMenuSlots} from '@/plugin/tweb/p5eIntegrations';
 
 /** Top-level so solid-refresh can swap it on HMR; the factory's closure state survives because the factory is not re-invoked. */
 function PinnedMessagePlateBody(props: {
@@ -149,7 +150,8 @@ export default function createChatPinnedMessage(
   const menu = ButtonMenuToggle({
     buttonOptions: {ariaLabel: 'MultiAccount.More'},
     direction: 'bottom-right',
-    buttons: [{
+    buttons: applyPinnedMessageMenuSlots([{
+      slotKey: 'pinlist',
       icon: 'pinlist',
       text: 'PinnedMessages',
       onClick: () => {
@@ -157,6 +159,7 @@ export default function createChatPinnedMessage(
       },
       verify: () => true
     }, {
+      slotKey: 'unpin',
       icon: 'unpin',
       text: 'UnpinMessage',
       onClick: () => {
@@ -164,13 +167,14 @@ export default function createChatPinnedMessage(
       },
       verify: () => managers.appPeersManager.canPinMessage(chat.peerId)
     }, {
+      slotKey: 'hide',
       icon: 'eyecross',
       text: 'Popup.Unpin.HideTitle',
       onClick: () => {
         showPinMessagePopup(chat.peerId, 0, true, undefined, chat.threadId);
       },
       verify: async() => !(await managers.appPeersManager.canPinMessage(chat.peerId))
-    }],
+    }], {peerId: chat.peerId}),
     listenerSetter,
     icon: 'pin'
   });

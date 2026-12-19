@@ -11,6 +11,8 @@ import {filtersPlugin} from './filters';
 import {contactsPlugin} from './contacts';
 import {FINE_DOMAIN_PLUGINS} from './fine';
 import {FINE_DOMAIN_PLUGIN_IDS} from './fineIds';
+import {P5E_DOMAIN_PLUGINS} from './p5e';
+import {P5E_DOMAIN_PLUGIN_IDS} from './p5eIds';
 
 /** P3a built-in business-domain service provider plugins (independently toggleable). */
 export const DOMAIN_PLUGINS: BuiltinPlugin[] = [
@@ -45,3 +47,4 @@ export {
 };
 
 export {FINE_DOMAIN_PLUGINS, FINE_DOMAIN_PLUGIN_IDS};
+export {P5E_DOMAIN_PLUGINS, P5E_DOMAIN_PLUGIN_IDS};

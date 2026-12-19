@@ -80,7 +80,7 @@ describe('P5d UI remaining area plugin catalog', () => {
   test('defines 73 slots with 18 new keyed P5d slots and boots all 72 new plugins', async() => {
     const registry = new UISlotRegistry();
     const byName = Object.fromEntries(registry.listSlots().map((slot) => [slot.name, slot]));
-    expect(registry.listSlots()).toHaveLength(73);
+    expect(registry.listSlots()).toHaveLength(78);
     expect(Object.keys(P5D_SLOT_KEYS)).toHaveLength(18);
     for(const slotName of Object.keys(P5D_SLOT_KEYS)) {
       const slot = byName[slotName];

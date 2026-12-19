@@ -906,5 +906,40 @@ export const BUILTIN_UI_SLOT_DEFINITIONS: readonly UISlotDefinition[] = [
     kind: 'first',
     keyed: true,
     contextFields: ['key']
+  },
+  {
+    name: 'rtmp.action',
+    description: 'RTMP 推流信息操作行（keyed first：copyUrl/copyKey/revoke；默认 host 委托原行，禁用回落，show:false 隐藏）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key', 'loading', 'url', 'streamKey']
+  },
+  {
+    name: 'wallet.header.button',
+    description: '钱包各子屏头部返回/关闭按钮（keyed first：close/back；默认 host 委托原按钮，禁用回落，show:false 隐藏）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key', 'back']
+  },
+  {
+    name: 'foldersTabs.tab',
+    description: '文件夹标签页内容（keyed first：all/archive；默认 host 委托原标题与徽标，禁用回落，show:false 隐藏内容）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key', 'filterId', 'count', 'muted']
+  },
+  {
+    name: 'stories.album.menu',
+    description: '故事相册菜单项（keyed first：copyLink/addStories/rename/reorder/delete；host 返回原菜单项，禁用回落，show:false 移除）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key', 'peerId', 'albumId']
+  },
+  {
+    name: 'chat.pinned.action',
+    description: '置顶消息栏菜单项（keyed first：pinlist/unpin/hide；host 返回原菜单项，禁用回落，show:false 移除）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key', 'peerId']
   }
 ];

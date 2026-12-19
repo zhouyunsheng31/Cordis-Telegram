@@ -17,7 +17,7 @@
  */
 
 import type {ServiceVisibility} from './types';
-import {APP_SERVICE_DEFINITIONS, DOMAIN_SERVICE_DEFINITIONS, FINE_DOMAIN_DEFINITIONS} from './services/defs';
+import {APP_SERVICE_DEFINITIONS, DOMAIN_SERVICE_DEFINITIONS, FINE_DOMAIN_DEFINITIONS, P5E_DOMAIN_DEFINITIONS} from './services/defs';
 
 export const SERVICE_VISIBILITY_TIERS: readonly ServiceVisibility[] = ['internal', 'trusted', 'external'];
 
@@ -112,6 +112,9 @@ const BUILTIN_SERVICE_VISIBILITY: Record<string, ServiceVisibility> = (() => {
     map[definition.token] = definition.visibility ?? 'trusted';
   }
   for(const definition of FINE_DOMAIN_DEFINITIONS) {
+    map[definition.token] = definition.visibility ?? 'trusted';
+  }
+  for(const definition of P5E_DOMAIN_DEFINITIONS) {
     map[definition.token] = definition.visibility ?? 'trusted';
   }
   return map;

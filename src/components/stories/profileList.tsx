@@ -44,6 +44,7 @@ import {copyStoryLink, handleShareStory, hasStoryLink} from './share';
 import {hotReloadGuard} from '@lib/solidjs/hotReloadGuardProvider';
 import {bindManagersToSession} from '@lib/accounts/bindManagersToAccount';
 import verifyMenuItem from '@helpers/verifyMenuItem';
+import {applyStoriesAlbumMenuSlots} from '@/plugin/tweb/p5eIntegrations';
 
 const ALL_ALBUMS_ID = -1;
 const ADD_ALBUM_ID = -2;
@@ -345,8 +346,9 @@ function StoriesAlbums(props: {
           const album = stories.peer.albums?.find((a) => a.album_id === id);
           if(!album) return [];
 
-          return [
+          const buttons: Array<ButtonMenuItemOptionsVerifiable & {slotKey?: string}> = [
             {
+              slotKey: 'copyLink',
               icon: 'link',
               text: 'CopyLink',
               onClick: async() => {
@@ -360,12 +362,14 @@ function StoriesAlbums(props: {
               }
             },
             {
+              slotKey: 'addStories',
               icon: 'add',
               text: 'Stories.Albums.AddStories',
               verify: () => stories.canEdit,
               onClick: () => openAddToAlbumPopup(props.peerId, id)
             },
             {
+              slotKey: 'rename',
               icon: 'edit',
               text: 'Stories.Albums.Rename',
               verify: () => stories.canEdit,
@@ -395,12 +399,14 @@ function StoriesAlbums(props: {
               }
             },
             {
+              slotKey: 'reorder',
               icon: 'menu',
               text: 'Stories.Reorder',
               verify: () => !!reorder && stories.canEdit,
               onClick: () => reorder.start()
             },
             {
+              slotKey: 'delete',
               icon: 'delete',
               text: 'Stories.Albums.Delete',
               verify: () => stories.canEdit,
@@ -423,6 +429,7 @@ function StoriesAlbums(props: {
               }
             }
           ];
+          return applyStoriesAlbumMenuSlots(buttons, {peerId: props.peerId, albumId: id});
         }}
       >
         <ChipTab value={ALL_ALBUMS_ID.toString()}>

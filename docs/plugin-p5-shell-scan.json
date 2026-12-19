@@ -1,0 +1,3131 @@
+{
+  "generatedAt": "2026-12-19T09:25:34.383Z",
+  "pluginActive": {
+    "plugins": 300,
+    "serviceTokens": 62,
+    "slots": 78
+  },
+  "sizes": {
+    "src": {
+      "files": 6000,
+      "lines": 1215410,
+      "bytes": 53094507
+    },
+    "srcTs": {
+      "files": 5070,
+      "lines": 938087,
+      "bytes": 35503705
+    },
+    "srcPlugin": {
+      "files": 158,
+      "lines": 31876,
+      "bytes": 1206127
+    },
+    "srcPluginStyles": {
+      "files": 0,
+      "lines": 0,
+      "bytes": 0
+    },
+    "pluginSub": {
+      "services": {
+        "files": 27,
+        "lines": 2835,
+        "bytes": 98516
+      },
+      "domains": {
+        "files": 16,
+        "lines": 8685,
+        "bytes": 311389
+      },
+      "plugins": {
+        "files": 55,
+        "lines": 5293,
+        "bytes": 228071
+      },
+      "ui": {
+        "files": 4,
+        "lines": 1653,
+        "bytes": 58722
+      },
+      "tweb": {
+        "files": 15,
+        "lines": 2202,
+        "bytes": 80631
+      },
+      "runtime": {
+        "files": 16,
+        "lines": 4131,
+        "bytes": 159217
+      },
+      "ecosystem": {
+        "files": 4,
+        "lines": 1328,
+        "bytes": 55308
+      },
+      "sdk": {
+        "files": 7,
+        "lines": 1562,
+        "bytes": 62800
+      }
+    },
+    "components": {
+      "files": 1479,
+      "lines": 346533,
+      "bytes": 12256229
+    },
+    "componentStyles": {
+      "files": 510,
+      "lines": 31017,
+      "bytes": 637188
+    },
+    "appManagers": {
+      "files": 273,
+      "lines": 60308,
+      "bytes": 2152666
+    },
+    "helpers": {
+      "files": 590,
+      "lines": 33498,
+      "bytes": 1117554
+    },
+    "otherLib": {
+      "files": 505,
+      "lines": 108934,
+      "bytes": 4555941
+    },
+    "stores": {
+      "files": 22,
+      "lines": 1712,
+      "bytes": 54835
+    },
+    "configEnv": {
+      "files": 193,
+      "lines": 40578,
+      "bytes": 1887316
+    },
+    "tests": {
+      "files": 1537,
+      "lines": 267921,
+      "bytes": 10723843
+    },
+    "public": {
+      "files": 5220,
+      "lines": 258210,
+      "bytes": 133340240
+    }
+  },
+  "shell": {
+    "files": 5,
+    "lines": 867,
+    "bytes": 32437,
+    "fileList": [
+      "src/index.ts",
+      "src/plugin/boot.ts",
+      "src/plugin/index.ts",
+      "src/plugin/runtime.ts",
+      "src/plugin/hostLike.ts"
+    ],
+    "budgetLines": 500,
+    "withinBudget": false,
+    "note": "entry + kernel boot wiring only; src/index.ts dynamically imports src/plugin/boot.ts so ?plugins=0 skips the kernel chunk"
+  },
+  "directImports": {
+    "componentsRootScopeFiles": 345,
+    "componentsRootScopeExamples": [
+      "src/components/addChatUsers.ts",
+      "src/components/addToFolderDropdownMenu/hooks.tsx",
+      "src/components/addToFolderDropdownMenu/utils.ts",
+      "src/components/appMediaPlaybackController.ts",
+      "src/components/appSearch.ts",
+      "src/components/appSearchSuper.ts",
+      "src/components/appSelectPeers.tsx",
+      "src/components/archiveDialogContextMenu.ts",
+      "src/components/audio.tsx",
+      "src/components/audioTranscription.tsx",
+      "src/components/autonomousDialogList/base.ts",
+      "src/components/autonomousDialogList/communityDialogs.ts",
+      "src/components/autonomousDialogList/dialogs.ts",
+      "src/components/autonomousDialogList/forumTopics.ts",
+      "src/components/autonomousDialogList/monoforumThreads.ts",
+      "src/components/autonomousDialogList/savedDialogs.ts",
+      "src/components/avatarEdit.ts",
+      "src/components/avatarNew.tsx",
+      "src/components/bankCardMenu.ts",
+      "src/components/blockUser.ts",
+      "src/components/browser.tsx",
+      "src/components/bubbleSandbox/index.tsx",
+      "src/components/buttonMenuSelect.tsx",
+      "src/components/call/callLinkPopup.tsx",
+      "src/components/call/conferenceJoinPopup.tsx"
+    ],
+    "componentsAppManagersFiles": 0,
+    "componentsAppManagersExamples": [],
+    "componentsRootScopeByDir": {
+      "src/components": 44,
+      "src/components/addToFolderDropdownMenu": 2,
+      "src/components/autonomousDialogList": 6,
+      "src/components/bubbleSandbox": 1,
+      "src/components/call": 3,
+      "src/components/chat": 49,
+      "src/components/chatTips": 1,
+      "src/components/emoticonsDropdown": 6,
+      "src/components/forumTab": 4,
+      "src/components/groupCall": 4,
+      "src/components/mediaPeek": 2,
+      "src/components/mediaViewer": 5,
+      "src/components/news": 1,
+      "src/components/passcodeLock": 1,
+      "src/components/pdfViewer": 4,
+      "src/components/popupSandbox": 12,
+      "src/components/popups": 76,
+      "src/components/premium": 2,
+      "src/components/richMessageInput": 1,
+      "src/components/rtmp": 1,
+      "src/components/sidebarLeft": 35,
+      "src/components/sidebarRight": 20,
+      "src/components/solidJsTabs": 1,
+      "src/components/star3D": 1,
+      "src/components/stargifts": 4,
+      "src/components/stories": 11,
+      "src/components/wallet": 25,
+      "src/components/widgetSandbox": 2,
+      "src/components/wrappers": 21
+    },
+    "helpersRootScopeFiles": 16,
+    "pluginRootScopeFiles": [],
+    "pluginAppManagersFiles": [],
+    "pluginBoundaryOk": true
+  },
+  "coverageByDir": {
+    "src/components/a11yButton.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/addChatUsers.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/addContact.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/addToFolderDropdownMenu": {
+      "files": 4,
+      "lines": 732,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/animatedCounter.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/animatedSuper.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/animationIntersector.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/appMediaPlaybackController.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/appNavigationController.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 1,
+      "slots": [],
+      "plugins": [
+        "app-bridge"
+      ],
+      "covered": true
+    },
+    "src/components/appSearch.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/appSearchSuper.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/appSelectPeers.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/applyAutoDeleteToChats.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/archiveDialog.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 1,
+      "slots": [
+        "foldersTabs.tab"
+      ],
+      "plugins": [
+        "ui.foldersTabs.tab.archive"
+      ],
+      "covered": true
+    },
+    "src/components/archiveDialogContextMenu.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/askQuestion.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/audio.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/audioAnimatedIcon.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/audioTranscription.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/autoDeleteIcon.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/autoHeight.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/autonomousDialogList": {
+      "files": 9,
+      "lines": 3107,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/avatarEdit.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/avatarNew.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/badge.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/bankCardMenu.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/blockUser.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/bluffSpoilerController.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/bringTabForward.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/browser.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/bubbleSandbox": {
+      "files": 2,
+      "lines": 1233,
+      "coverageRows": 1,
+      "slots": [],
+      "plugins": [],
+      "covered": true
+    },
+    "src/components/businessHours.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/button.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/buttonCorner.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/buttonIcon.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/buttonIconTsx.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/buttonMenu.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 1,
+      "slots": [
+        "chat.contextMenu.item",
+        "popup.body"
+      ],
+      "plugins": [
+        "ui.chat.contextMenu.item.reply",
+        "ui.popup.body.createPoll"
+      ],
+      "covered": true
+    },
+    "src/components/buttonMenuCheckboxFilters.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/buttonMenuPeerText.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/buttonMenuSelect.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/buttonMenuToggle.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/buttonMenuToggleTsx.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/buttonTsx.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/call": {
+      "files": 20,
+      "lines": 2795,
+      "coverageRows": 1,
+      "slots": [
+        "call.control"
+      ],
+      "plugins": [
+        "ui.call.control.accept",
+        "ui.call.control.camera",
+        "ui.call.control.hangup",
+        "ui.call.control.mute",
+        "ui.call.control.screen",
+        "ui.call.control.settings"
+      ],
+      "covered": true
+    },
+    "src/components/chat": {
+      "files": 304,
+      "lines": 100685,
+      "coverageRows": 49,
+      "slots": [
+        "bubble.after",
+        "bubble.avatar",
+        "bubble.botKeyboard",
+        "bubble.comments",
+        "bubble.dice",
+        "bubble.edited",
+        "bubble.forward",
+        "bubble.geo",
+        "bubble.gift",
+        "bubble.media",
+        "bubble.parts",
+        "bubble.pinnedBadge",
+        "bubble.poll",
+        "bubble.reactions",
+        "bubble.replies",
+        "bubble.reply",
+        "bubble.roundVideo",
+        "bubble.scheduledBadge",
+        "bubble.sender",
+        "bubble.service",
+        "bubble.status",
+        "bubble.sticker",
+        "bubble.time",
+        "bubble.views",
+        "bubble.webpage",
+        "chat.contextMenu.item",
+        "chat.pinned.action",
+        "chat.topbar.tools",
+        "composer.actionButtons",
+        "composer.attachMenu",
+        "composer.toolbar",
+        "composer.toolbar.extra",
+        "date.separator",
+        "message.parts",
+        "message.shell",
+        "theme.tokens"
+      ],
+      "plugins": [
+        "a2ui",
+        "app-bridge",
+        "latex",
+        "markdown",
+        "renderer.code-highlight",
+        "renderer.instant-view",
+        "renderer.placeholder",
+        "renderer.quote",
+        "svc.bots",
+        "svc.drafts",
+        "svc.files",
+        "svc.media",
+        "svc.messages",
+        "svc.peers",
+        "ui.bubble.avatar",
+        "ui.bubble.botKeyboard",
+        "ui.bubble.comments",
+        "ui.bubble.dice",
+        "ui.bubble.edited",
+        "ui.bubble.forward",
+        "ui.bubble.geo",
+        "ui.bubble.gift",
+        "ui.bubble.media",
+        "ui.bubble.pinnedBadge",
+        "ui.bubble.poll",
+        "ui.bubble.reactions",
+        "ui.bubble.replies",
+        "ui.bubble.reply",
+        "ui.bubble.roundVideo",
+        "ui.bubble.scheduledBadge",
+        "ui.bubble.sender",
+        "ui.bubble.service",
+        "ui.bubble.status",
+        "ui.bubble.sticker",
+        "ui.bubble.time",
+        "ui.bubble.views",
+        "ui.bubble.webpage",
+        "ui.chat.contextMenu.item.copy",
+        "ui.chat.contextMenu.item.delete",
+        "ui.chat.contextMenu.item.download",
+        "ui.chat.contextMenu.item.edit",
+        "ui.chat.contextMenu.item.forward",
+        "ui.chat.contextMenu.item.pin",
+        "ui.chat.contextMenu.item.quote",
+        "ui.chat.contextMenu.item.reply",
+        "ui.chat.contextMenu.item.report",
+        "ui.chat.contextMenu.item.save",
+        "ui.chat.contextMenu.item.select",
+        "ui.chat.contextMenu.item.translate",
+        "ui.chat.contextMenu.item.unpin",
+        "ui.chat.pinnedAction.hide",
+        "ui.chat.pinnedAction.pinlist",
+        "ui.chat.pinnedAction.unpin",
+        "ui.chat.topbar.back",
+        "ui.chat.topbar.call",
+        "ui.chat.topbar.groupCall",
+        "ui.chat.topbar.menu",
+        "ui.chat.topbar.search",
+        "ui.composer.attachMenu.article",
+        "ui.composer.attachMenu.audio",
+        "ui.composer.attachMenu.checklist",
+        "ui.composer.attachMenu.collage",
+        "ui.composer.attachMenu.document",
+        "ui.composer.attachMenu.editMedia",
+        "ui.composer.attachMenu.giftPremium",
+        "ui.composer.attachMenu.location",
+        "ui.composer.attachMenu.media",
+        "ui.composer.attachMenu.music",
+        "ui.composer.attachMenu.poll",
+        "ui.composer.attachMenu.sendMoney",
+        "ui.composer.attachMenu.slideshow",
+        "ui.composer.button.emoji",
+        "ui.composer.button.gift",
+        "ui.composer.button.replyMarkup",
+        "ui.composer.button.scheduled",
+        "ui.composer.toolbar.ai",
+        "ui.composer.toolbar.formatting",
+        "ui.composer.toolbar.insert",
+        "ui.date.separator",
+        "ui.theme.tokens"
+      ],
+      "covered": true
+    },
+    "src/components/chatThemesPicker.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/chatTips": {
+      "files": 5,
+      "lines": 628,
+      "coverageRows": 1,
+      "slots": [
+        "chatTips.card"
+      ],
+      "plugins": [
+        "ui.chatTips.card.appearance",
+        "ui.chatTips.card.chats",
+        "ui.chatTips.card.stickers"
+      ],
+      "covered": true
+    },
+    "src/components/chatTypeMenu": {
+      "files": 1,
+      "lines": 87,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/checkboxField.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/checkboxFieldTsx.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/checkboxFields.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/chipTabs.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/clearHistory.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/clientPip.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/clientPipPlaceholder.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/codeInputField.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/colorPicker.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/communities": {
+      "files": 28,
+      "lines": 3483,
+      "coverageRows": 2,
+      "slots": [
+        "forumTab.menu"
+      ],
+      "plugins": [
+        "svc.communities",
+        "ui.forumTab.menu.edit"
+      ],
+      "covered": true
+    },
+    "src/components/conferenceCall": {
+      "files": 1,
+      "lines": 24,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/confetti.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/confirmOpenGoogleMaps.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/confirmationPopup.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 1,
+      "slots": [
+        "popup.closeButton"
+      ],
+      "plugins": [
+        "ui.popups.close"
+      ],
+      "covered": true
+    },
+    "src/components/connectionStatus.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/contactsSelection.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/copyMessageMediaWithFeedback.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/countryInputField.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/createAvatarVideo.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/createSubmenuTrigger.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/crossfadeBlock.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/currencyAmount.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/currencyStarIcon.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/deferredSortedVirtualList.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/dialogElement.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 1,
+      "slots": [
+        "dialog.badges"
+      ],
+      "plugins": [
+        "ui.dialog.badge.botApp",
+        "ui.dialog.badge.gram",
+        "ui.dialog.badge.mentions",
+        "ui.dialog.badge.muted",
+        "ui.dialog.badge.pinnedSortable",
+        "ui.dialog.badge.pinnedTime",
+        "ui.dialog.badge.pollVotes",
+        "ui.dialog.badge.reactions",
+        "ui.dialog.badge.unread",
+        "ui.dialog.badge.unreadAvatar"
+      ],
+      "covered": true
+    },
+    "src/components/dialogsContextMenu.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/dialogsPinnedReorder.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/dialogsSelection.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/dialogsSelectionBase.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/dialogsSelectionHeader.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/divAndCaption.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/dotRenderer.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/dotRendererCore.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/dynamicVirtualList": {
+      "files": 1,
+      "lines": 380,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/editPeer.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/emailVerification.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/emojiDocumentIcon.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/emojiDropdownButton.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/emoticonsDropdown": {
+      "files": 17,
+      "lines": 4632,
+      "coverageRows": 5,
+      "slots": [
+        "emoticons.tabContent",
+        "emoticons.tabs"
+      ],
+      "plugins": [
+        "svc.emoji-text",
+        "svc.stickers",
+        "ui.emoticons.tabContent.emoji",
+        "ui.emoticons.tabContent.gifs",
+        "ui.emoticons.tabContent.stickers",
+        "ui.emoticons.tabs.core",
+        "ui.emoticons.tabs.media"
+      ],
+      "covered": true
+    },
+    "src/components/emptyMediaListLoader.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/emptyPlaceholder.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/emptySearchPlaceholder": {
+      "files": 1,
+      "lines": 55,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/featureDetailsIconSticker.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/featureRows.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/floatingButtonMenu.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/folderTags": {
+      "files": 4,
+      "lines": 350,
+      "coverageRows": 2,
+      "slots": [
+        "dialog.badges",
+        "folderTags.tag"
+      ],
+      "plugins": [
+        "ui.dialog.badge.pinnedSortable",
+        "ui.dialog.badge.pinnedTime",
+        "ui.folderTags.tag.list",
+        "ui.folderTags.tag.more"
+      ],
+      "covered": true
+    },
+    "src/components/folderTitleTsx.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/foldersTabs.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 2,
+      "slots": [
+        "foldersTabs.tab"
+      ],
+      "plugins": [
+        "ui.foldersTabs.tab.all",
+        "ui.foldersTabs.tab.archive"
+      ],
+      "covered": true
+    },
+    "src/components/forumTab": {
+      "files": 12,
+      "lines": 1557,
+      "coverageRows": 2,
+      "slots": [
+        "forumTab.menu"
+      ],
+      "plugins": [
+        "ui.forumTab.menu.edit",
+        "ui.forumTab.menu.mute",
+        "ui.forumTab.menu.newTopic",
+        "ui.forumTab.menu.unmute"
+      ],
+      "covered": true
+    },
+    "src/components/forumTopicsSelection.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/generateDelimiter.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/generateFakeIcon.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/generatePremiumIcon.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/generateTitleIcons.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/generateVerifiedIcon.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/genericTable.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/geoPin.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/gifsMasonry.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/groupCall": {
+      "files": 30,
+      "lines": 4467,
+      "coverageRows": 2,
+      "slots": [
+        "groupCall.control"
+      ],
+      "plugins": [
+        "svc.calls",
+        "svc.group-calls",
+        "ui.groupCall.control.camera",
+        "ui.groupCall.control.leave",
+        "ui.groupCall.control.mute",
+        "ui.groupCall.control.settings"
+      ],
+      "covered": true
+    },
+    "src/components/groupCallActiveIcon.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/groupedLayout.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/horizontalMenu.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/icon.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/iconLibrary": {
+      "files": 2,
+      "lines": 89,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/iconTsx.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/inputField.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 1,
+      "slots": [
+        "popup.title"
+      ],
+      "plugins": [
+        "ui.popups.title"
+      ],
+      "covered": true
+    },
+    "src/components/inputFieldAnimated.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/inputFieldEmoji.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/inputFieldMessage.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/inputFieldTsx.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/inputSearch.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/instantView": {
+      "files": 2,
+      "lines": 369,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/instantView.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/instantViewFormatting.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/instantViewList.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/instantViewMath.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/instantViewStyles.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/languageChangeButton.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/lazyLoadQueue.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/lazyLoadQueueBase.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/lazyLoadQueueIntersector.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/lazyLoadQueueRepeat.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/lazyLoadQueueRepeat2.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/limit.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/limitLineTsx.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/lineBlobDrawable.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/linkAddress.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/loader.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/loadingDialogSkeleton.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/lottieAnimation.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/makeAction.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/mapPreview.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/markdownInstantView.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/mediaEditor": {
+      "files": 73,
+      "lines": 9981,
+      "coverageRows": 4,
+      "slots": [
+        "mediaEditor.tabs",
+        "mediaEditor.topbar"
+      ],
+      "plugins": [
+        "ui.mediaEditor.tab.adjustments",
+        "ui.mediaEditor.tab.brush",
+        "ui.mediaEditor.tab.crop",
+        "ui.mediaEditor.tab.stickers",
+        "ui.mediaEditor.tab.text",
+        "ui.mediaEditor.topbar.close",
+        "ui.mediaEditor.topbar.done",
+        "ui.mediaEditor.topbar.redo",
+        "ui.mediaEditor.topbar.undo"
+      ],
+      "covered": true
+    },
+    "src/components/mediaHeader.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/mediaPeek": {
+      "files": 4,
+      "lines": 950,
+      "coverageRows": 1,
+      "slots": [
+        "mediaPeek.kind"
+      ],
+      "plugins": [
+        "ui.mediaPeek.kind.gif",
+        "ui.mediaPeek.kind.photo",
+        "ui.mediaPeek.kind.sticker",
+        "ui.mediaPeek.kind.video"
+      ],
+      "covered": true
+    },
+    "src/components/mediaProgressLine.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/mediaViewer": {
+      "files": 22,
+      "lines": 5493,
+      "coverageRows": 2,
+      "slots": [
+        "mediaPeek.kind",
+        "mediaViewer.toolbar"
+      ],
+      "plugins": [
+        "ui.mediaPeek.kind.gif",
+        "ui.mediaViewer.toolbar.close",
+        "ui.mediaViewer.toolbar.copy",
+        "ui.mediaViewer.toolbar.delete",
+        "ui.mediaViewer.toolbar.download",
+        "ui.mediaViewer.toolbar.edit",
+        "ui.mediaViewer.toolbar.forward",
+        "ui.mediaViewer.toolbar.rotate",
+        "ui.mediaViewer.toolbar.zoomin"
+      ],
+      "covered": true
+    },
+    "src/components/memberTag": {
+      "files": 4,
+      "lines": 158,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/membersListChanges.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/messageSpoilerOverlay": {
+      "files": 5,
+      "lines": 1068,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/middleEllipsis.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/monkeys": {
+      "files": 3,
+      "lines": 228,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/mountAfter.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/movableElement.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/newBadge.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/news": {
+      "files": 26,
+      "lines": 7866,
+      "coverageRows": 1,
+      "slots": [
+        "news.action"
+      ],
+      "plugins": [
+        "svc.news",
+        "ui.news.action.headerToggle",
+        "ui.news.action.interesting",
+        "ui.news.action.notInterested",
+        "ui.news.action.share",
+        "ui.news.action.translate"
+      ],
+      "covered": true
+    },
+    "src/components/openBoosts.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/openSettingsTab.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/passcodeLock": {
+      "files": 5,
+      "lines": 651,
+      "coverageRows": 2,
+      "slots": [
+        "passcodeLock.action",
+        "sidebar.tab"
+      ],
+      "plugins": [
+        "ui.passcodeLock.action.logout",
+        "ui.passcodeLock.action.submit",
+        "ui.settings.tab.passkeys"
+      ],
+      "covered": true
+    },
+    "src/components/passkeyLoginButton.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/passwordInputField.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/pdfViewer": {
+      "files": 8,
+      "lines": 2218,
+      "coverageRows": 2,
+      "slots": [
+        "pdfViewer.toolbar"
+      ],
+      "plugins": [
+        "ui.pdfViewer.toolbar.download",
+        "ui.pdfViewer.toolbar.findNext",
+        "ui.pdfViewer.toolbar.findPrev",
+        "ui.pdfViewer.toolbar.zoom"
+      ],
+      "covered": true
+    },
+    "src/components/peerColors.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/peerProfile.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 2,
+      "slots": [
+        "memberTag.field",
+        "popup.body",
+        "profile.actions",
+        "profile.closeButton",
+        "profile.field"
+      ],
+      "plugins": [
+        "ui.memberTag.field.input",
+        "ui.memberTag.field.preview",
+        "ui.popup.body.contactDetails",
+        "ui.popup.body.editMemberTag",
+        "ui.profile.actions.edit",
+        "ui.profile.actions.menu",
+        "ui.profile.closeButton",
+        "ui.profile.field.bio",
+        "ui.profile.field.phone",
+        "ui.profile.field.username"
+      ],
+      "covered": true
+    },
+    "src/components/peerProfileAvatars.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/peerTitle.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/peerTitleTsx.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/playbackRateButton.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/popupSandbox": {
+      "files": 39,
+      "lines": 8939,
+      "coverageRows": 2,
+      "slots": [],
+      "plugins": [],
+      "covered": true
+    },
+    "src/components/popups": {
+      "files": 180,
+      "lines": 40072,
+      "coverageRows": 10,
+      "slots": [
+        "chat.contextMenu.item",
+        "composer.toolbar",
+        "popup.body",
+        "popup.closeButton",
+        "popup.title",
+        "stories.viewer.action"
+      ],
+      "plugins": [
+        "app-bridge",
+        "svc.chats",
+        "svc.messages",
+        "svc.stories",
+        "svc.stories-stealth",
+        "ui.chat.contextMenu.item.forward",
+        "ui.composer.toolbar.formatting",
+        "ui.popup.body.forward",
+        "ui.popup.body.linkQrCode",
+        "ui.popup.body.payment",
+        "ui.popup.body.pickUser",
+        "ui.popup.body.stars",
+        "ui.popups.close",
+        "ui.popups.title",
+        "ui.settings.pluginCenter",
+        "ui.stories.viewer.action.settings"
+      ],
+      "covered": true
+    },
+    "src/components/preloader.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/preloaderRing.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/premium": {
+      "files": 10,
+      "lines": 1533,
+      "coverageRows": 1,
+      "slots": [
+        "premium.section"
+      ],
+      "plugins": [
+        "svc.premium",
+        "ui.premium.section.optionsForm",
+        "ui.premium.section.sponsoredToggle"
+      ],
+      "covered": true
+    },
+    "src/components/prepareAlbum.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/privacySection.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/progressCircleSVG.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/progressRing.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/putPreloader.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/quizHint.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/radioField.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/radioFieldTsx.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/radioForm.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/radioFormTsx.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/rangeSelector.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/rangeSelectorTsx.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/rangeSettingSelector.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/rangeStepsSelector.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/rangeStepsSelectorTsx.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/reactionStickerPreview.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/remainingTime.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/reorderMode.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/requestPhone.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/resizeObserver.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/richMessageInput": {
+      "files": 10,
+      "lines": 2485,
+      "coverageRows": 4,
+      "slots": [
+        "composer.toolbar",
+        "richMessageInput.topbar"
+      ],
+      "plugins": [
+        "ui.composer.toolbar.ai",
+        "ui.composer.toolbar.formatting",
+        "ui.composer.toolbar.insert",
+        "ui.richMessageInput.topbar.expand",
+        "ui.richMessageInput.topbar.redo",
+        "ui.richMessageInput.topbar.undo"
+      ],
+      "covered": true
+    },
+    "src/components/ripple.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/rippleElement.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/rippleTsx.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/rowFieldClasses.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/rowTsx.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/rowTsxController.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/rtmp": {
+      "files": 7,
+      "lines": 715,
+      "coverageRows": 4,
+      "slots": [
+        "call.control",
+        "groupCall.control",
+        "rtmp.action"
+      ],
+      "plugins": [
+        "svc.rtmp",
+        "ui.call.control.settings",
+        "ui.groupCall.control.settings",
+        "ui.rtmp.action.copyKey",
+        "ui.rtmp.action.copyUrl",
+        "ui.rtmp.action.revoke"
+      ],
+      "covered": true
+    },
+    "src/components/saveButton.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/savedMusicActions.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/scaleMenuButton.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/scrollable.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/scrollable2.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/searchGroup.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/searchStatus.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/searchWebPageRow.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/section.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/sectionIndex.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/selectorSearch.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/sendingStatus.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/sendingStatusIcon.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/settingsTabLottieAnimation.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/shareContact.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/sharedMediaFilters.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/sharedMediaProfileTab.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/sharedMediaScrollDate.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/sharedMediaScrollDateBadge.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/showPinLimitReached.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/sidebarLeft": {
+      "files": 135,
+      "lines": 22571,
+      "coverageRows": 10,
+      "slots": [
+        "settings.page",
+        "settings.section",
+        "settings.subtab",
+        "settings.versionButton",
+        "sidebar.header.actions",
+        "sidebar.menu",
+        "sidebar.newChatButton",
+        "sidebar.section",
+        "sidebar.section.extra",
+        "sidebar.tab"
+      ],
+      "plugins": [
+        "app-bridge",
+        "svc.contacts",
+        "svc.search",
+        "ui.popup.body.ageVerification",
+        "ui.popup.body.birthday",
+        "ui.settings.domains",
+        "ui.settings.language",
+        "ui.settings.pluginCenter",
+        "ui.settings.section.premium",
+        "ui.settings.section.wallet",
+        "ui.settings.shortcuts",
+        "ui.settings.subtabs.account",
+        "ui.settings.subtabs.data",
+        "ui.settings.tab.chatBackground",
+        "ui.settings.tab.data",
+        "ui.settings.tab.editProfile",
+        "ui.settings.tab.experimental",
+        "ui.settings.tab.folders",
+        "ui.settings.tab.general",
+        "ui.settings.tab.language",
+        "ui.settings.tab.notifications",
+        "ui.settings.tab.powerSaving",
+        "ui.settings.tab.privacy",
+        "ui.settings.tab.quickReaction",
+        "ui.settings.tab.shortcuts",
+        "ui.settings.tab.twoStep",
+        "ui.settings.versionButton",
+        "ui.sidebar.action.emojiStatus",
+        "ui.sidebar.action.lock",
+        "ui.sidebar.action.newsToggle",
+        "ui.sidebar.action.tools",
+        "ui.sidebar.action.update",
+        "ui.sidebar.menu.discovery",
+        "ui.sidebar.menu.main",
+        "ui.sidebar.newChatButton",
+        "ui.sidebar.section.help"
+      ],
+      "covered": true
+    },
+    "src/components/sidebarRight": {
+      "files": 65,
+      "lines": 15818,
+      "coverageRows": 5,
+      "slots": [
+        "mediaViewer.toolbar",
+        "profile.closeButton"
+      ],
+      "plugins": [
+        "app-bridge",
+        "svc.chat-rights",
+        "svc.chats",
+        "svc.profiles",
+        "ui.mediaViewer.toolbar.close",
+        "ui.profile.closeButton"
+      ],
+      "covered": true
+    },
+    "src/components/simpleFormField": {
+      "files": 1,
+      "lines": 323,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/singleTransition.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/skeleton": {
+      "files": 1,
+      "lines": 40,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/slider.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/sliderPopup.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/sliderTab.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/slideshow.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/solidJsTabs": {
+      "files": 6,
+      "lines": 1623,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/sortedDialogList.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/sortedUserList.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/space.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/sparkles.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/spinner.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/spoilerRenderer.worker.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/spoilerRendererConnection.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/stackedAvatars.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/star3D": {
+      "files": 3,
+      "lines": 282,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/stargifts": {
+      "files": 11,
+      "lines": 1703,
+      "coverageRows": 1,
+      "slots": [
+        "popup.body"
+      ],
+      "plugins": [
+        "ui.popup.body.chooseGift",
+        "ui.popup.body.giftPremium"
+      ],
+      "covered": true
+    },
+    "src/components/stars": {
+      "files": 2,
+      "lines": 157,
+      "coverageRows": 1,
+      "slots": [],
+      "plugins": [
+        "svc.stars-balance"
+      ],
+      "covered": true
+    },
+    "src/components/staticCheckbox.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/stickerPreview.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/stickerSetRow.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/stickyIntersector.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/stories": {
+      "files": 21,
+      "lines": 8730,
+      "coverageRows": 6,
+      "slots": [
+        "bubble.reactions",
+        "stories.album.menu",
+        "stories.viewer.action"
+      ],
+      "plugins": [
+        "app-bridge",
+        "svc.reactions",
+        "svc.stories",
+        "ui.bubble.reactions",
+        "ui.stories.albumMenu.addStories",
+        "ui.stories.albumMenu.copyLink",
+        "ui.stories.albumMenu.delete",
+        "ui.stories.albumMenu.rename",
+        "ui.stories.albumMenu.reorder",
+        "ui.stories.viewer.action.album",
+        "ui.stories.viewer.action.delete",
+        "ui.stories.viewer.action.pin",
+        "ui.stories.viewer.action.settings",
+        "ui.stories.viewer.action.speed",
+        "ui.stories.viewer.action.unpin"
+      ],
+      "covered": true
+    },
+    "src/components/superIcon.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/svgIcon.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/swipeHandler.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/table.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/tabs.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/telInputField.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/telegramWebView.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/timeInputs.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/toast.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/toastError.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/tooltip.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/topPeersList.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/topbarCall.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/topbarWeave.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/topicAvatar.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/trackSentMessage.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/transcriptionPremium.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/transcriptionRoute.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/transition.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/transitionTsx.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/translatableMessage.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/usernameInputField.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/usernameInputFieldTsx.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/usernameRow.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/usernamesSection.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/verticalOptionWheel.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/verticalVirtualList.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/visibilityIntersector.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/volumeSelector.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/wallet": {
+      "files": 96,
+      "lines": 22890,
+      "coverageRows": 2,
+      "slots": [
+        "wallet.header.button",
+        "wallet.menu",
+        "wallet.section"
+      ],
+      "plugins": [
+        "ui.wallet.header.back",
+        "ui.wallet.header.close",
+        "ui.wallet.menu.apps",
+        "ui.wallet.menu.currency",
+        "ui.wallet.menu.keys",
+        "ui.wallet.menu.passcode",
+        "ui.wallet.menu.whatIsWallet",
+        "ui.wallet.section.actions",
+        "ui.wallet.section.earnings",
+        "ui.wallet.section.parked"
+      ],
+      "covered": true
+    },
+    "src/components/webApp.tsx": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/widgetSandbox": {
+      "files": 4,
+      "lines": 1577,
+      "coverageRows": 2,
+      "slots": [],
+      "plugins": [],
+      "covered": true
+    },
+    "src/components/wrappers": {
+      "files": 58,
+      "lines": 8700,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    },
+    "src/components/wrappers.ts": {
+      "files": 0,
+      "lines": 0,
+      "coverageRows": 0,
+      "slots": [],
+      "plugins": [],
+      "covered": false
+    }
+  },
+  "summary": {
+    "totalBusinessOutsidePluginLines": 591563,
+    "componentBusinessLines": 346533,
+    "srcPluginLines": 31876,
+    "shellLines": 867,
+    "coveredComponentDirs": 35,
+    "totalComponentDirs": 280,
+    "uncoveredComponentDirs": [
+      "src/components/wrappers",
+      "src/components/autonomousDialogList",
+      "src/components/solidJsTabs",
+      "src/components/messageSpoilerOverlay",
+      "src/components/addToFolderDropdownMenu",
+      "src/components/dynamicVirtualList",
+      "src/components/instantView",
+      "src/components/simpleFormField",
+      "src/components/star3D",
+      "src/components/monkeys",
+      "src/components/memberTag",
+      "src/components/iconLibrary",
+      "src/components/chatTypeMenu",
+      "src/components/emptySearchPlaceholder",
+      "src/components/skeleton",
+      "src/components/conferenceCall",
+      "src/components/a11yButton.tsx",
+      "src/components/addChatUsers.ts",
+      "src/components/addContact.ts",
+      "src/components/animatedCounter.ts",
+      "src/components/animatedSuper.ts",
+      "src/components/animationIntersector.ts",
+      "src/components/appMediaPlaybackController.ts",
+      "src/components/appSearch.ts",
+      "src/components/appSearchSuper.ts",
+      "src/components/appSelectPeers.tsx",
+      "src/components/applyAutoDeleteToChats.ts",
+      "src/components/archiveDialogContextMenu.ts",
+      "src/components/askQuestion.ts",
+      "src/components/audio.tsx",
+      "src/components/audioAnimatedIcon.ts",
+      "src/components/audioTranscription.tsx",
+      "src/components/autoDeleteIcon.ts",
+      "src/components/autoHeight.tsx",
+      "src/components/avatarEdit.ts",
+      "src/components/avatarNew.tsx",
+      "src/components/badge.tsx",
+      "src/components/bankCardMenu.ts",
+      "src/components/blockUser.ts",
+      "src/components/bluffSpoilerController.ts",
+      "src/components/bringTabForward.ts",
+      "src/components/browser.tsx",
+      "src/components/businessHours.tsx",
+      "src/components/button.ts",
+      "src/components/buttonCorner.ts",
+      "src/components/buttonIcon.ts",
+      "src/components/buttonIconTsx.tsx",
+      "src/components/buttonMenuCheckboxFilters.ts",
+      "src/components/buttonMenuPeerText.ts",
+      "src/components/buttonMenuSelect.tsx",
+      "src/components/buttonMenuToggle.ts",
+      "src/components/buttonMenuToggleTsx.tsx",
+      "src/components/buttonTsx.tsx",
+      "src/components/chatThemesPicker.tsx",
+      "src/components/checkboxField.ts",
+      "src/components/checkboxFieldTsx.tsx",
+      "src/components/checkboxFields.tsx",
+      "src/components/chipTabs.tsx",
+      "src/components/clearHistory.ts",
+      "src/components/clientPip.tsx",
+      "src/components/clientPipPlaceholder.tsx",
+      "src/components/codeInputField.tsx",
+      "src/components/colorPicker.ts",
+      "src/components/confetti.tsx",
+      "src/components/confirmOpenGoogleMaps.ts",
+      "src/components/connectionStatus.ts",
+      "src/components/contactsSelection.ts",
+      "src/components/copyMessageMediaWithFeedback.ts",
+      "src/components/countryInputField.ts",
+      "src/components/createAvatarVideo.ts",
+      "src/components/createSubmenuTrigger.ts",
+      "src/components/crossfadeBlock.tsx",
+      "src/components/currencyAmount.tsx",
+      "src/components/currencyStarIcon.tsx",
+      "src/components/deferredSortedVirtualList.tsx",
+      "src/components/dialogsContextMenu.ts",
+      "src/components/dialogsPinnedReorder.ts",
+      "src/components/dialogsSelection.ts",
+      "src/components/dialogsSelectionBase.ts",
+      "src/components/dialogsSelectionHeader.tsx",
+      "src/components/divAndCaption.ts",
+      "src/components/dotRenderer.ts",
+      "src/components/dotRendererCore.ts",
+      "src/components/editPeer.ts",
+      "src/components/emailVerification.tsx",
+      "src/components/emojiDocumentIcon.tsx",
+      "src/components/emojiDropdownButton.ts",
+      "src/components/emptyMediaListLoader.ts",
+      "src/components/emptyPlaceholder.tsx",
+      "src/components/featureDetailsIconSticker.tsx",
+      "src/components/featureRows.tsx",
+      "src/components/floatingButtonMenu.ts",
+      "src/components/folderTitleTsx.tsx",
+      "src/components/forumTopicsSelection.ts",
+      "src/components/generateDelimiter.ts",
+      "src/components/generateFakeIcon.ts",
+      "src/components/generatePremiumIcon.ts",
+      "src/components/generateTitleIcons.ts",
+      "src/components/generateVerifiedIcon.ts",
+      "src/components/genericTable.tsx",
+      "src/components/geoPin.tsx",
+      "src/components/gifsMasonry.ts",
+      "src/components/groupCallActiveIcon.ts",
+      "src/components/groupedLayout.ts",
+      "src/components/horizontalMenu.ts",
+      "src/components/icon.ts",
+      "src/components/iconTsx.tsx",
+      "src/components/inputFieldAnimated.ts",
+      "src/components/inputFieldEmoji.ts",
+      "src/components/inputFieldMessage.tsx",
+      "src/components/inputFieldTsx.tsx",
+      "src/components/inputSearch.ts",
+      "src/components/instantView.tsx",
+      "src/components/instantViewFormatting.ts",
+      "src/components/instantViewList.ts",
+      "src/components/instantViewMath.tsx",
+      "src/components/instantViewStyles.ts",
+      "src/components/languageChangeButton.tsx",
+      "src/components/lazyLoadQueue.ts",
+      "src/components/lazyLoadQueueBase.ts",
+      "src/components/lazyLoadQueueIntersector.ts",
+      "src/components/lazyLoadQueueRepeat.ts",
+      "src/components/lazyLoadQueueRepeat2.ts",
+      "src/components/limit.ts",
+      "src/components/limitLineTsx.tsx",
+      "src/components/lineBlobDrawable.ts",
+      "src/components/linkAddress.ts",
+      "src/components/loader.ts",
+      "src/components/loadingDialogSkeleton.tsx",
+      "src/components/lottieAnimation.tsx",
+      "src/components/makeAction.ts",
+      "src/components/mapPreview.tsx",
+      "src/components/markdownInstantView.ts",
+      "src/components/mediaHeader.tsx",
+      "src/components/mediaProgressLine.ts",
+      "src/components/membersListChanges.ts",
+      "src/components/middleEllipsis.ts",
+      "src/components/mountAfter.tsx",
+      "src/components/movableElement.ts",
+      "src/components/newBadge.ts",
+      "src/components/openBoosts.ts",
+      "src/components/openSettingsTab.ts",
+      "src/components/passkeyLoginButton.tsx",
+      "src/components/passwordInputField.ts",
+      "src/components/peerColors.ts",
+      "src/components/peerProfileAvatars.ts",
+      "src/components/peerTitle.ts",
+      "src/components/peerTitleTsx.tsx",
+      "src/components/playbackRateButton.ts",
+      "src/components/preloader.ts",
+      "src/components/preloaderRing.ts",
+      "src/components/prepareAlbum.ts",
+      "src/components/privacySection.tsx",
+      "src/components/progressCircleSVG.tsx",
+      "src/components/progressRing.tsx",
+      "src/components/putPreloader.ts",
+      "src/components/quizHint.ts",
+      "src/components/radioField.ts",
+      "src/components/radioFieldTsx.tsx",
+      "src/components/radioForm.ts",
+      "src/components/radioFormTsx.tsx",
+      "src/components/rangeSelector.ts",
+      "src/components/rangeSelectorTsx.tsx",
+      "src/components/rangeSettingSelector.tsx",
+      "src/components/rangeStepsSelector.ts",
+      "src/components/rangeStepsSelectorTsx.tsx",
+      "src/components/reactionStickerPreview.tsx",
+      "src/components/remainingTime.tsx",
+      "src/components/reorderMode.tsx",
+      "src/components/requestPhone.ts",
+      "src/components/resizeObserver.ts",
+      "src/components/ripple.ts",
+      "src/components/rippleElement.tsx",
+      "src/components/rippleTsx.tsx",
+      "src/components/rowFieldClasses.ts",
+      "src/components/rowTsx.tsx",
+      "src/components/rowTsxController.tsx",
+      "src/components/saveButton.tsx",
+      "src/components/savedMusicActions.ts",
+      "src/components/scaleMenuButton.tsx",
+      "src/components/scrollable.ts",
+      "src/components/scrollable2.tsx",
+      "src/components/searchGroup.tsx",
+      "src/components/searchStatus.tsx",
+      "src/components/searchWebPageRow.tsx",
+      "src/components/section.tsx",
+      "src/components/sectionIndex.tsx",
+      "src/components/selectorSearch.tsx",
+      "src/components/sendingStatus.ts",
+      "src/components/sendingStatusIcon.ts",
+      "src/components/settingsTabLottieAnimation.tsx",
+      "src/components/shareContact.ts",
+      "src/components/sharedMediaFilters.ts",
+      "src/components/sharedMediaProfileTab.ts",
+      "src/components/sharedMediaScrollDate.ts",
+      "src/components/sharedMediaScrollDateBadge.ts",
+      "src/components/showPinLimitReached.ts",
+      "src/components/singleTransition.ts",
+      "src/components/slider.ts",
+      "src/components/sliderPopup.tsx",
+      "src/components/sliderTab.ts",
+      "src/components/slideshow.tsx",
+      "src/components/sortedDialogList.ts",
+      "src/components/sortedUserList.ts",
+      "src/components/space.tsx",
+      "src/components/sparkles.ts",
+      "src/components/spinner.tsx",
+      "src/components/spoilerRenderer.worker.ts",
+      "src/components/spoilerRendererConnection.ts",
+      "src/components/stackedAvatars.ts",
+      "src/components/staticCheckbox.tsx",
+      "src/components/stickerPreview.tsx",
+      "src/components/stickerSetRow.tsx",
+      "src/components/stickyIntersector.ts",
+      "src/components/superIcon.ts",
+      "src/components/svgIcon.tsx",
+      "src/components/swipeHandler.ts",
+      "src/components/table.tsx",
+      "src/components/tabs.tsx",
+      "src/components/telInputField.ts",
+      "src/components/telegramWebView.ts",
+      "src/components/timeInputs.tsx",
+      "src/components/toast.ts",
+      "src/components/toastError.ts",
+      "src/components/tooltip.tsx",
+      "src/components/topPeersList.ts",
+      "src/components/topbarCall.tsx",
+      "src/components/topbarWeave.ts",
+      "src/components/topicAvatar.ts",
+      "src/components/trackSentMessage.ts",
+      "src/components/transcriptionPremium.ts",
+      "src/components/transcriptionRoute.ts",
+      "src/components/transition.ts",
+      "src/components/transitionTsx.tsx",
+      "src/components/translatableMessage.ts",
+      "src/components/usernameInputField.ts",
+      "src/components/usernameInputFieldTsx.tsx",
+      "src/components/usernameRow.tsx",
+      "src/components/usernamesSection.tsx",
+      "src/components/verticalOptionWheel.tsx",
+      "src/components/verticalVirtualList.tsx",
+      "src/components/visibilityIntersector.ts",
+      "src/components/volumeSelector.ts",
+      "src/components/webApp.tsx",
+      "src/components/wrappers.ts"
+    ]
+  }
+}

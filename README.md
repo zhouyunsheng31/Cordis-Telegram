@@ -3,7 +3,7 @@
 ## Telegram Web K
 Based on Webogram, patched and improved. Available for everyone here: https://web.telegram.org/k/
 
-### 插件化内核（P0 / P1 / P1.5 / P2a / P2b / P3a / P3b / P4b / P5.1 / P5.2 / P5.3 / P5.4）
+### 插件化内核（P0 / P1 / P1.5 / P2a / P2b / P3a / P3b / P4b / P5.1 / P5.2 / P5.3 / P5.4 / P5.5）
 
 Cordis-Telegram（插件化 Telegram）在 `plugin-kernel` 分支引入 Cordis 4 插件内核，按 DSH 式「一切皆插件」把 tweb 逐步拆分为细粒度插件（蓝图约 300 个）。当前阶段：
 
@@ -19,8 +19,9 @@ Cordis-Telegram（插件化 Telegram）在 `plugin-kernel` 分支引入 Cordis 4
 - **P5.2（消息渲染管线全覆盖，active 128 插件 / 49 UI slot）**：把消息气泡/内容渲染管线拆成 20 个 external 声明式 UI 部件插件（`ui.bubble.reply/forward/media/sticker/roundVideo/poll/botKeyboard/dice/geo/webpage/service/reactions/gift/richMessage/avatar/sender/scheduledBadge/comments/pinnedBadge`、`ui.date.separator`）+ 2 个通用 slot（`message.parts`/`message.shell`）+ 4 个消息渲染器插件（`renderer.code-highlight` / `renderer.instant-view` / `renderer.quote` / `renderer.placeholder`），扩展 `MessageRenderContext`（entities/media/attachments/peer/richMessage 等只读字段）；真实接入 `bubbles.ts`/`messageRender.ts`/`solidMessageBody.tsx`，默认全开与原版 DOM 一致、禁用/出错回落原实现、`show:false` 隐藏、自定义声明式贡献替代；新增 `renderers` bundle 与 `scripts/plugin-coverage.mjs` + `docs/plugin-p5-coverage.json`（机器可统计覆盖）；新增 `pluginP5b` 30 + `pluginP5bRenderers` 12 = 42 条测试（插件相关 17 文件 262/262 通过），全量 `tsc --noEmit` 0 error、`vite build` + bundle check 通过、真实 Chromium E2E（128 内置插件/49 slot/URL 过滤）0 error。
 - **P5.3（剩余 UI 大区域插件化，active 197 插件 / 55 UI slot）**：6 个新 keyed UI slot（`sidebar.tab`/`popup.body`/`composer.attachMenu`/`mediaViewer.toolbar`/`emoticons.tabContent`/`chat.contextMenu.item`）+ 69 个 external 声明式 UI 区域插件——19 个设置/侧栏子页、13 个弹窗主体（forward/pickUser/chooseGift/chooseStory/linkQrCode/payment/stars/sendGift/giftPremium/stickers/createPoll/reportAd/storyViewers）、13 个输入栏附件菜单项、8 个媒体查看器工具栏按钮、3 个表情/贴纸/GIF 面板内容容器、13 个消息上下文菜单操作项；真实接入 `scaffoldSolidJSTab.tsx`/`popups/indexTsx.tsx`/`chat/input.ts`/`mediaViewer/base.ts`/`emoticonsDropdown/index.ts`/`chat/contextMenu.ts`，默认全开委托原实现、禁用/出错回落原 UI、`show:false` 隐藏；新增 `pluginP5c` 6 + `pluginP5cUI` 3 = 9 条测试（插件相关 19 文件 271/271 通过），全量 `tsc --noEmit` 0 error、`vite build` + bundle check 通过、`plugin-coverage.mjs --strict` 通过（54 行）、真实 Chromium E2E 通过（197 active/55 slots/P5c URL 过滤/0 page error）。
 - **P5.4（剩余 UI 区域插件化，active 269 插件 / 73 UI slot）**：18 个新 keyed UI slot（`mediaEditor.tabs`/`mediaEditor.topbar`/`pdfViewer.toolbar`/`stories.viewer.action`/`call.control`/`groupCall.control`/`wallet.menu`/`wallet.section`/`mediaPeek.kind`/`passcodeLock.action`/`memberTag.field`/`folderTags.tag`/`chatTips.card`/`forumTab.menu`/`news.action`/`premium.section`/`profile.field`/`richMessageInput.topbar`）+ 72 个 external 声明式 UI 插件（媒体编辑器标签 5/顶栏 4、PDF 查看器 4、故事查看器菜单 6、通话控件 6、群通话控件 4、钱包菜单 5/区块 3、媒体按住预览类型 4、锁屏操作 2、成员标签 2、文件夹标签 2、聊天提示卡片 3、论坛/社群菜单 4、新闻入口/菜单 5、Premium 区块 2、资料页字段 3、富消息顶栏 3、既有 `popup.body` 新增 5 个弹窗主体）；真实接入 `mediaEditor`/`pdfViewer`/`stories/viewer.tsx`/`call`/`groupCall`/`wallet/screens/main.tsx`/`mediaPeek`/`passcodeLockScreen`/`memberTagEditor`/`dialogFolderTags`/`chatTips`/`forumTab`/`news`/`premium`/`peerProfile`/`richMessageInput` 与 5 个弹窗文件，辅助桥 `p5dIntegrations.ts` + `P5dSlotHost.tsx`，默认全开委托原实现、禁用/出错回落原 UI、`show:false` 隐藏、新 slot 不向外部包开放权限；新增 `pluginP5d` 9 + `pluginP5dUI` 2 = 11 条测试（插件相关 21 文件 282/282 通过），全量 `tsc --noEmit` 0 error、`vite build` + bundle check 通过、`plugin-coverage.mjs --strict` 通过（73 行）、真实 Chromium E2E 通过（269 active/73 slots/P5d URL 过滤/0 page/console error）。详见 `docs/plugin-p5d-ui-remaining.md`。
+- **P5.5（总验收与收口，active 300 插件 / 78 UI slot）**：内置插件由 269 增至 **300**（`app-bridge` 1 + 领域服务 62 + 消息渲染器 7 + UI slot 插件 230）；新增 7 个内核缺口服务（`svc.langpack`/`svc.themes`/`svc.storage-indexeddb`/`svc.storage-cache`/`svc.storage-runtime`/`svc.worker-port`/`svc.telemetry`）与 9 个剩余领域服务（`svc.stories-viewer`/`svc.stories-albums`/`svc.stories-stealth`/`svc.group-calls`/`svc.rtmp`/`svc.premium`/`svc.stars-balance`/`svc.profiles`/`svc.boosts`），新增 5 个 keyed slot（`rtmp.action`/`wallet.header.button`/`foldersTabs.tab`/`stories.album.menu`/`chat.pinned.action`）与 15 个 UI 插件；**全蓝图覆盖表 300 行**（kernel 16 + domain 114 + UI 170；implemented 176 / merged 117 / dropped 7，`scripts/plugin-coverage.mjs --strict` 0 warning）；业务残留扫描 `docs/plugin-p5-shell-scan.md`（如实记录 `src/plugin` 外 59 万行宿主/业务代码与 345 处直接 `rootScope` import 差距）；外部 SDK/安全 `docs/plugin-p5-external-sdk.md`（78 slots 审计：仅 20 legacy/P3b 开放，P5 新 slot 58 个全部 `requiredPermissionForUISlot === null`，修复 `bubble.*` 过宽匹配，新增 `pluginP5eSecurity` 4 条回归）；最终性能报告 `docs/plugin-perf-report.md`；插件相关 24 个测试文件 **310/310** 通过、全量 `tsc --noEmit` 0 error、`vite build` + bundle check 通过（460 chunks）、真实 Chromium E2E 通过（300 active / 78 slots / 5 个 P5.5 slot / URL 禁用 / 0 page/console error）；CI 已更新。上线（Vercel 重新部署）由主 agent 执行。
 
-文档：`docs/plugin-architecture.md`（总蓝图与阶段状态）、`docs/plugin-p1-services.md`（P1 服务定义、依赖图、配置与验证记录）、`docs/plugin-p1.5-config-visibility.md`、`docs/plugin-p2a-ui-slots.md`、`docs/plugin-p2b-external-runtime.md`（P2b 外部运行时架构、manifest/SDK、权限模型、限额、示例、安全边界与验证结果）、`docs/plugin-p3a-domains.md`、`docs/plugin-p3b-ui-panels-plugin-center.md`、`docs/plugin-p4b-ecosystem.md`（P4b 持久化/UI 权限/静态索引/构建与 E2E 结果）、`docs/plugin-p5-plan.md`（P5 总计划/验收/剩余清单）、`docs/plugin-p5a-finer-plugins.md`（P5.1 交付清单与验证）、`docs/plugin-p5b-message-render.md`（P5.2 消息渲染管线全覆盖）、`docs/plugin-p5c-ui-areas.md`（P5.3 剩余 UI 大区域插件化）、`docs/plugin-p5d-ui-remaining.md`（P5.4 剩余 UI 区域插件化）、`docs/plugin-p5-coverage.md` + `docs/plugin-p5-coverage.json` + `scripts/plugin-coverage.mjs`（覆盖统计）。
+文档：`docs/plugin-architecture.md`（总蓝图与阶段状态）、`docs/plugin-p1-services.md`（P1 服务定义、依赖图、配置与验证记录）、`docs/plugin-p1.5-config-visibility.md`、`docs/plugin-p2a-ui-slots.md`、`docs/plugin-p2b-external-runtime.md`（P2b 外部运行时架构、manifest/SDK、权限模型、限额、示例、安全边界与验证结果）、`docs/plugin-p3a-domains.md`、`docs/plugin-p3b-ui-panels-plugin-center.md`、`docs/plugin-p4b-ecosystem.md`（P4b 持久化/UI 权限/静态索引/构建与 E2E 结果）、`docs/plugin-p5-plan.md`（P5 总计划/验收/剩余清单）、`docs/plugin-p5a-finer-plugins.md`（P5.1 交付清单与验证）、`docs/plugin-p5b-message-render.md`（P5.2 消息渲染管线全覆盖）、`docs/plugin-p5c-ui-areas.md`（P5.3 剩余 UI 大区域插件化）、`docs/plugin-p5d-ui-remaining.md`（P5.4 剩余 UI 区域插件化）、`docs/plugin-p5-coverage.md` + `docs/plugin-p5-coverage.json` + `scripts/plugin-coverage.mjs`（全蓝图 300 行覆盖统计与门禁）、`docs/plugin-p5-external-sdk.md`（External SDK v1、示例与 78 slot 权限审计/安全验收）、`docs/plugin-p5-shell-scan.md` + `docs/plugin-p5-shell-scan.json`（最小启动壳/业务残留与直接引用扫描）、`docs/plugin-perf-report.md`（最终构建/部署产物/运行时性能报告）。
 
 测试：
 ```bash
@@ -32,9 +33,14 @@ pnpm exec vitest run src/tests/pluginP5b.test.tsx src/tests/pluginP5bRenderers.t
   src/tests/pluginExternalSdk.test.ts src/tests/pluginExternalRuntime.test.tsx \
   src/tests/solidMessageText.test.tsx src/tests/solidMessageBody.test.tsx src/tests/bubbleImportedForward.test.ts \
   src/tests/pluginP5c.test.tsx src/tests/pluginP5cUI.test.tsx \
-  src/tests/pluginP5d.test.tsx src/tests/pluginP5dUI.test.tsx
+  src/tests/pluginP5d.test.tsx src/tests/pluginP5dUI.test.tsx \
+  src/tests/pluginP5e.test.ts src/tests/pluginP5eUI.test.tsx src/tests/pluginP5eSecurity.test.ts
 # 覆盖统计/校验（--json 供 CI）
-node scripts/plugin-coverage.mjs
+node scripts/plugin-coverage.mjs --strict
+# 启动壳/业务残留与直接引用扫描
+node scripts/plugin-shell-scan.mjs
+# 运行时性能基准（需先 vite build）
+node scripts/plugin-perf-bench.mjs
 # 真实构建 + Chromium E2E（需先 vite build，结果写入 docs/plugin-p4b-e2e-results.json）
 node scripts/plugin-e2e.mjs
 ```
@@ -59,10 +65,10 @@ Run `node build` to build the minimized production version of the app. Copy `pub
 
 ### Running in docker
 
-#### Developing: 
+#### Developing:
 * Install dependencies `docker-compose up tweb.dependencies`.
 * Run develop container `docker-compose up tweb.develop `.
-* Open http://localhost:8080/ in your browser. 
+* Open http://localhost:8080/ in your browser.
 
 #### Production:
 * Run `docker-compose up tweb.production -d` nginx image and container to serve the build

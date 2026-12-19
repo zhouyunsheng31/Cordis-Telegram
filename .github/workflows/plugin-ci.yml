@@ -67,10 +67,18 @@ jobs:
             src/tests/pluginP5c.test.tsx \
             src/tests/pluginP5cUI.test.tsx \
             src/tests/pluginP5d.test.tsx \
-            src/tests/pluginP5dUI.test.tsx
+            src/tests/pluginP5dUI.test.tsx \
+            src/tests/pluginP5e.test.ts \
+            src/tests/pluginP5eUI.test.tsx \
+            src/tests/pluginP5eSecurity.test.ts
 
-      - name: Coverage report and validation (P5.2 + P5.3 + P5.4 slices)
+      - name: Coverage report and validation (full P5 blueprint 300 rows)
         run: node scripts/plugin-coverage.mjs --strict
+
+      - name: Shell / business residual scan (gate: plugin boundary clean)
+        run: |
+          node scripts/plugin-shell-scan.mjs
+          node -e "const r=require('./docs/plugin-p5-shell-scan.json'); if(!r.directImports.pluginBoundaryOk) process.exit(1)"
 
       - name: Production build (vite)
         run: pnpm exec vite build

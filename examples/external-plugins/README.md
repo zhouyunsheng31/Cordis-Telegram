@@ -57,3 +57,9 @@ Boot-time loading is also possible via the host option
 `new TwebPluginHost({externalPlugins: [{package, grantedPermissions}]})`; the
 plugins still follow the same plan/config lifecycle (`?plugins=-org.example.word-count`
 can disable an installed plugin; URL parameters never grant permissions).
+
+
+## SDK v1 / P5.5 status
+
+- SDK v1 API/error/manifest contract is documented in `docs/plugin-p5-external-sdk.md` (alongside the new slot permission audit: P5.1–P5.5 slots are not opened to external packages; `requiredPermissionForUISlot` returns `null`).
+- Both examples (`word-count`, `message-card`) remain verified by `src/tests/pluginExternalSdk.test.ts`, `src/tests/pluginExternalRuntime.test.tsx`, `src/tests/pluginP5eSecurity.test.ts` and the real-browser `scripts/plugin-e2e.mjs`.

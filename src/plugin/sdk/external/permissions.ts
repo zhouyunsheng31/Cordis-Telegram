@@ -328,6 +328,16 @@ export function isKeyedExternalUISlot(slot: string): boolean {
  * external plugins can only contribute declarative schema/data (never host
  * components / native callbacks) to these slots.
  */
+const LEGACY_EXTERNAL_BUBBLE_SLOTS = new Set([
+  'bubble.time',
+  'bubble.edited',
+  'bubble.views',
+  'bubble.status',
+  'bubble.replies',
+  'bubble.parts',
+  'bubble.after'
+]);
+
 export function requiredPermissionForUISlot(slot: string): ExternalKnownPermission | null {
   if(slot === 'composer.toolbar' || slot === 'composer.toolbar.extra') return 'ui.slot:toolbar';
   if(slot === 'settings.page' || slot === 'sidebar.section' || slot === 'sidebar.section.extra' ||
@@ -337,7 +347,10 @@ export function requiredPermissionForUISlot(slot: string): ExternalKnownPermissi
   if(slot === 'sidebar.menu') return 'ui.slot:sidebar';
   if(slot === 'profile.actions') return 'ui.slot:profile';
   if(slot === 'popup.closeButton') return 'ui.slot:popup';
-  if(slot.startsWith('bubble.') || slot === 'theme.tokens') return 'ui.render:message';
+  // Legacy P2a bubble metadata slots keep the original render capability. New
+  // P5.1+ slots (including the P5.2 bubble.* parts) are NOT opened to external
+  // packages and stay default-deny (null).
+  if(LEGACY_EXTERNAL_BUBBLE_SLOTS.has(slot) || slot === 'theme.tokens') return 'ui.render:message';
   return null;
 }
 

@@ -25,6 +25,7 @@ import {P5A_UI_PLUGINS} from './p5a';
 import {P5B_UI_PLUGINS, BUBBLE_PART_HOST_PLUGINS, BUBBLE_PART_PLUGIN_IDS} from './p5b';
 import {P5C_UI_PLUGINS, P5C_UI_PLUGIN_IDS} from './p5c';
 import {P5D_UI_PLUGINS, P5D_UI_PLUGIN_IDS, P5D_SLOT_KEYS} from './p5d';
+import {P5E_UI_PLUGINS, P5E_UI_PLUGIN_IDS, P5E_SLOT_KEYS} from './p5e';
 
 export const UI_PLUGINS: BuiltinPlugin[] = [
   ...BUBBLE_UI_PLUGINS,
@@ -36,7 +37,8 @@ export const UI_PLUGINS: BuiltinPlugin[] = [
   ...P5A_UI_PLUGINS,
   ...P5B_UI_PLUGINS,
   ...P5C_UI_PLUGINS,
-  ...P5D_UI_PLUGINS
+  ...P5D_UI_PLUGINS,
+  ...P5E_UI_PLUGINS
 ];
 
 // * keep UI_PLUGINS in the stable id order exposed to plans/tests
@@ -83,6 +85,9 @@ export {
   P5D_UI_PLUGINS,
   P5D_UI_PLUGIN_IDS,
   P5D_SLOT_KEYS,
+  P5E_UI_PLUGINS,
+  P5E_UI_PLUGIN_IDS,
+  P5E_SLOT_KEYS,
   BUBBLE_PART_HOST_PLUGINS,
   BUBBLE_PART_PLUGIN_IDS
 };
