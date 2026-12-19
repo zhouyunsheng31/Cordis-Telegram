@@ -61,6 +61,9 @@ export type HtmlBlockCallbacks = {
   onDiagnostic: (diagnostic: HtmlBlockDiagnostic) => void;
   /** M2 adapter mode: confirmed submit is POSTed to /v1/actions (never sendText). */
   adapterSubmit?: (input: {blockId: string; data: any; json: string}) => boolean;
+  /** M2 contract: submit requires envelope block bridge.events to include "submit". */
+  getSubmitBlockedReason?: () => string | null;
+  onSubmitBlocked?: (reason: string) => void;
 };
 
 function safeJsValue(value: string): string {
@@ -453,6 +456,12 @@ export class HtmlBlockView {
   }
 
   private handleSubmit(data: any): void {
+    const blockedReason = this.callbacks.getSubmitBlockedReason?.();
+    if(blockedReason) {
+      this.callbacks.onSubmitBlocked?.(blockedReason);
+      this.setStatus(blockedReason);
+      return;
+    }
     let json: string;
     try {
       json = JSON.stringify(data === undefined ? null : data);

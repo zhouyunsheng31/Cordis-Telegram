@@ -447,23 +447,23 @@ describe('Intelligent UI M2 adapter/source/actions/SSE', () => {
 
     routeMode = 'sha';
     const badSha = await fetchVerifiedSource(adapter, htmlSrc.source, 'html', {cache: new Map()});
-    expect(badSha.ok).toBe(false);
-    if(!badSha.ok) expect(badSha.code).toBe('sha256_mismatch');
+    expect('code' in badSha).toBe(true);
+    expect('code' in badSha ? badSha.code : '').toBe('sha256_mismatch');
     routeMode = 'mime';
     const badMime = await fetchVerifiedSource(adapter, htmlSrc.source, 'html', {cache: new Map()});
-    expect(badMime.ok).toBe(false);
-    if(!badMime.ok) expect(badMime.code).toBe('mime_mismatch');
+    expect('code' in badMime).toBe(true);
+    expect('code' in badMime ? badMime.code : '').toBe('mime_mismatch');
     routeMode = 'redirect';
     const beforeRedirectCalls = calls.length;
     const redirect = await fetchVerifiedSource(adapter, htmlSrc.source, 'html', {cache: new Map()});
-    expect(redirect.ok).toBe(false);
-    if(!redirect.ok) expect(redirect.code).toBe('cross_origin_redirect');
+    expect('code' in redirect).toBe(true);
+    expect('code' in redirect ? redirect.code : '').toBe('cross_origin_redirect');
     expect(calls.length).toBe(beforeRedirectCalls + 1); // redirect target never fetched
     expect(calls[calls.length - 1].url).toBe(ADAPTER_BASE + canonical);
     routeMode = '401';
     const unauthorized = await fetchVerifiedSource(adapter, htmlSrc.source, 'html', {cache: new Map()});
-    expect(unauthorized.ok).toBe(false);
-    if(!unauthorized.ok) expect(unauthorized.code).toBe('http_error');
+    expect('code' in unauthorized).toBe(true);
+    expect('code' in unauthorized ? unauthorized.code : '').toBe('http_error');
     // Cross-origin absolute URL is rejected before any fetch.
     const crossSource = {...htmlSrc.source, url: `https://evil.example/v1/blocks/${htmlSrc.sha256}`};
     const before = calls.length;
@@ -669,7 +669,6 @@ describe('Intelligent UI M2 adapter/source/actions/SSE', () => {
     const surface = service.getSurface('configurator', '9089737807:9001#config');
     expect(surface.dataModel.name).toBe('保留的草稿');
     expect(surface.dirtyPaths.has('/name')).toBe(true);
-    expect(host.getRootScope?.() ?? true).toBeTruthy();
 
     // Manual banner refresh obtains binding; draft is preserved; submit now uses it.
     includeBot = true;
@@ -884,7 +883,7 @@ describe('Intelligent UI M2 adapter/source/actions/SSE', () => {
     const {scope} = await bootHost();
     const htmlText = '<!doctype html><html><body><div id="wave-m2">wave</div><script>window.twebSubmit&&0</script></body></html>';
     const htmlSrc = sourceFromText(htmlText, 'text/html; charset=utf-8');
-    const blocks = [mdBlock('intro', 'HTML 测试'), htmlSourceBlock('wave', htmlSrc.source, {summary: '波源摘要', fallback: '波源 fallback'})];
+    const blocks = [mdBlock('intro', 'HTML 测试'), htmlSourceBlock('wave', htmlSrc.source, {summary: '波源摘要', fallback: '波源 fallback', bridge: {events: ['resize', 'submit'], showSource: true}})];
     const envelope = m2Envelope(blocks);
     const {calls} = installFetchMock((call) => {
       if(call.method === 'GET' && call.url === `${ADAPTER_BASE}/v1/ui/${UI_ID}`) {
@@ -1136,6 +1135,40 @@ describe('Intelligent UI M2 adapter/source/actions/SSE', () => {
     expect(element.querySelector('[data-role="html-source-note"]')).toBeNull();
     expect(newBlobCalls).toBe(2);
     expect(calls.filter((call) => call.url.includes('/v1/blocks/')).length).toBe(3); // old once + new fail + new ok
+  });
+
+  test('M2 HTML block without bridge.events submit declaration never posts and shows hint; copy/resize stay local', async() => {
+    const {scope} = await bootHost();
+    const htmlText = '<!doctype html><html><body><div id="no-submit">local only</div></body></html>';
+    const htmlSrc = sourceFromText(htmlText, 'text/html; charset=utf-8');
+    const blocks = [mdBlock('intro', 'HTML 无 submit'), htmlSourceBlock('wave', htmlSrc.source, {summary: '无 submit', fallback: '无 submit fallback'})];
+    const envelope = m2Envelope(blocks);
+    const {calls} = installFetchMock((call) => {
+      if(call.method === 'GET' && call.url === `${ADAPTER_BASE}/v1/ui/${UI_ID}`) return jsonResponse(snapshotBody(UI_ID, 1, blocks, {}));
+      if(call.method === 'GET' && call.url === `${ADAPTER_BASE}/v1/blocks/${htmlSrc.sha256}`) return responseWithBytes(htmlSrc.bytes, 'text/html; charset=utf-8');
+      if(call.method === 'GET' && call.url.includes('/events')) return idleSseStream(call.init?.signal).response;
+      throw new Error(`unexpected ${call.method} ${call.url}`);
+    });
+    const {element} = await mountText(JSON.stringify(envelope));
+    await waitFor(() => !!element.querySelector('.iui-block[data-block-id="wave"] iframe'), 10000, 'no-submit html iframe');
+    const iframe = element.querySelector('.iui-block[data-block-id="wave"] iframe') as HTMLIFrameElement;
+    const srcdoc = iframe.getAttribute('srcdoc') ?? '';
+    const token = tokenFromSrcdoc(srcdoc);
+    const blockId = blockIdFromSrcdoc(srcdoc);
+    sendBridgeMessage(iframe, {channel: HTML_BRIDGE_CHANNEL, token, blockId, type: 'submit', data: {angle: 30}});
+    await waitFor(() => element.querySelector('[data-role="m2-action-status"]')?.getAttribute('data-state') === 'blocked', 4000, 'blocked status');
+    expect(element.querySelector('[data-role="html-submit-confirm"]')).toBeNull();
+    expect(calls.filter((call) => call.method === 'POST')).toHaveLength(0);
+    expect(element.querySelector('[data-role="m2-action-status"]')?.textContent).toContain('未声明 submit');
+    expect(element.querySelector('[data-role="html-status"]')?.textContent).toContain('未声明 submit');
+    // copy/resize/ready are local only and never POST.
+    sendBridgeMessage(iframe, {channel: HTML_BRIDGE_CHANNEL, token, blockId, type: 'copy', text: '本地复制'});
+    sendBridgeMessage(iframe, {channel: HTML_BRIDGE_CHANNEL, token, blockId, type: 'resize', height: 420});
+    sendBridgeMessage(iframe, {channel: HTML_BRIDGE_CHANNEL, token, blockId, type: 'ready'});
+    await new Promise((resolve) => setTimeout(resolve, 120));
+    expect(iframe.style.height).toBe('420px');
+    expect(calls.filter((call) => call.method === 'POST')).toHaveLength(0);
+    expect(scope.sent).toHaveLength(0);
   });
 
   test('legacy no-adapter envelope keeps M1-H behavior and sendText path; source-only without adapter degrades', async() => {

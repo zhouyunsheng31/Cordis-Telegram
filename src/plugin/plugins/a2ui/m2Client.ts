@@ -221,7 +221,7 @@ export async function postM2Action(
     timeoutMs: options.timeoutMs ?? ACTION_TIMEOUT_MS,
     fetchImpl: options.fetchImpl
   });
-  if(!fetched.ok) {
+  if('code' in fetched) {
     const retryable = fetched.code === 'network_error' || fetched.code === 'timeout';
     return {
       ok: false,
@@ -286,7 +286,7 @@ export async function getM2Snapshot(
     timeoutMs: options.timeoutMs ?? SNAPSHOT_TIMEOUT_MS,
     fetchImpl: options.fetchImpl
   });
-  if(!fetched.ok) {
+  if('code' in fetched) {
     return {
       ok: false,
       error: {

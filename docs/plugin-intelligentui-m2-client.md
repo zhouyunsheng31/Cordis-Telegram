@@ -9,7 +9,7 @@
 - **`source` 长块（M2）**：`html.source` / `a2ui.source` 严格 4 键 `{url,sha256,bytes,mime}`；`url` 只允许相对 `adapter.baseUrl` 的规范路径 `/v1/blocks/<sha256>` 或与 `baseUrl` 同源的绝对 URL（路径相同、无 query/hash/凭据）；sha256 64 位小写 hex、bytes 1..1 MiB、mime 严格（a2ui=`application/json`，html=`text/html` 或 `text/html;…`）；取回后校验响应 Content-Type、字节上限、精确 `bytes`、`crypto.subtle` SHA-256 与 mime，全部通过才渲染/执行；成功按 sha256 缓存（同一 renderer 共享，最多 24 项）。
 - **同源 cap / 跨源安全**：只有与 `adapter.baseUrl` 同源的 source/actions/snapshot/SSE 请求携带 `Authorization: Bearer <cap>`；永远不把 cap 放进 URL query；`redirect:'manual'`，同源重定向最多 3 跳仍只向同源发 cap，跨源重定向直接拒绝并记诊断（不跟随、不发 cap）；source URL 非同源在解析阶段直接降级。
 - **动作提交**：A2UI Button 事件动作与 HTML 确认层后的 `twebSubmit` 走 `POST <baseUrl>/v1/actions`；请求体严格 12 字段（顺序与契约一致）：`accountId,botId,conversationId,messageId,uiId,blockId,surfaceId,revision,submissionId,event,values,snapshot`；`Authorization: Bearer cap` + `Content-Type: application/json`；`submissionId` 复用 M1 `sub_<uuid>`（符合 `^sub_[A-Za-z0-9_-]{6,}$`）；`values`/`snapshot` 非对象时按 `{value:...}`/`{}` 防御包装；仅用户点击且确认后上传，本地 `host:"copy"` 不上传、不调用 POST。
-- **HTML 提交确认**：M2 HTML 块仍保持 M1-H 确认层：`twebSubmit(data)` 只弹确认层，取消不发任何请求；确认后才 POST（`event:"submit"`, `surfaceId:""`, `blockId` 为 HTML 块 id, `values=data`, `snapshot` 取消息内 A2UI 当前草稿/`{}`）。**适配器模式绝不回退 `actions.sendText` 或发送 `[A2UI:…]` / `[IntelligentUI:…]` 机器文本**（即使网络失败/401/409）。
+- **HTML 提交确认与 `bridge.events` 门禁**：M2 HTML 块仍保持 M1-H 确认层：`twebSubmit(data)` 只弹确认层，取消不发任何请求；确认后才 POST（`event:"submit"`, `surfaceId:""`, `blockId` 为 HTML 块 id, `values=data`, `snapshot` 取消息内 A2UI 当前草稿/`{}`）。**M2 契约要求该块 `envelope.blocks[].bridge.events` 必须显式包含 `"submit"`**：未声明时（包括无 bridge/仅 `["resize"]`）收到 submit 只显示提示「该 HTML 块未声明 submit 事件（仅本地交互，不会上传）」，不弹确认层也不 POST；`copy`/`resize`/`ready` 等本地类型永不上传；A2UI Button 事件名始终取当前 Button `action.event.name` 透传，不写死。**适配器模式绝不回退 `actions.sendText` 或发送 `[A2UI:…]` / `[IntelligentUI:…]` 机器文本**（即使网络失败/401/409）。
 - **ack / 错误 / 重试**：ACK 200 在块内显示摘要（`summary`）与状态 `[data-role="m2-action-status"][data-state=…]`；`duplicate:true` 标记 `duplicate` 并仍按提交确认清理；成功 ack 调用 `A2UISurface.acknowledgeSubmission` 清理**本次提交覆盖且提交后未再改动**的 dirty paths、写入 `lastSubmittedModel`（提交后新编辑保留 dirty，不丢草稿）。网络失败/超时/429/5xx（含 `wake_failed`/`submission_upstream`/`submission_in_progress`）显示可重试按钮，重试**复用完全相同的 12 字段 body 与 submissionId**；409 `stale_revision` 显示“不会自动重放旧提交”并自动 `GET /v1/ui/{uiId}` 刷新快照、保留本地草稿/冲突；400 `local_only_event` 不重试并提示本地动作不应上传；401 `unauthorized` 显示“界面连接已过期/失效”+ fallback 横幅并阻止后续提交（不退回聊天发送）；403/404/413/409 `idempotency_conflict` 等非重试错误只提示。
 - **`dataModels` 覆盖层 + 草稿合并**：`GET /v1/ui/{uiId}` 的 `ui.dataModels[blockId]` 与 SSE `updateBlocks.dataModels` 作为已提交 dataModel 基础，优先于 A2UI `createSurface.dataModel`；SSE `updateDataModel.ops` 增量应用到该覆盖层与对应 surface 的 base；本地未提交 dirty paths 始终叠加在 base 之上并保留输入焦点；若服务器改动了本地 dirty path，保留本地草稿并记录冲突（`surface.getConflicts()`，UI 仍显示本地值）。**提交 ack 只清确认范围内且当前值未变动的 dirty paths。**
 - **SSE**：`fetch` + `ReadableStream` + 手写 SSE 解析（不用 `EventSource`）：`GET /v1/ui/{uiId}/events?since=<revision>`，`Authorization: Bearer cap`、`Accept: text/event-stream`、`Last-Event-ID: <revision>`；处理 `event/id/data/retry`、多行 data、注释/keepalive、任意分片/CRLF/LF、未知事件忽略记诊断；断线按 1s→2s→…→30s（含抖动）退避重连并带最新 `since`/`Last-Event-ID`；`resync` 触发 `GET /v1/ui/{uiId}` 快照同步；`updateDataModel` 仅应用 `revision > 当前`（忽略旧/同 revision）到指定 `blockId/surfaceId`；`updateBlocks` v1 整组替换块 + `dataModels`，同 id/同 source 块复用 iframe/surface（保留焦点/草稿/动画），新/变更 source 先拉取校验再切换，失败保留旧版+fallback/错误提示；删除块销毁 iframe/surface 并中止其 source 拉取；消息卸载/替换/关闭时 `AbortController` 取消 SSE 与进行中的 source/snapshot/action 请求。
@@ -62,7 +62,7 @@
 
 ### 4.1 自动化测试（加入云 CI）
 
-`src/tests/pluginIntelligentUIM2.test.tsx`（**11 条**，jsdom 真实渲染链 `TwebPluginHost` + 300 内置插件 + `createSolidMessageText` → `PluginMessageMount` → `a2ui`；mocked fetch/router + ReadableStream SSE；已加入 `.github/workflows/plugin-ci.yml`）：
+`src/tests/pluginIntelligentUIM2.test.tsx`（**12 条**，jsdom 真实渲染链 `TwebPluginHost` + 300 内置插件 + `createSolidMessageText` → `PluginMessageMount` → `a2ui`；mocked fetch/router + ReadableStream SSE；已加入 `.github/workflows/plugin-ci.yml`）：
 
 1. adapter 解析/校验（https 默认 actions/sse、loopback http、缺失 cap、相对 baseUrl、http 非回环、跨源 actions/sse 拒绝、`sse:false`）+ M2 信封严格校验（id/version/revision/顶层 fallback/额外顶层键/每块 fallback/重复 id/17 块/超 4000 字符；legacy 兼容；M2 html 内联降级、html inline+source 降级、a2ui payload+source 降级、a2ui source 有效）+ 块级 A2UI payload shape（单层/单包装）。
 2. source 描述符严格校验（4 键、URL 根相对/同源绝对、路径/query/hash/凭据、sha 大小写、bytes 上限 1MiB、mime 限制）；同源 GET 带 Bearer cap；sha256/bytes/mime 校验；缓存命中不再 fetch；sha 不符/字节不符/响应 mime 不符/HTTP 401/跨源重定向拒绝（只请求 1 次、不跟随、不泄露 cap）；跨源绝对 source 请求前拒绝。
@@ -71,12 +71,13 @@
 5. ack 清理语义：提交后待 ack 期间修改字段 → ack 后仅清未再改动的字段，保留新编辑 dirty；`lastSubmittedModel` 为提交快照；同签名 in-flight 重复点击（超过 A2UI 800ms 去重窗）不产生第二次 POST。
 6. 网络失败重试：第一次 POST 拒绝 → error 状态+重试按钮；重试后第二次 POST 的 body（含 submissionId/revision/values/snapshot）与第一次**逐字节相同**；duplicate ack 显示摘要并清 dirty、`data-state=duplicate`、无 sendText。
 7. 409 stale：状态 stale + “不会自动重放旧提交”；自动第二次 GET snapshot（rev2）应用；本地草稿保留、base 更新、`getConflicts()` 含冲突 path；POST 仍 1 次；400 local_only_event 无重试按钮；401 unauthorized → expired banner + fallback + 阻止后续提交，无 sendText。
-8. M2 HTML source 块：真实 iframe 渲染；确认层取消不发 POST；确认后 POST 12 字段（`event:"submit"`, `surfaceId:""`, `blockId:"wave"`, `values:{angle:45}`, `snapshot:{}`），显示 ack 摘要，无 sendText。
+8. M2 HTML source 块（`bridge.events:["resize","submit"]`）：真实 iframe 渲染；确认层取消不发 POST；确认后 POST 12 字段（`event:"submit"`, `surfaceId:""`, `blockId:"wave"`, `values:{angle:45}`, `snapshot:{}`），显示 ack 摘要，无 sendText。
 9. SSE 综合：真实 ReadableStream 推送 `updateDataModel` rev2（ops 改 cpu/name）→ surface base 更新、本地 dirty 草稿保留、冲突记录、焦点保持；`updateBlocks` rev3（改 markdown/新增块/同 source）→ iframe/surface 节点复用，`dataModels` 覆盖层更新、无重复 source 拉取；旧 rev2/未知事件忽略且有诊断；`resync` 触发 GET snapshot rev12 全量同步并保留草稿；关流后按退避重连（URL `since=12`、`Last-Event-ID:12`、Bearer），重连后 rev13 应用；dispose abort SSE signal。
 10. SSE `updateBlocks` 新 source 失败（503）→ 保留旧 iframe + 新 fallback + 错误提示 `保留上一版`；同 source 新 revision 成功 → 校验后替换 iframe 并移除错误；旧 source 不再重拉。
-11. legacy 无 adapter envelope：A2UI 按钮仍 `actions.sendText`（`[A2UI:legacy-s] legacy_submit {"ok":true}`）；source-only 无 adapter 降级错误+fallback 无 iframe。
+11. M2 HTML 无 `bridge.events` 未声明 submit：收到 submit 只显示提示/状态 `blocked`，不弹确认层、不 POST；`copy`/`resize`/`ready` 全部本地处理不触发 POST；scope.sent 为空。
+12. legacy 无 adapter envelope：A2UI 按钮仍 `actions.sendText`（`[A2UI:legacy-s] legacy_submit {"ok":true}`）；source-only 无 adapter 降级错误+fallback 无 iframe。
 
-**本地定向运行**：`pluginIntelligentUIM2.test.tsx` **11/11 通过**；`pluginIntelligentUIM2Adapter.test.tsx` **1/1 通过**；现有 `pluginIntelligentUIM0/1/1H` 回归保持通过（见交付汇报最终数字）。
+**本地定向运行**：`pluginIntelligentUIM2.test.tsx` **12/12 通过**；`pluginIntelligentUIM2Adapter.test.tsx` **1/1 通过**；现有 `pluginIntelligentUIM0/1/1H` 回归保持通过（见交付汇报最终数字）。
 
 ### 4.2 真实 adapter dry-run 跨端联调（本机实测）
 

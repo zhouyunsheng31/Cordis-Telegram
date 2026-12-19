@@ -459,11 +459,12 @@ export async function fetchVerifiedSource(
     timeoutMs: options.timeoutMs ?? M2_SOURCE_TIMEOUT_MS,
     fetchImpl: options.fetchImpl
   });
-  if(!fetched.ok) {
-    const code: SourceFailureCode = fetched.code === 'cross_origin_redirect' ? 'cross_origin_redirect'
-      : fetched.code === 'timeout' ? 'timeout'
-        : fetched.code === 'aborted' ? 'aborted'
-          : fetched.code === 'unsupported_url' ? 'unsupported_url'
+  if('code' in fetched) {
+    const underlying = fetched.code;
+    const code: SourceFailureCode = underlying === 'cross_origin_redirect' ? 'cross_origin_redirect'
+      : underlying === 'timeout' ? 'timeout'
+        : underlying === 'aborted' ? 'aborted'
+          : underlying === 'unsupported_url' ? 'unsupported_url'
             : 'network_error';
     return {ok: false, code, message: fetched.message, status: fetched.status};
   }
@@ -480,7 +481,7 @@ export async function fetchVerifiedSource(
     }
   }
   const read = await readResponseBytesCapped(response, descriptor.bytes, M2_MAX_SOURCE_BYTES);
-  if(!read.ok) return read;
+  if('code' in read) return read;
   const {bytes} = read;
   if(bytes.byteLength > M2_MAX_SOURCE_BYTES) {
     return {ok: false, code: 'too_large', message: `source 字节数超过上限（${bytes.byteLength} > ${M2_MAX_SOURCE_BYTES}）`};

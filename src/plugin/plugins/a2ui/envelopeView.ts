@@ -545,13 +545,13 @@ export class EnvelopeController {
       }
       let snapshot = await this.fetchSnapshotOnce(adapter);
       if(this.disposed) return;
-      if(snapshot.ok && !snapshot.hasBotMessageId) {
+      if(!('error' in snapshot) && !snapshot.hasBotMessageId) {
         this.recordDiagnostic({kind: 'm2-snapshot', message: '首次快照缺少根级 botMessageId，重新刷新一次'});
         const retry = await this.fetchSnapshotOnce(adapter);
         if(this.disposed) return;
-        if(retry.ok) snapshot = retry;
+        if(!('error' in retry)) snapshot = retry;
       }
-      if(!snapshot.ok) {
+      if('error' in snapshot) {
         this.handleM2Failure(snapshot.error, 'snapshot-bootstrap');
         this.bootstrapState = 'failed';
         return;
@@ -628,7 +628,7 @@ export class EnvelopeController {
     this.connectionState = 'ok';
     const snapshot = await this.fetchSnapshotOnce(adapter);
     if(this.disposed) return false;
-    if(!snapshot.ok) {
+    if('error' in snapshot) {
       if(reason === 'message-edit' || reason === 'hash-conflict') {
         this.recordDiagnostic({kind: 'm2-snapshot', message: `快照同步失败(${reason})：${snapshot.error.message}`});
       } else {
@@ -638,7 +638,7 @@ export class EnvelopeController {
     }
     this.applyBotMessageIdFromSnapshot(snapshot);
     const applied = this.applySnapshotUi(snapshot.ui, snapshot.raw);
-    if(this.connectionState !== 'expired') {
+    if(this.getConnectionState() !== 'expired') {
       if(!this.sseClient && this.sseAdapterKey !== (this.envelope.adapter?.key ?? '')) this.startSse();
     }
     if(applied) {
@@ -651,14 +651,14 @@ export class EnvelopeController {
     if(this.disposed || !this.envelope.adapter) return;
     const snapshot = await this.fetchSnapshotOnce(this.envelope.adapter);
     if(this.disposed) return;
-    if(!snapshot.ok) {
+    if('error' in snapshot) {
       this.handleM2Failure(snapshot.error, 'snapshot-retry');
       return;
     }
     this.connectionState = 'ok';
     this.applyBotMessageIdFromSnapshot(snapshot);
     this.applySnapshotUi(snapshot.ui, snapshot.raw);
-    if(this.connectionState !== 'expired' && !this.sseClient) this.startSse();
+    if(this.getConnectionState() !== 'expired' && !this.sseClient) this.startSse();
   }
 
   private handleM2Failure(error: M2ErrorInfo, context: string): void {
@@ -839,6 +839,14 @@ export class EnvelopeController {
 
   handleHtmlAdapterSubmit(blockId: string, data: any): boolean {
     if(!this.envelope.m2) return false;
+    const block = this.envelope.blocks.find((entry) => entry.id === blockId);
+    if(block && block.kind === 'html') {
+      const events = block.bridge?.events;
+      if(!Array.isArray(events) || !events.includes('submit')) {
+        this.setBlockStatus(blockId, {state: 'blocked', text: '该 HTML 块未声明 submit 事件（仅本地交互，不会上传）'});
+        return true;
+      }
+    }
     const values = isPlainObject(data) ? data : (data === undefined || data === null ? {} : {value: data});
     const submissionId = createSubmissionId();
     const snapshot = this.snapshotForBlock(blockId);
@@ -968,7 +976,7 @@ export class EnvelopeController {
       fetchImpl: this.options.fetchImpl
     });
     if(this.disposed) return;
-    if(result.ok) {
+    if('ack' in result) {
       const ack = result.ack;
       const summary = typeof ack.summary === 'string' && ack.summary ? ack.summary :
         (ack.duplicate ? '已处理（重复提交）' : ack.status === 'done' ? '已完成' : '已收到');
@@ -1053,7 +1061,7 @@ export class EnvelopeController {
     }
   }
 
-  private setBlockStatus(blockId: string, opts: {state: string; text: string; retry?: () => void; resync?: () => void; attrs?: Record<string, string>}): void {
+  setBlockStatus(blockId: string, opts: {state: string; text: string; retry?: () => void; resync?: () => void; attrs?: Record<string, string>}): void {
     if(this.disposed) return;
     const entry = this.entries.get(blockId);
     if(!entry) return;
@@ -1287,6 +1295,17 @@ class HtmlEntry implements BlockEntry {
         if(!controller.isM2()) return false;
         controller.handleHtmlAdapterSubmit(input.blockId, input.data);
         return true;
+      },
+      getSubmitBlockedReason: () => {
+        if(!controller.isM2()) return null;
+        const events = this.currentBlock.bridge?.events;
+        if(!Array.isArray(events) || !events.includes('submit')) {
+          return '该 HTML 块未声明 submit 事件（仅本地交互，不会上传）';
+        }
+        return null;
+      },
+      onSubmitBlocked: (reason: string) => {
+        controller.setBlockStatus(this.currentBlock.id, {state: 'blocked', text: reason});
       }
     };
   }
@@ -1411,7 +1430,7 @@ class HtmlEntry implements BlockEntry {
     });
     if(this.disposed || generation !== this.generation) return;
     this.pendingSha = null;
-    if(!result.ok) {
+    if('code' in result) {
       if(result.code === 'aborted') return;
       this.controller.recordDiagnostic({kind: 'm2-source', blockId: block.id, message: `HTML 源加载失败：${result.code} ${result.message}`});
       if(this.view && this.resolvedHtml !== null) {
@@ -1753,7 +1772,7 @@ class A2uiEntry implements BlockEntry {
   private async loadSource(block: EnvelopeA2uiBlock, wrapped: any, renderContext: MessageRenderContext, sha: string, abort: AbortController, generation: number): Promise<string | null> {
     await this.controller.waitForBootstrap();
     if(this.disposed || generation !== this.generation) return null;
-    const fail = (message: string, code = 'm2-source') => {
+    const fail = (message: string, code = 'm2-source'): null => {
       this.pendingSourceSha = null;
       this.controller.recordDiagnostic({kind: code, blockId: block.id, message});
       if(this.surface) {
@@ -1777,7 +1796,7 @@ class A2uiEntry implements BlockEntry {
       timeoutMs: this.controller.getFetchTimeoutMs()
     });
     if(this.disposed || generation !== this.generation) return null;
-    if(!result.ok) {
+    if('code' in result) {
       if(result.code === 'aborted') return null;
       return fail(`${result.code} ${result.message}`);
     }

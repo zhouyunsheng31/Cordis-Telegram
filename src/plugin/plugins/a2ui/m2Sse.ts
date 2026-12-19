@@ -246,7 +246,7 @@ export class M2SseClient {
       this.abortController = controller;
       const fetched = await this.fetchStream(adapter, url, controller.signal);
       if(this.stopped) return;
-      if(!fetched.ok) {
+      if('error' in fetched) {
         const error = fetched.error;
         if(error.code === 'aborted') return;
         this.options.onError?.(error);
