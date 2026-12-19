@@ -13,7 +13,7 @@ import {TwebPluginHost} from '@/plugin/host';
 import {BUILTIN_PLUGINS} from '@/plugin/plugins';
 import {resetPluginRuntime, setActivePluginHost} from '@/plugin/runtime';
 import {ENVELOPE_LIMITS, TRUSTED_HTML_BOT_IDS, classifyHtmlTrust, htmlBlockContentKey, parseIntelligentEnvelope} from '@/plugin/plugins/a2ui/envelope';
-import {HTML_BRIDGE_CHANNEL, HTML_SANDBOX_CSP, buildSandboxSrcdoc} from '@/plugin/plugins/a2ui/htmlBlock';
+import {HTML_BRIDGE_CHANNEL, HTML_SANDBOX_CSP, HOST_DARK_LUMINANCE, buildSandboxSrcdoc, hostColorScheme, htmlDeclaresColorScheme, parseComputedColorLuminance} from '@/plugin/plugins/a2ui/htmlBlock';
 import {getEnvelopeDiagnostics} from '@/plugin/plugins/a2ui/envelopeView';
 import {evaluateExpression, parseExpression} from '@/plugin/plugins/a2ui/expr';
 import {resetSurfaceStateMemoryForTests} from '@/plugin/plugins/a2ui/stateStore';
@@ -840,8 +840,27 @@ describe('Intelligent UI mixed envelope + HTML sandbox', () => {
     expect(html).toContain('color:light-dark(#fff,#111)');
     expect(html).not.toContain('float:');
     expect(html).toContain('touch-action:none');
+    // Declared color-scheme documents follow the injected host theme (M3
+    // trig fixture keeps dark-bg/light-text on dark hosts); undeclared
+    // documents get NO forced scheme and instead the bridge-side
+    // default-readable background fallback.
     expect(buildSandboxSrcdoc('<html><head></head><body>x</body></html>', 'tok2', 'b2', 'dark')).toContain('colorScheme="dark"');
     expect(buildSandboxSrcdoc('<html><head></head><body>x</body></html>', 'tok2', 'b2', 'light')).toContain('colorScheme="light"');
+    // The trig fixture HTML itself declares a color scheme, so appendFrame
+    // would keep injecting the host theme for it.
+    expect(htmlDeclaresColorScheme(html)).toBe(true);
+    // No host theme + default-readable flag: no colorScheme injection, but
+    // the transparent-background fallback is present and keyed on the text
+    // color (light text -> #111 canvas, dark text -> #fff canvas).
+    const undeclaredDoc = buildSandboxSrcdoc('<html><head></head><body>x</body></html>', 'tok2', 'b2', undefined, true);
+    expect(undeclaredDoc).not.toContain('colorScheme=');
+    expect(undeclaredDoc).toContain('twebApplyDefaultReadable');
+    expect(undeclaredDoc).toContain("twebColorLum(tc)>0.5?'#111111':'#ffffff'");
+    expect(undeclaredDoc).toContain('DOMContentLoaded');
+    // With a host theme AND the default-readable flag the bridge carries
+    // both paths (the flag is only ever set for undeclared docs in
+    // appendFrame, but the builder must not drop it).
+    expect(buildSandboxSrcdoc('<html><head></head><body>x</body></html>', 'tok2', 'b2', 'dark', false)).not.toContain('twebApplyDefaultReadable');
     expect(blocks[1].querySelector('[data-role="html-fallback"]')?.textContent).toContain('单位圆交互演示');
     expect(host.getService<any>('a2ui').parseEnvelope(raw)?.blocks.length).toBe(3);
     // buildSandboxSrcdoc handles headless fragments and preserves model scripts.
@@ -851,6 +870,58 @@ describe('Intelligent UI mixed envelope + HTML sandbox', () => {
     expect(fragmentDoc).toContain('tok');
     expect(htmlBlockContentKey(htmlBlockParsed as any, {trusted: true, reason: 'trusted-bot', label: ''})).toContain('<!doctype html>');
     expect(htmlBlockContentKey(htmlBlockParsed as any, {trusted: true, reason: 'trusted-bot', label: ''})).toContain('trusted-bot');
+  });
+});
+
+describe('Intelligent UI sandbox default readable colors (undeclared color-scheme documents)', () => {
+  test('htmlDeclaresColorScheme detects meta color-scheme, color-scheme: declarations and light-dark()', () => {
+    expect(htmlDeclaresColorScheme('<!doctype html><html><head><meta name="color-scheme" content="dark"></head><body>x</body></html>')).toBe(true);
+    expect(htmlDeclaresColorScheme('<html><head><meta content="light dark" name="color-scheme"></head><body>x</body></html>')).toBe(true);
+    expect(htmlDeclaresColorScheme('<style>:root{color-scheme:light dark;}</style><div>x</div>')).toBe(true);
+    expect(htmlDeclaresColorScheme('<div style="color-scheme: dark">x</div>')).toBe(true);
+    expect(htmlDeclaresColorScheme('<style>.c{color:light-dark(#fff,#111)}</style>')).toBe(true);
+    expect(htmlDeclaresColorScheme('<style>.c{background:#eee}</style><h3>单位圆</h3>')).toBe(false);
+    expect(htmlDeclaresColorScheme('<div id="nt">no scheme at all</div>')).toBe(false);
+    expect(htmlDeclaresColorScheme('')).toBe(false);
+  });
+
+  test('parseComputedColorLuminance parses rgb/rgba and rejects transparent/unparseable', () => {
+    expect(parseComputedColorLuminance('rgb(255, 255, 255)')).toBeCloseTo(1, 5);
+    expect(parseComputedColorLuminance('rgb(0, 0, 0)')).toBeCloseTo(0, 5);
+    expect(parseComputedColorLuminance('rgb(11, 18, 32)')).toBeLessThan(HOST_DARK_LUMINANCE);
+    expect(parseComputedColorLuminance('rgb(238, 238, 238)')).toBeGreaterThan(HOST_DARK_LUMINANCE);
+    expect(parseComputedColorLuminance('rgba(0, 0, 0, 0)')).toBeUndefined();
+    expect(parseComputedColorLuminance('rgba(255, 255, 255, 0.03)')).toBeUndefined();
+    expect(parseComputedColorLuminance('rgba(255, 255, 255, 0.5)')).toBeCloseTo(1, 5);
+    expect(parseComputedColorLuminance('transparent')).toBeUndefined();
+    expect(parseComputedColorLuminance('')).toBeUndefined();
+  });
+
+  test('hostColorScheme: meta > night > computed background luminance > undefined', () => {
+    // jsdom's document: no meta, no night class, transparent default body.
+    expect(hostColorScheme(document)).toBeUndefined();
+
+    const meta = document.createElement('meta');
+    meta.setAttribute('name', 'color-scheme');
+    meta.setAttribute('content', 'dark');
+    document.head.appendChild(meta);
+    expect(hostColorScheme(document)).toBe('dark');
+    meta.setAttribute('content', 'light');
+    expect(hostColorScheme(document)).toBe('light');
+    meta.remove();
+
+    document.documentElement.classList.add('night');
+    expect(hostColorScheme(document)).toBe('dark');
+    document.documentElement.classList.remove('night');
+
+    // Luminance fallback: a dark harness host that only paints a background.
+    document.body.style.backgroundColor = 'rgb(11, 18, 32)';
+    expect(hostColorScheme(document)).toBe('dark');
+    document.body.style.backgroundColor = 'rgb(255, 255, 255)';
+    expect(hostColorScheme(document)).toBe('light');
+    document.body.style.backgroundColor = 'rgba(0, 0, 0, 0)';
+    expect(hostColorScheme(document)).toBeUndefined();
+    document.body.style.backgroundColor = '';
   });
 });
 

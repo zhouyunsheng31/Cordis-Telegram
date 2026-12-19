@@ -75,11 +75,107 @@ function safeJsValue(value: string): string {
     .replace(/\u2029/g, '\\u2029');
 }
 
+/**
+ * Does the model HTML declare a color scheme of its own?
+ *
+ * Static, conservative scan of the raw HTML: a `<meta name="color-scheme">`
+ * tag, a `color-scheme:` declaration (in a `<style>` block or inline style)
+ * or a `light-dark(` usage all count as a declaration. A false positive (the
+ * text appears in a script string) only keeps the pre-fix behaviour: the
+ * host theme is injected and the document follows it. A document that truly
+ * declares a scheme must follow the host theme so M3-style fixtures keep
+ * dark-bg/light-text on dark hosts; a document without any declaration must
+ * NOT get a forced scheme (forcing dark would turn default text white and
+ * make light cards such as q1's `.c{background:#eee}` unreadable) and instead
+ * gets the default-readable background fallback (see buildBridgeScript).
+ */
+export function htmlDeclaresColorScheme(html: string): boolean {
+  const source = String(html ?? '');
+  if(/<meta\b[^>]*\bname\s*=\s*["']?\s*color-scheme/i.test(source)) return true;
+  if(/color-scheme\s*:/i.test(source)) return true;
+  if(/light-dark\s*\(/i.test(source)) return true;
+  return false;
+}
+
+/**
+ * Parse `rgb(r,g,b[,a])` from a computed color string and return its WCAG
+ * relative luminance; `undefined` when unparseable or effectively transparent
+ * (alpha <= 0.05). Used by the host-side luminance fallback below.
+ */
+export function parseComputedColorLuminance(value: string): number | undefined {
+  const match = /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)$/i.exec(String(value ?? '').trim());
+  if(!match) return undefined;
+  const alpha = match[4] === undefined ? 1 : parseFloat(match[4]);
+  if(!Number.isFinite(alpha) || alpha <= 0.05) return undefined;
+  const linear = (channel: number) => {
+    const v = channel / 255;
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * linear(parseFloat(match[1])) + 0.7152 * linear(parseFloat(match[2])) + 0.0722 * linear(parseFloat(match[3]));
+}
+
+/** Luminance at or below this counts the host as dark when nothing else declares a theme. */
+export const HOST_DARK_LUMINANCE = 0.45;
+
+/**
+ * Sandbox-side fallback that makes documents WITHOUT any color-scheme
+ * declaration readable on every host theme.
+ *
+ * Such documents are never given a forced `color-scheme` (they keep the UA
+ * default light rendering, so explicitly styled light cards keep dark text).
+ * When the model left BOTH `html` and `body` backgrounds effectively
+ * transparent, the document would otherwise show the host theme through the
+ * transparent iframe: default black text on a dark host is unreadable
+ * (q1 measured 1.12:1). We therefore pick a background from the document's
+ * own text color: dark text gets a light `#ffffff` canvas, light text gets a
+ * dark `#111111` canvas. We never touch text colors and we bail out as soon
+ * as the model declared any effective background, so explicit model styling
+ * (e.g. q1's `.c{background:#eee}` cards) is never overridden.
+ *
+ * Runs after DOM ready and again at `load` so late-applied styles are seen;
+ * later model changes (e.g. a script that paints a background) simply paint
+ * over this default.
+ */
+function defaultReadableScript(): string {
+  return `
+function twebParseColor(v){
+  var m=/^rgba?\\(\\s*([\\d.]+)\\s*,\\s*([\\d.]+)\\s*,\\s*([\\d.]+)\\s*(?:,\\s*([\\d.]+)\\s*)?\\)$/i.exec(String(v==null?'':v).trim());
+  if(!m)return null;
+  var a=m[4]===undefined?1:parseFloat(m[4]);
+  if(isNaN(a)||a<=0.05)return null;
+  return {r:+m[1],g:+m[2],b:+m[3],a:a};
+}
+function twebColorLum(c){
+  function lin(v){v=v/255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);}
+  return 0.2126*lin(c.r)+0.7152*lin(c.g)+0.0722*lin(c.b);
+}
+function twebApplyDefaultReadable(){
+  try{
+    var html=document.documentElement,body=document.body;
+    if(!html||!body)return;
+    var hb=twebParseColor(getComputedStyle(html).backgroundColor);
+    var bb=twebParseColor(getComputedStyle(body).backgroundColor);
+    if(!hb||!bb)return;
+    var tc=twebParseColor(getComputedStyle(body).color)||{r:0,g:0,b:0,a:1};
+    var bg=twebColorLum(tc)>0.5?'#111111':'#ffffff';
+    html.style.backgroundColor=bg;
+    body.style.backgroundColor=bg;
+  }catch(e){}
+}
+(function(){
+  if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',twebApplyDefaultReadable);}
+  else{twebApplyDefaultReadable();}
+  window.addEventListener('load',twebApplyDefaultReadable);
+})();
+`;
+}
+
 /** Minimal host bridge injected before model scripts in srcdoc. */
-export function buildBridgeScript(token: string, blockId: string, hostTheme?: 'dark' | 'light'): string {
+export function buildBridgeScript(token: string, blockId: string, hostTheme?: 'dark' | 'light', applyDefaultReadable?: boolean): string {
   return `(function(){
 var CHANNEL=${safeJsValue(HTML_BRIDGE_CHANNEL)},TOKEN=${safeJsValue(token)},BLOCK_ID=${safeJsValue(blockId)};
 ${hostTheme ? `document.documentElement.style.colorScheme=${safeJsValue(hostTheme)};` : ''}
+${applyDefaultReadable ? defaultReadableScript() : ''}
 var lastH=-1;
 function send(type,extra){
   try{
@@ -109,19 +205,49 @@ measure();
 })();`;
 }
 
-function hostColorScheme(): 'dark' | 'light' | undefined {
+/**
+ * Effective host theme for the sandbox injection, in priority order:
+ *
+ * 1. explicit `<meta name="color-scheme">` on the host page (dark/light);
+ * 2. tweb's dark-theme marker `html.night`;
+ * 3. fallback: WCAG relative luminance of the host's computed
+ *    `body`/`html` background-color — a dark canvas (<= HOST_DARK_LUMINANCE)
+ *    counts as dark, a light one as light, transparent/unparseable hosts
+ *    return `undefined` (no injection). This makes test harnesses that only
+ *    paint a dark background (no meta/night class) still get a dark host
+ *    theme, without touching the document itself.
+ *
+ * Only consulted for HTML that declares a color scheme of its own (see
+ * htmlDeclaresColorScheme); undeclared documents never get a forced scheme.
+ */
+export function hostColorScheme(root: Document = document): 'dark' | 'light' | undefined {
   try {
-    const meta = document.head?.querySelector?.('meta[name="color-scheme"]')?.getAttribute?.('content');
+    const meta = root.head?.querySelector?.('meta[name="color-scheme"]')?.getAttribute?.('content');
     if(meta === 'dark' || meta === 'light') return meta;
-    if(document.documentElement?.classList?.contains('night')) return 'dark';
+    if(root.documentElement?.classList?.contains('night')) return 'dark';
+    for(const element of [root.body, root.documentElement]) {
+      if(!element) continue;
+      const background = root.defaultView?.getComputedStyle?.(element)?.backgroundColor ?? '';
+      const luminance = parseComputedColorLuminance(background);
+      if(luminance !== undefined) return luminance < HOST_DARK_LUMINANCE ? 'dark' : 'light';
+    }
   } catch {}
   return undefined;
 }
 
-/** Inject forced CSP meta + bridge script at the start of the document head. */
-export function buildSandboxSrcdoc(html: string, token: string, blockId: string, hostTheme?: 'dark' | 'light'): string {
+/**
+ * Inject forced CSP meta + bridge script at the start of the document head.
+ *
+ * `hostTheme` is only injected when the caller decided the document declares
+ * a color scheme (see appendFrame): the bridge then forces
+ * `color-scheme: <hostTheme>` on the root so light-dark()/scheme-aware
+ * documents follow the host. `applyDefaultReadable` (undeclared documents)
+ * enables the bridge-side transparent-background fallback instead; it never
+ * overrides model-declared backgrounds or text colors.
+ */
+export function buildSandboxSrcdoc(html: string, token: string, blockId: string, hostTheme?: 'dark' | 'light', applyDefaultReadable?: boolean): string {
   const source = String(html ?? '');
-  const inject = `<meta http-equiv="Content-Security-Policy" content="${HTML_SANDBOX_CSP}"><script>${buildBridgeScript(token, blockId, hostTheme)}</script>`;
+  const inject = `<meta http-equiv="Content-Security-Policy" content="${HTML_SANDBOX_CSP}"><script>${buildBridgeScript(token, blockId, hostTheme, applyDefaultReadable)}</script>`;
   const headOpen = /<head\b[^>]*>/i.exec(source);
   if(headOpen && headOpen.index !== undefined) {
     const at = headOpen.index + headOpen[0].length;
@@ -276,6 +402,19 @@ export class HtmlBlockView {
     ].join('\u0000');
   }
 
+  /**
+   * Build the srcdoc for this block. Documents that declare a color scheme of
+   * their own follow the host theme (hostColorScheme, e.g. M3 fixtures keep
+   * dark-bg/light-text on dark hosts); undeclared documents keep the default
+   * light scheme and get the bridge-side default-readable background fallback
+   * instead (never overriding model-declared backgrounds/colors).
+   */
+  private buildSrcdoc(block: EnvelopeHtmlBlock): string {
+    const declares = htmlDeclaresColorScheme(block.html);
+    const theme = declares ? hostColorScheme() : undefined;
+    return buildSandboxSrcdoc(block.html, this.token, block.id, theme, !declares);
+  }
+
   private clearBridge(): void {
     if(this.messageListener) {
       window.removeEventListener('message', this.messageListener);
@@ -390,7 +529,7 @@ export class HtmlBlockView {
     iframe.style.border = '0';
     iframe.style.display = 'block';
     iframe.style.height = `${block.height}px`;
-    iframe.setAttribute('srcdoc', buildSandboxSrcdoc(block.html, token, block.id, hostColorScheme()));
+    iframe.setAttribute('srcdoc', this.buildSrcdoc(block));
     this.iframe = iframe;
     this.node.dataset.htmlState = 'running';
 
