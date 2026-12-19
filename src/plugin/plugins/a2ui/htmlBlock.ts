@@ -59,6 +59,8 @@ export type HtmlBlockCallbacks = {
   getMessageId: () => string;
   emitAction: (payload: Record<string, any>, renderContext: any) => void;
   onDiagnostic: (diagnostic: HtmlBlockDiagnostic) => void;
+  /** M2 adapter mode: confirmed submit is POSTed to /v1/actions (never sendText). */
+  adapterSubmit?: (input: {blockId: string; data: any; json: string}) => boolean;
 };
 
 function safeJsValue(value: string): string {
@@ -182,6 +184,8 @@ export class HtmlBlockView {
   private pendingSubmit: {data: any; json: string; text: string} | null = null;
   private confirmEl: HTMLElement | null = null;
   private statusEl: HTMLElement | null = null;
+  private titleEl: HTMLElement | null = null;
+  private fallbackEl: HTMLElement | null = null;
   private statusTimer: any;
   private disposed = false;
 
@@ -198,9 +202,39 @@ export class HtmlBlockView {
   update(block: EnvelopeHtmlBlock, trust: EnvelopeTrust): boolean {
     if(this.disposed) return false;
     const nextKey = this.computeKey(block, trust);
-    if(nextKey === this.key) return false;
+    if(nextKey === this.key) {
+      this.updateMeta(block, trust);
+      return false;
+    }
     this.rebuild(block, trust);
     return true;
+  }
+
+  private updateMeta(block: EnvelopeHtmlBlock, trust: EnvelopeTrust): void {
+    this.block = block;
+    this.trust = trust;
+    this.node.dataset.htmlTrust = trust.reason;
+    if(block.title) {
+      if(!this.titleEl) {
+        this.titleEl = el('div', 'iui-html-block__title');
+        this.titleEl.dataset.role = 'html-title';
+        this.node.insertBefore(this.titleEl, this.node.firstChild);
+      }
+      this.titleEl.textContent = block.title;
+      this.titleEl.style.display = '';
+    } else if(this.titleEl) {
+      this.titleEl.style.display = 'none';
+    }
+    if(block.fallback) {
+      if(!this.fallbackEl) {
+        this.fallbackEl = this.buildFallback(block.fallback);
+        this.node.appendChild(this.fallbackEl);
+      }
+      this.fallbackEl.textContent = block.fallback;
+      this.fallbackEl.style.display = '';
+    } else if(this.fallbackEl) {
+      this.fallbackEl.style.display = 'none';
+    }
   }
 
   dispose(): void {
@@ -212,6 +246,8 @@ export class HtmlBlockView {
     this.pendingSubmit = null;
     this.confirmEl = null;
     this.statusEl = null;
+    this.titleEl = null;
+    this.fallbackEl = null;
     this.node.replaceChildren();
   }
 
@@ -221,7 +257,7 @@ export class HtmlBlockView {
 
   private computeKey(block: EnvelopeHtmlBlock, trust: EnvelopeTrust): string {
     return [
-      block.title, block.fallback, String(block.height), block.html, block.error ?? '',
+      block.html, block.error ?? '',
       String(!!block.sourceOnly),
       trust.trusted ? trust.reason : `untrusted:${trust.reason}`
     ].join('\u0000');
@@ -248,11 +284,15 @@ export class HtmlBlockView {
     this.node.dataset.htmlState = 'idle';
     delete this.node.dataset.htmlReady;
     delete this.node.dataset.htmlUserRan;
+    this.titleEl = null;
+    this.fallbackEl = null;
+    this.statusEl = null;
 
     if(block.title) {
       const titleEl = el('div', 'iui-html-block__title');
       titleEl.dataset.role = 'html-title';
       titleEl.textContent = block.title;
+      this.titleEl = titleEl;
       this.node.appendChild(titleEl);
     }
 
@@ -262,7 +302,10 @@ export class HtmlBlockView {
       errorEl.dataset.role = 'html-error';
       errorEl.textContent = `⚠ ${block.error}`;
       this.node.appendChild(errorEl);
-      if(block.fallback) this.node.appendChild(this.buildFallback(block.fallback));
+      if(block.fallback) {
+        this.fallbackEl = this.buildFallback(block.fallback);
+        this.node.appendChild(this.fallbackEl);
+      }
       return;
     }
 
@@ -277,7 +320,10 @@ export class HtmlBlockView {
     this.statusEl.setAttribute('aria-live', 'polite');
     this.node.appendChild(this.statusEl);
 
-    if(block.fallback) this.node.appendChild(this.buildFallback(block.fallback));
+    if(block.fallback) {
+      this.fallbackEl = this.buildFallback(block.fallback);
+      this.node.appendChild(this.fallbackEl);
+    }
   }
 
   private buildFallback(fallback: string): HTMLElement {
@@ -491,6 +537,10 @@ export class HtmlBlockView {
     this.pendingSubmit = null;
     this.removeConfirmPanel();
     if(!pending) return;
+    if(this.callbacks.adapterSubmit) {
+      const handled = this.callbacks.adapterSubmit({blockId: this.block.id, data: pending.data, json: pending.json});
+      if(handled) return;
+    }
     const renderContext = this.callbacks.getRenderContext();
     const messageId = this.callbacks.getMessageId();
     const blockId = this.block.id;

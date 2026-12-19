@@ -29,6 +29,7 @@ import {parseA2UIPayload, type ParsedA2UI} from './protocol';
 import {parseIntelligentEnvelope, TRUSTED_HTML_BOT_IDS, type IntelligentEnvelope} from './envelope';
 import {createEnvelopeController} from './envelopeView';
 import {HTML_SANDBOX_CSP} from './htmlBlock';
+import type {SourceCache} from './m2Source';
 import {A2UISurface, type HostActionPayload} from './surface';
 import type {StructuredSubmission} from './stateStore';
 
@@ -227,9 +228,11 @@ export function createA2UIRenderer(
     onSubmission?: (submission: StructuredSubmission, renderContext: MessageRenderContext) => void;
     onHostAction?: (payload: A2UIHostActionPayload, renderContext: MessageRenderContext) => void;
     onIntelligentAction?: (payload: Record<string, any>, renderContext: MessageRenderContext) => void;
+    getAccountId?: () => any;
   } = {}
 ): MessageRenderer {
   const sendActionAsMessage = config.sendActionAsMessage !== false;
+  const sourceCache: SourceCache = new Map();
   let cachedText: string | undefined;
   let cachedMode: 'none' | 'legacy' | 'envelope' = 'none';
   let cachedParsed: ParsedA2UI | null = null;
@@ -261,7 +264,15 @@ export function createA2UIRenderer(
     const container = document.createElement('div');
     container.className = 'a2ui-mount intelligent-ui-mount';
     const trustedHtmlBotIds = Array.isArray(config.trustedHtmlBotIds) ? config.trustedHtmlBotIds : undefined;
-    const handle = createEnvelopeController(renderContext, envelope, hooks, {sendActionAsMessage, trustedHtmlBotIds});
+    const handle = createEnvelopeController(renderContext, envelope, hooks, {
+      sendActionAsMessage,
+      trustedHtmlBotIds,
+      sourceCache,
+      fetchTimeoutMs: typeof config.fetchTimeoutMs === 'number' ? config.fetchTimeoutMs : undefined,
+      sseReconnectBaseMs: typeof config.sseReconnectBaseMs === 'number' ? config.sseReconnectBaseMs : undefined,
+      sseReconnectMaxMs: typeof config.sseReconnectMaxMs === 'number' ? config.sseReconnectMaxMs : undefined,
+      fetchImpl: typeof config.fetchImpl === 'function' ? config.fetchImpl : undefined
+    });
     container.appendChild(handle.node);
     return {
       node: container,
@@ -476,6 +487,19 @@ export function apply(ctx: Context, config: Record<string, any> = {}): void {
     onIntelligentAction: (payload) => {
       ctx.emit('tweb/intelligent-ui-action', payload as any);
       ctx.emit('session/intelligent-ui-action', payload as any);
+    },
+    getAccountId: () => {
+      try {
+        const account = (ctx as any).get?.('app.account');
+        const id = account?.getMyId?.();
+        if(id !== undefined && id !== null && id !== '') return id;
+      } catch {}
+      try {
+        const root = (ctx as any).get?.('app.rootScope');
+        const id = root?.myId ?? root?.getMyId?.();
+        if(id !== undefined && id !== null && id !== '') return id;
+      } catch {}
+      return undefined;
     }
   });
 
@@ -491,7 +515,7 @@ export function apply(ctx: Context, config: Record<string, any> = {}): void {
 export const manifest = {
   id: 'a2ui',
   name: 'A2UI / Intelligent UI 交互卡片渲染',
-  version: '0.3.0',
+  version: '0.4.0',
   description: '识别旧 ```a2ui/{"a2ui":…} 交互卡片与 Intelligent UI 混排外层（markdown / 沙箱 HTML / A2UI 块）；支持 Slider/SegmentedControl/NumberField/BudgetSummary/Table/List/Repeat、@expr/visible/@item/@index、HTML CSP 沙箱与提交确认。',
   inject: ['messageRenderers'],
   order: 30,

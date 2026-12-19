@@ -30,6 +30,8 @@ export type StructuredSubmission = {
   version: number;
   origin: string;
   at: number;
+  /** Dirty paths present in the local draft when this submission was made. */
+  dirtyPaths?: string[];
 };
 
 export type PersistedSurfaceState = {

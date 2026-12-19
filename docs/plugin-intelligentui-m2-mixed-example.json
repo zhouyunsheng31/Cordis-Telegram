@@ -1,0 +1,58 @@
+{
+  "version": "1.0",
+  "id": "ui_demo_config",
+  "revision": 9,
+  "blocks": [
+    {
+      "id": "intro",
+      "kind": "markdown",
+      "text": "先试 2 核、4 GB 内存：模拟月费 ¥72，预算还剩 ¥28。拖动下面的滑块或直接点「帮我选」。",
+      "fallback": "先试 2 核、4 GB 内存：模拟月费 ¥72，预算还剩 ¥28。"
+    },
+    {
+      "id": "config",
+      "kind": "a2ui",
+      "surfaceId": "configurator",
+      "catalogId": "intelligent.ui.v1",
+      "source": {
+        "url": "/v1/blocks/8de656b6a1581ba07ec19cc920bce30322887e9caa18e832b794994290d9c54d",
+        "sha256": "8de656b6a1581ba07ec19cc920bce30322887e9caa18e832b794994290d9c54d",
+        "bytes": 6321,
+        "mime": "application/json"
+      },
+      "fallback": "配置器：CPU 2–8 核、内存 2/4/8/16 GB、存储 20–200 GB，预算 ¥100/月。"
+    },
+    {
+      "id": "wave",
+      "kind": "html",
+      "summary": "双波源干涉实验：可拖动波源、调节波长并暂停或重置。",
+      "source": {
+        "url": "/v1/blocks/3091a3c796696925ff2710bc1866dda432f59abe074febcc61f78278dad875db",
+        "sha256": "3091a3c796696925ff2710bc1866dda432f59abe074febcc61f78278dad875db",
+        "bytes": 5042,
+        "mime": "text/html; charset=utf-8"
+      },
+      "bridge": {
+        "events": [
+          "resize",
+          "submit"
+        ],
+        "showSource": true
+      },
+      "fallback": "双波源干涉实验（需要客户端支持 HTML 交互块）。"
+    },
+    {
+      "id": "outro",
+      "kind": "markdown",
+      "text": "点「帮我选」后，我只依据当前配置给出建议；拖动滑块和切换选项都在本地完成，不会发消息或调用模型。",
+      "fallback": "拖动滑块和切换选项都在本地完成；点「帮我选」后按当前配置给出建议。"
+    }
+  ],
+  "fallback": "先试 2 核、4 GB 内存（模拟月费 ¥72，预算剩余 ¥28）。当前界面需要 Cordis-Telegram IntelligentUI 支持。",
+  "adapter": {
+    "baseUrl": "https://iui-adapter.example",
+    "cap": "cap_demo_readonly_7f3a9c2e5b1d4a6f8c0e",
+    "sse": "/v1/ui/ui_demo_config/events",
+    "actions": "/v1/actions"
+  }
+}

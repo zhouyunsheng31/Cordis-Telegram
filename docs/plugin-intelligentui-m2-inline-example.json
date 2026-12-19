@@ -1,0 +1,94 @@
+{
+  "version": "1.0",
+  "id": "ui_demo_inline",
+  "revision": 1,
+  "blocks": [
+    {
+      "id": "intro",
+      "kind": "markdown",
+      "text": "把 CPU 从 2 核拉到 4 核，看看预算变化。",
+      "fallback": "把 CPU 从 2 核拉到 4 核，看看预算变化。"
+    },
+    {
+      "id": "quick",
+      "kind": "a2ui",
+      "surfaceId": "quick-config",
+      "catalogId": "intelligent.ui.v1",
+      "payload": {
+        "a2ui": {
+          "version": "v1.0",
+          "surfaceId": "quick-config",
+          "messages": [
+            {
+              "createSurface": {
+                "surfaceId": "quick-config",
+                "catalogId": "intelligent.ui.v1",
+                "dataModel": {
+                  "cpu": 2
+                },
+                "components": [
+                  {
+                    "id": "root",
+                    "component": "Column",
+                    "children": [
+                      "cpu",
+                      "summary",
+                      "submit"
+                    ],
+                    "gap": 8
+                  },
+                  {
+                    "id": "cpu",
+                    "component": "Slider",
+                    "label": "CPU",
+                    "min": 1,
+                    "max": 8,
+                    "step": 1,
+                    "unit": "核",
+                    "value": {
+                      "@path": "/cpu"
+                    }
+                  },
+                  {
+                    "id": "summary",
+                    "component": "Text",
+                    "text": {
+                      "@path": "/cpu"
+                    },
+                    "prefix": "当前 ",
+                    "suffix": " 核",
+                    "tone": "muted"
+                  },
+                  {
+                    "id": "submit",
+                    "component": "Button",
+                    "text": "分析",
+                    "variant": "primary",
+                    "action": {
+                      "event": {
+                        "name": "analyze_quick",
+                        "context": {
+                          "cpu": {
+                            "@path": "/cpu"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "fallback": "CPU 滑块：1–8 核。"
+    }
+  ],
+  "fallback": "把 CPU 从 2 核拉到 4 核，看看预算变化。",
+  "adapter": {
+    "baseUrl": "https://iui-adapter.example",
+    "cap": "cap_demo_inline_2b7d4e9a1c3f5e8b",
+    "sse": "/v1/ui/ui_demo_inline/events",
+    "actions": "/v1/actions"
+  }
+}

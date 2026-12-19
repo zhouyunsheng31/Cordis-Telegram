@@ -586,9 +586,11 @@ describe('Intelligent UI mixed envelope + HTML sandbox', () => {
 
     // M2 source rules: inline html + source together is a format error and
     // degrades the block with fallback; source-only is M2-only in M1-H.
+    const validSha = 'a'.repeat(64);
+    const validSrc = {url: `/v1/blocks/${validSha}`, sha256: validSha, bytes: 10, mime: 'text/html'};
     const sourceConflict = makeEnvelope([
       htmlBlock('both', '<!doctype html><html><body>x</body></html>', {source: {url: 'https://example.com/a.html'}, title: '冲突标题', fallback: '冲突摘要'}),
-      htmlBlock('onlySrc', '', {html: undefined, source: {url: '/a.html'}, title: '来源标题', fallback: '来源摘要'}),
+      htmlBlock('onlySrc', '', {html: undefined, source: validSrc, title: '来源标题', fallback: '来源摘要'}),
       htmlBlock('emptyInlineSrc', '', {source: {url: '/b.html'}, title: '空内联与来源', fallback: '空内联摘要'}),
       {id: 'after', kind: 'markdown', text: '冲突块之后正常'}
     ]);
@@ -601,7 +603,8 @@ describe('Intelligent UI mixed envelope + HTML sandbox', () => {
     const sourceBlock = parsedConflict!.blocks[1] as any;
     expect(sourceBlock.kind).toBe('html');
     expect(sourceBlock.html).toBe('');
-    expect(sourceBlock.error).toContain('M2');
+    expect(sourceBlock.error).toBeUndefined();
+    expect(sourceBlock.source).toBeTruthy();
     const emptyInlineSource = parsedConflict!.blocks[2] as any;
     expect(emptyInlineSource.kind).toBe('html');
     expect(emptyInlineSource.html).toBe('');

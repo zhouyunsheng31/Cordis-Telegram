@@ -31,6 +31,7 @@ import {
   mergeSurfaceState,
   reduceSurface,
   setByPointer,
+  unescapePointer,
   type A2UISurfaceState,
   type ParsedA2UI
 } from './protocol';
@@ -139,6 +140,8 @@ export type HostActionPayload = {
 
 export type A2UISurfaceOptions = {
   parsed: ParsedA2UI;
+  /** M2 committed dataModels overlay used as base instead of createSurface.dataModel. */
+  baseDataModel?: any;
   messageId?: string;
   peerId?: string | number;
   mid?: string | number;
@@ -194,6 +197,7 @@ export class A2UISurface {
   submissions: StructuredSubmission[] = [];
   hostEvents: HostActionPayload[] = [];
   derivedCache = new Map<string, BudgetComputation>();
+  conflicts: string[] = [];
   diagnostics: Array<{kind: string; message: string; expr?: string; at: number}> = [];
   private diagnosticKeys = new Set<string>();
   disposed = false;
@@ -232,7 +236,7 @@ export class A2UISurface {
       botId: options.scope?.botId,
       peerId,
       mid,
-      messageId: options.messageId ?? options.scope?.messageId,
+      messageId: options.scope?.messageId ?? options.messageId,
       surfaceId: options.parsed.surfaceId
     };
     this.scopeKey = buildSurfaceStateKey(this.scope);
@@ -243,8 +247,11 @@ export class A2UISurface {
     this.intelligent = isIntelligentCatalog(this.catalogId);
     this.catalog = options.catalog ?? (this.intelligent ? INTELLIGENT_UI_CATALOG : BASIC_CATALOG);
     this.components = reduced.components;
-    this.baseDataModel = cloneJson(reduced.dataModel);
-    this.dataModel = cloneJson(reduced.dataModel);
+    const initialBase = options.baseDataModel !== undefined && isPlainObject(options.baseDataModel) ?
+      cloneJson(options.baseDataModel) :
+      cloneJson(reduced.dataModel);
+    this.baseDataModel = cloneJson(initialBase);
+    this.dataModel = cloneJson(initialBase);
     this.deleted = reduced.deleted;
     this.supportedCatalog = isSupportedCatalog(this.catalogId);
     this.lastRaw = options.parsed.raw;
@@ -464,7 +471,7 @@ export class A2UISurface {
   }
 
   /** Merge a new payload for the same message/surface without remounting. */
-  applyParsed(parsed: ParsedA2UI): this {
+  applyParsed(parsed: ParsedA2UI, options: {baseDataModel?: any} = {}): this {
     if(this.disposed) return this;
     if(parsed.raw === this.lastRaw) return this;
     const previous: A2UISurfaceState = {
@@ -488,7 +495,10 @@ export class A2UISurface {
     this.contentVersion += 1;
 
     const oldDraft = this.dataModel;
-    const newDraft = cloneJson(next.dataModel);
+    const nextBase = options.baseDataModel !== undefined && isPlainObject(options.baseDataModel) ?
+      cloneJson(options.baseDataModel) :
+      cloneJson(next.dataModel);
+    const newDraft = cloneJson(nextBase);
     for(const path of [...this.dirtyPaths]) {
       if(path === '' || path === '/') continue;
       if(hasByPointer(oldDraft, path)) {
@@ -497,7 +507,7 @@ export class A2UISurface {
         this.dirtyPaths.delete(path);
       }
     }
-    this.baseDataModel = cloneJson(next.dataModel);
+    this.baseDataModel = cloneJson(nextBase);
     this.dataModel = newDraft;
     this.normalizeNumericBindings();
     this.recomputeDerived();
@@ -517,6 +527,118 @@ export class A2UISurface {
     }
     this.persist();
     return this;
+  }
+
+  /* ----------------------------- M2 server model ----------------------------- */
+
+  getConflicts(): string[] {
+    return [...this.conflicts];
+  }
+
+  /**
+   * Replace the committed base dataModel (M2 dataModels overlay / snapshot /
+   * updateDataModel) while preserving local dirty drafts and focus. Server
+   * changes to a dirty path are recorded in `conflicts`; the local draft value
+   * always wins until the user submits/resets.
+   */
+  applyServerBase(nextBaseInput: any): boolean {
+    if(!isPlainObject(nextBaseInput)) {
+      this.recordDiagnostic({kind: 'm2', message: 'dataModel 覆盖层不是对象，已忽略'});
+      return false;
+    }
+    const previousBase = this.baseDataModel;
+    const oldDraft = this.dataModel;
+    const nextBase = cloneJson(nextBaseInput);
+    const conflicts: string[] = [];
+    if(this.dirtyPaths.has('') || this.dirtyPaths.has('/')) {
+      if(safeStringify(previousBase) !== safeStringify(nextBase)) conflicts.push('/');
+      this.baseDataModel = nextBase;
+      this.dataModel = cloneJson(oldDraft);
+    } else {
+      const nextDraft = cloneJson(nextBase);
+      for(const path of [...this.dirtyPaths]) {
+        if(path === '' || path === '/') continue;
+        if(hasByPointer(oldDraft, path)) {
+          const draftValue = getByPointer(oldDraft, path);
+          setByPointer(nextDraft, path, cloneJson(draftValue));
+          const oldBaseValue = getByPointer(previousBase, path);
+          const serverValue = getByPointer(nextBase, path);
+          if(safeStringify(oldBaseValue) !== safeStringify(serverValue) &&
+            safeStringify(draftValue) !== safeStringify(serverValue)) {
+            conflicts.push(path);
+          }
+        } else {
+          this.dirtyPaths.delete(path);
+        }
+      }
+      this.baseDataModel = nextBase;
+      this.dataModel = nextDraft;
+    }
+    this.conflicts = conflicts;
+    this.recomputeDerived();
+    if(this.intelligent) this.notify();
+    else {
+      this.syncLegacy();
+      this.notify();
+    }
+    this.persist();
+    return true;
+  }
+
+  /** Replace base from a full committed dataModel object. */
+  applyServerDataModel(dataModel: any): boolean {
+    return this.applyServerBase(dataModel);
+  }
+
+  /** Apply M2 updateDataModel JSON Pointer ops to the committed base only. */
+  applyServerDataModelOps(ops: any[]): boolean {
+    if(!Array.isArray(ops)) return false;
+    const nextBase = cloneJson(this.baseDataModel ?? {});
+    let applied = 0;
+    for(const op of ops) {
+      if(!isPlainObject(op) || typeof op.path !== 'string' || !op.path.startsWith('/')) {
+        this.recordDiagnostic({kind: 'm2', message: 'updateDataModel op 路径非法，已忽略'});
+        continue;
+      }
+      if(!Object.prototype.hasOwnProperty.call(op, 'value')) {
+        this.recordDiagnostic({kind: 'm2', message: `updateDataModel op 缺少 value：${op.path}`});
+        continue;
+      }
+      const segments = op.path.slice(1).split('/').map(unescapePointer);
+      if(segments.some((segment) => segment === '__proto__' || segment === 'constructor' || segment === 'prototype')) {
+        this.recordDiagnostic({kind: 'm2', message: `拒绝不安全的 JSON Pointer：${op.path}`});
+        continue;
+      }
+      setByPointer(nextBase, op.path, cloneJson(op.value));
+      applied += 1;
+    }
+    if(applied === 0) return false;
+    return this.applyServerBase(nextBase);
+  }
+
+  /**
+   * Ack success: mark this submission as committed and clear only the dirty
+   * paths that were part of the submission and have not changed since.
+   */
+  acknowledgeSubmission(submissionId: string, snapshotOverride?: any): boolean {
+    const submission = this.submissions.find((entry) => entry.submissionId === submissionId) ??
+      (this.lastSubmission?.submissionId === submissionId ? this.lastSubmission : null);
+    if(!submission) return false;
+    const snapshot = snapshotOverride !== undefined ? cloneJson(snapshotOverride) : cloneJson(submission.snapshot);
+    this.lastSubmittedModel = snapshot;
+    const dirty = Array.isArray(submission.dirtyPaths) ? submission.dirtyPaths : [...this.dirtyPaths];
+    for(const path of dirty) {
+      if(path === '' || path === '/') {
+        if(safeStringify(this.dataModel) === safeStringify(snapshot)) this.dirtyPaths.clear();
+        continue;
+      }
+      if(!this.dirtyPaths.has(path)) continue;
+      const current = getByPointer(this.dataModel, path);
+      const submitted = getByPointer(snapshot, path);
+      if(safeStringify(current) === safeStringify(submitted)) this.dirtyPaths.delete(path);
+    }
+    this.persist();
+    return true;
   }
 
   /* ----------------------------- actions ----------------------------- */
@@ -542,7 +664,8 @@ export class A2UISurface {
       snapshot,
       version: this.contentVersion,
       origin: String(meta?.origin ?? 'user'),
-      at: now
+      at: now,
+      dirtyPaths: [...this.dirtyPaths]
     };
     this.lastSubmission = submission;
     this.submissions.push(submission);
