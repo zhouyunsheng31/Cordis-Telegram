@@ -15,6 +15,41 @@ export type A2UIActionPayload = {
   context: Record<string, any>;
   origin?: string;
   messageId?: string;
+  /** Unique id for this submission (M1); duplicate clicks are deduplicated. */
+  submissionId?: string;
+  submittedAt?: number;
+  /** Surface content version at submission time. */
+  version?: number;
+  /** Latest local draft data model snapshot at submission time. */
+  snapshot?: any;
+  /** Structured submission record for M2 bot adapters. */
+  submission?: A2UISubmission;
+};
+
+export type A2UISubmission = {
+  submissionId: string;
+  surfaceId: string;
+  catalogId?: string | null;
+  messageId?: string;
+  action: string;
+  context: Record<string, any>;
+  snapshot: any;
+  version: number;
+  origin: string;
+  at: number;
+};
+
+export type A2UIHostActionPayload = {
+  eventId: string;
+  host: string;
+  actionId?: string;
+  surfaceId: string;
+  catalogId?: string | null;
+  messageId?: string;
+  context: Record<string, any>;
+  text?: string;
+  at: number;
+  origin: string;
 };
 
 export type PluginMessageActionPayload = {
@@ -63,6 +98,10 @@ declare module 'cordis' {
     'tweb/plugin-error': (payload: {id: string; error: unknown}) => void;
     /** An A2UI component issued an action (button click, programmatic trigger). */
     'tweb/a2ui-action': (payload: A2UIActionPayload) => void;
+    /** An Intelligent UI action recorded a structured submission snapshot. */
+    'tweb/intelligent-ui-submission': (payload: A2UISubmission) => void;
+    /** An Intelligent UI host action (e.g. copy config) was handled locally. */
+    'tweb/intelligent-ui-host-action': (payload: A2UIHostActionPayload) => void;
     /** A plugin asked to send a text back to a chat. */
     'tweb/message-action': (payload: PluginMessageActionPayload) => void;
 
@@ -82,6 +121,8 @@ declare module 'cordis' {
     'session/plugin-unloaded': (id: string) => void;
     'session/plugin-error': (payload: {id: string; error: unknown}) => void;
     'session/a2ui-action': (payload: A2UIActionPayload) => void;
+    'session/intelligent-ui-submission': (payload: A2UISubmission) => void;
+    'session/intelligent-ui-host-action': (payload: A2UIHostActionPayload) => void;
 
     // live/*: real-time interception/policy, trusted+ tiers.
     'live/message-action': (payload: PluginMessageActionPayload) => void;

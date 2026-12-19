@@ -86,17 +86,15 @@ export function parseA2UIPayload(text: string): ParsedA2UI | null {
   return {surfaceId, catalogId, version, ops, raw};
 }
 
-/** Reduce all protocol messages for one surface into the local view model. */
-export function reduceSurface(parsed: ParsedA2UI): A2UISurfaceState {
-  const state: A2UISurfaceState = {
-    surfaceId: parsed.surfaceId,
-    catalogId: parsed.catalogId || null,
-    components: new Map(),
-    dataModel: {},
-    deleted: false
-  };
+export function componentVersionOf(component: Record<string, any> | null | undefined): number | null {
+  if(!component) return null;
+  const raw = component.version ?? component.revision;
+  return typeof raw === 'number' && Number.isFinite(raw) ? raw : null;
+}
 
-  for(const op of parsed.ops) {
+/** Apply protocol ops onto an existing surface state (mutates state). */
+export function applySurfaceOps(state: A2UISurfaceState, ops: Array<Record<string, any> & {type: string}>): A2UISurfaceState {
+  for(const op of ops) {
     if(op.type === 'createSurface') {
       if(op.catalogId) state.catalogId = op.catalogId;
       state.deleted = false;
@@ -109,9 +107,13 @@ export function reduceSurface(parsed: ParsedA2UI): A2UISurfaceState {
       }
     } else if(op.type === 'updateComponents') {
       for(const component of Array.isArray(op.components) ? op.components : []) {
-        if(isPlainObject(component) && typeof component.id === 'string') {
-          state.components.set(component.id, component as A2UIComponent);
-        }
+        if(!isPlainObject(component) || typeof component.id !== 'string') continue;
+        const previous = state.components.get(component.id);
+        const previousVersion = componentVersionOf(previous);
+        const incomingVersion = componentVersionOf(component);
+        // Component versions are monotonic: an older revision never overwrites a newer one.
+        if(previous && previousVersion !== null && incomingVersion !== null && incomingVersion < previousVersion) continue;
+        state.components.set(component.id, component as A2UIComponent);
       }
     } else if(op.type === 'updateDataModel') {
       if(!op.path) {
@@ -126,8 +128,52 @@ export function reduceSurface(parsed: ParsedA2UI): A2UISurfaceState {
       state.deleted = true;
     }
   }
-
   return state;
+}
+
+/** Reduce all protocol messages for one surface into the local view model. */
+export function reduceSurface(parsed: ParsedA2UI): A2UISurfaceState {
+  const state: A2UISurfaceState = {
+    surfaceId: parsed.surfaceId,
+    catalogId: parsed.catalogId || null,
+    components: new Map(),
+    dataModel: {},
+    deleted: false
+  };
+  return applySurfaceOps(state, parsed.ops);
+}
+
+/** Apply ops for a parsed payload onto a copy of an existing state (incremental merge). */
+export function mergeSurfaceState(previous: A2UISurfaceState, parsed: ParsedA2UI): A2UISurfaceState {
+  const hasCreateSurface = parsed.ops.some((op) => op.type === 'createSurface');
+  if(hasCreateSurface) {
+    const reduced = reduceSurface(parsed);
+    if(!reduced.catalogId && previous.catalogId) reduced.catalogId = previous.catalogId;
+    return reduced;
+  }
+  const state: A2UISurfaceState = {
+    surfaceId: previous.surfaceId,
+    catalogId: previous.catalogId,
+    components: new Map(previous.components),
+    dataModel: cloneJson(previous.dataModel),
+    deleted: previous.deleted
+  };
+  applySurfaceOps(state, parsed.ops);
+  if(parsed.catalogId) state.catalogId = parsed.catalogId;
+  return state;
+}
+
+export function hasByPointer(obj: any, pointer: string | undefined | null): boolean {
+  if(pointer === undefined || pointer === null || pointer === '') return true;
+  if(typeof pointer !== 'string' || !pointer.startsWith('/')) return false;
+  const keys = pointer.slice(1).split('/').map(unescapePointer);
+  let cursor = obj;
+  for(const key of keys) {
+    if(cursor === null || cursor === undefined || typeof cursor !== 'object') return false;
+    if(!(key in cursor)) return false;
+    cursor = cursor[key];
+  }
+  return true;
 }
 
 export function unescapePointer(segment: string): string {

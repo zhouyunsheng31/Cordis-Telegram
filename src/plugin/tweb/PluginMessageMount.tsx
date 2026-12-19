@@ -26,6 +26,7 @@ export function normalizeRenderOutput(output: any): NormalizedRenderOutput {
     const dispose = typeof output.dispose === 'function' ?
       output.dispose :
       (typeof output.cleanup === 'function' ? output.cleanup : undefined);
+    const update = typeof output.update === 'function' ? output.update : undefined;
     return {
       node,
       dispose: dispose ? () => {
@@ -34,7 +35,8 @@ export function normalizeRenderOutput(output: any): NormalizedRenderOutput {
         } catch(error) {
           console.error('[tweb-plugins] renderer dispose failed', error);
         }
-      } : undefined
+      } : undefined,
+      update
     };
   }
   return {};
@@ -88,14 +90,22 @@ export function PluginMessageMount(props: PluginMessageMountProps): JSX.Element 
   let container!: HTMLDivElement;
   const [failed, setFailed] = createSignal(false);
   let cleanup: (() => void) | undefined;
+  let updateOutput: ((ctx: MessageRenderContext) => boolean | void) | undefined;
+  let activeRenderer: MessageRenderer | undefined;
   let generation = 0;
 
   const disposeOutput = () => {
-    cleanup?.();
+    try {
+      cleanup?.();
+    } catch(error) {
+      console.error('[tweb-plugins] renderer dispose failed', error);
+    }
     cleanup = undefined;
+    updateOutput = undefined;
+    activeRenderer = undefined;
   };
 
-  const applyOutput = (token: number, raw: any) => {
+  const applyOutput = (token: number, raw: any, renderer: MessageRenderer) => {
     if(token !== generation) {
       normalizeRenderOutput(raw).dispose?.();
       return;
@@ -111,6 +121,8 @@ export function PluginMessageMount(props: PluginMessageMountProps): JSX.Element 
     }
     disposeOutput();
     cleanup = normalized.dispose;
+    updateOutput = normalized.update;
+    activeRenderer = renderer;
     if(!container) {
       setFailed(true);
       return;
@@ -133,11 +145,13 @@ export function PluginMessageMount(props: PluginMessageMountProps): JSX.Element 
     const text = props.text();
     const message = props.message?.();
     const renderer = props.renderer;
-    disposeOutput();
-    setFailed(false);
+    // Track sourceRevision so content updates for the same message rerun this
+    // effect and can go through the renderer's in-place update path.
+    props.sourceRevision?.();
 
     const host = getActivePluginHost();
     if(!host) {
+      disposeOutput();
       setFailed(true);
       return;
     }
@@ -150,6 +164,36 @@ export function PluginMessageMount(props: PluginMessageMountProps): JSX.Element 
       actions: host.createMessageActions({message})
     });
 
+    // Stable mount: same renderer + same message node supports in-place
+    // updates, preserving input drafts, focus, scroll and slider positions.
+    if(updateOutput && activeRenderer === renderer && container) {
+      try {
+        const updated = updateOutput(renderContext);
+        if(updated !== false) {
+          setFailed(false);
+          try {
+            props.onLayout?.({
+              element: container,
+              sourceRevision: props.sourceRevision?.() ?? 0,
+              phase: 'final',
+              reason: 'update',
+              renderMode: 'update'
+            });
+          } catch {}
+          return;
+        }
+      } catch(error) {
+        host.log('warn', `renderer "${renderer.id}" update failed, falling back to full render: ${error}`);
+      }
+      disposeOutput();
+    } else if(activeRenderer && activeRenderer !== renderer) {
+      disposeOutput();
+      setFailed(false);
+    } else if(!updateOutput) {
+      disposeOutput();
+      setFailed(false);
+    }
+
     let output: MessageRendererOutput;
     try {
       output = renderer.render(renderContext);
@@ -161,7 +205,7 @@ export function PluginMessageMount(props: PluginMessageMountProps): JSX.Element 
 
     if(output && typeof (output as any).then === 'function') {
       (output as Promise<any>).then(
-        (resolved) => applyOutput(token, resolved),
+        (resolved) => applyOutput(token, resolved, renderer),
         (error) => {
           if(token !== generation) return;
           host.log('error', `renderer "${renderer.id}" async render failed: ${error}`);
@@ -169,7 +213,7 @@ export function PluginMessageMount(props: PluginMessageMountProps): JSX.Element 
         }
       );
     } else {
-      applyOutput(token, output);
+      applyOutput(token, output, renderer);
     }
   });
 

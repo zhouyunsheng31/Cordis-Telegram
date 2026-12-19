@@ -448,7 +448,14 @@ export default defineConfig({
     pool: 'forks',
     maxWorkers: vitestWorkers(),
     globals: true,
-    setupFiles: ['./src/tests/setup.ts']
+    setupFiles: ['./src/tests/setup.ts'],
+    // Ark UI / Zag import solid-js from their nested pnpm peer copy when
+    // externalized; inline them so Vite's solid-js alias gives one Solid.
+    server: {
+      deps: {
+        inline: [/@ark-ui\/solid/, /@zag-js\//, /@solid-primitives\/keyed/]
+      }
+    }
   },
   server: serverOptions,
   base: '',

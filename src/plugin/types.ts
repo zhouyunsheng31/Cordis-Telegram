@@ -159,6 +159,8 @@ export type MessageRenderContext = {
 export type NormalizedRenderOutput = {
   node?: Node;
   dispose?: () => void;
+  /** In-place update for the same rendered message (stable mount). */
+  update?: (ctx: MessageRenderContext) => boolean | void;
 };
 
 export type MessageRenderOutput =
@@ -169,6 +171,8 @@ export type MessageRenderOutput =
       element?: Node | string;
       dispose?: () => void;
       cleanup?: () => void;
+      /** In-place update for the same rendered message (stable mount). */
+      update?: (ctx: MessageRenderContext) => boolean | void;
     }
   | null
   | undefined;
