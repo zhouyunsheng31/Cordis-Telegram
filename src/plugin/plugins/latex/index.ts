@@ -242,6 +242,7 @@ export const manifest = {
   description: '识别 $...$、$$...$$、\\(...\\)、\\[...\\] 与 ```latex 代码块，用 tweb 自带 Temml 排版（带宏/节点预算）。',
   inject: ['messageRenderers'],
   order: 20,
+  visibility: 'external' as const,
   tags: ['message-renderer', 'latex', 'temml'],
   defaultConfig: {priority: 80, breaks: true}
 };

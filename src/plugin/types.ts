@@ -10,6 +10,19 @@ import type {Component} from 'cordis';
 
 export type PluginConfig = Record<string, any>;
 
+/**
+ * Service / plugin visibility tiers.
+ *
+ * - `internal`: kernel and built-in core (legacy rootScope/managers bridge).
+ * - `trusted`: built-in domain services and reviewed extensions.
+ * - `external`: third-party / sandboxed plugins and narrow external APIs.
+ *
+ * A plugin at tier P may access a service at tier S iff rank(S) >= rank(P):
+ * internal plugins see everything, trusted plugins see trusted+external,
+ * external plugins only see external services.
+ */
+export type ServiceVisibility = 'internal' | 'trusted' | 'external';
+
 export type PluginManifest = {
   /** Unique id, e.g. "markdown", "latex", "a2ui", "app-bridge". */
   id: string;
@@ -26,6 +39,19 @@ export type PluginManifest = {
   defaultConfig?: PluginConfig;
   /** Built-in only: this plugin cannot be disabled by the config tree. */
   required?: boolean;
+  /**
+   * Declared visibility requirement / trust tier of the plugin.
+   * Optional for backwards compatibility: when omitted it defaults to
+   * `trusted` (legacy third-party/test plugins). The host never lets a
+   * manifest self-upgrade beyond the grant passed at registration.
+   */
+  visibility?: ServiceVisibility;
+  /** Host API semver range this plugin is built against (e.g. `^1.0.0`). */
+  apiVersion?: string;
+  /** Explicit plugin-id dependencies with semver ranges (`{"svc.storage": "^1.0.0"}`). */
+  dependencies?: Record<string, string>;
+  /** Service tokens this plugin provides (used for dependency graph/order). */
+  provides?: string[];
 };
 
 export type BuiltinPlugin = {
@@ -67,6 +93,12 @@ export type PluginInfo = {
   order: number;
   tags: string[];
   required: boolean;
+  /** Effective visibility (stricter of declared requirement and host grant). */
+  visibility: ServiceVisibility;
+  declaredVisibility: ServiceVisibility;
+  grantedVisibility: ServiceVisibility;
+  /** Why a disabled plugin is disabled (config layer / safe mode / policy). */
+  disabledReason?: string;
   loadCount: number;
   loadedAt?: number;
   config: PluginConfig;
@@ -190,7 +222,7 @@ export type AppServiceName =
 export type GetRootScope = () => any;
 
 export type PluginHostOptions = {
-  /** Config tree rows. Defaults to the built-in config in config.ts. */
+  /** Session overlay config rows (compatibility alias for `sessionOverlay`). */
   config?: PluginConfigEntry[];
   /** Resolve tweb's rootScope lazily (the app's singleton). */
   getRootScope?: GetRootScope;
@@ -198,6 +230,32 @@ export type PluginHostOptions = {
   silent?: boolean;
   /** Initial runtime config (used by boot). */
   force?: boolean;
-  /** Extra environment label for logs. */
+  /** Config profile name (standard/minimal/vanilla/experimental/web) and log label. */
   profile?: string;
+  /** Named bundles applied after the profile layer. */
+  bundles?: string[];
+  /** Optional remote config layer (cannot grant visibility/permissions). */
+  remoteConfig?: PluginConfigEntry[] | Record<string, any>;
+  /** Explicit local patch layer; defaults to localStorage when included. */
+  localPatch?: PluginConfigEntry[] | Record<string, any>;
+  /** Explicit session overlay layer (merged after local patch). */
+  sessionOverlay?: PluginConfigEntry[] | Record<string, any>;
+  /** Build default rows; defaults to DEFAULT_PLUGIN_CONFIG. */
+  buildDefaults?: PluginConfigEntry[] | Record<string, any>;
+  /** Force emergency safe mode (disables all non-required plugins). */
+  safeMode?: boolean;
+  /** URL search string to interpret (defaults to current location.search). */
+  search?: string;
+  /** Storage implementation used for local patch (defaults to localStorage). */
+  storage?: Storage;
+  includeStorage?: boolean;
+  includeWindow?: boolean;
+  /** Per-host service visibility overrides (token -> tier). */
+  serviceVisibility?: Record<string, ServiceVisibility>;
+  /** Per-host event visibility overrides (event name -> tier). */
+  eventVisibility?: Record<string, ServiceVisibility>;
+  /** Grant tier for plugins registered without an explicit grant (default internal). */
+  defaultPluginVisibility?: ServiceVisibility;
+  /** Host plugin API version used for manifest apiVersion checks. */
+  hostVersion?: string;
 };

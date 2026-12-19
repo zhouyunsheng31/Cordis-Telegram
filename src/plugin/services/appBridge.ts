@@ -118,7 +118,9 @@ export const appBridgePlugin: BuiltinPlugin = {
     description: '保留旧 app.* / tg.* 别名（rootScope/managers/events/lang/peers/stickers/…）；核心领域已拆为 svc.* 服务插件。',
     order: 0,
     tags: ['core', 'bridge', 'app-service', 'legacy'],
-    required: true
+    required: true,
+    visibility: 'internal',
+    provides: [...LEGACY_APP_SERVICE_TOKENS]
   },
   component: {
     name: 'app-bridge',

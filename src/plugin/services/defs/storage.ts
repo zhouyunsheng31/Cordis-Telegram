@@ -28,6 +28,7 @@ export interface StorageService extends StorageApi {
 export const storageServiceDefinition = {
   token: APP_STORAGE,
   pluginId: 'svc.storage',
+  visibility: 'trusted' as const,
   inject: [] as string[],
   methods: ['get', 'set', 'remove', 'getJSON', 'setJSON', 'local', 'session', 'isAvailable'] as const
 };

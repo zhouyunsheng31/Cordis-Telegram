@@ -16,6 +16,8 @@ export const manifest = {
   inject: stateServiceDefinition.inject,
   order: 3,
   tags: ['service', 'app-service', 'domain', 'state'],
+  visibility: 'trusted' as const,
+  provides: [APP_STATE],
   defaultConfig: {}
 };
 

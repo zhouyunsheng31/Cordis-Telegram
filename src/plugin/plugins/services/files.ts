@@ -16,6 +16,8 @@ export const manifest = {
   inject: filesServiceDefinition.inject,
   order: 9,
   tags: ['service', 'app-service', 'domain', 'files'],
+  visibility: 'trusted' as const,
+  provides: [APP_FILES],
   defaultConfig: {}
 };
 

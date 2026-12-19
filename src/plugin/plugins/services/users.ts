@@ -16,6 +16,8 @@ export const manifest = {
   inject: usersServiceDefinition.inject,
   order: 6,
   tags: ['service', 'app-service', 'domain', 'users'],
+  visibility: 'trusted' as const,
+  provides: [APP_USERS],
   defaultConfig: {}
 };
 

@@ -222,6 +222,7 @@ export function apply(ctx: Context, config: Record<string, any> = {}): void {
     },
     onAction: (payload) => {
       ctx.emit('tweb/a2ui-action', payload);
+      ctx.emit('session/a2ui-action', payload);
     }
   });
 
@@ -238,6 +239,8 @@ export const manifest = {
   description: '识别 ```a2ui 或 {"a2ui":…}（v1.0 核心结构：createSurface/updateComponents/updateDataModel/deleteSurface）并渲染交互卡片；按钮动作发事件并回传消息。',
   inject: ['messageRenderers'],
   order: 30,
+  visibility: 'external' as const,
+  provides: ['a2ui'],
   tags: ['message-renderer', 'a2ui', 'interactive'],
   defaultConfig: {priority: 100, sendActionAsMessage: true}
 };

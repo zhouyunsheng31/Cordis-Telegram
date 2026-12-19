@@ -5,7 +5,6 @@
 
 import {TwebPluginHost} from './host';
 import {BUILTIN_PLUGINS} from './plugins';
-import {resolvePluginConfig} from './config';
 import {isPluginsEnabled} from './flags';
 import {setActivePluginHost} from './runtime';
 import type {PluginHostOptions} from './types';
@@ -22,9 +21,9 @@ export function bootTwebPlugins(options: Partial<PluginHostOptions> = {}): Promi
 
     const host = new TwebPluginHost({
       ...options,
-      config: options.config ?? resolvePluginConfig(),
+      config: options.config,
       getRootScope: options.getRootScope ?? (() => (typeof window !== 'undefined' ? (window as any).rootScope : undefined)),
-      profile: options.profile ?? 'web'
+      profile: options.profile
     });
 
     for(const plugin of BUILTIN_PLUGINS) {

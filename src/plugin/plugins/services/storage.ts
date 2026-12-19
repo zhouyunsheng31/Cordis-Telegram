@@ -15,6 +15,8 @@ export const manifest = {
   inject: storageServiceDefinition.inject,
   order: 1,
   tags: ['service', 'app-service', 'domain', 'storage'],
+  visibility: 'trusted' as const,
+  provides: [APP_STORAGE],
   defaultConfig: {}
 };
 

@@ -24,6 +24,7 @@ export interface UsersService {
 export const usersServiceDefinition = {
   token: APP_USERS,
   pluginId: 'svc.users',
+  visibility: 'trusted' as const,
   inject: ['app.network', 'app.storage'] as string[],
   methods: ['getUser', 'getUsers', 'getSelf', 'resolveUsername', 'resolvePhone', 'getUserStatus', 'isBot', 'addContact', 'getManager', 'isAvailable'] as const
 };

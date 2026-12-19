@@ -16,6 +16,8 @@ export const manifest = {
   inject: networkServiceDefinition.inject,
   order: 2,
   tags: ['service', 'app-service', 'domain', 'network'],
+  visibility: 'trusted' as const,
+  provides: [APP_NETWORK],
   defaultConfig: {}
 };
 

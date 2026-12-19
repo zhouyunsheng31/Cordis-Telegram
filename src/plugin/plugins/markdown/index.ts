@@ -16,6 +16,7 @@ export const manifest = {
   description: '安全 Markdown 渲染：标题、粗斜体、代码、列表、引用、表格、链接；纯 DOM 构建，无 innerHTML。',
   inject: ['messageRenderers'],
   order: 10,
+  visibility: 'external' as const,
   tags: ['message-renderer', 'markdown'],
   defaultConfig: {priority: 60, breaks: true}
 };

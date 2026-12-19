@@ -16,6 +16,8 @@ export const manifest = {
   inject: chatsServiceDefinition.inject,
   order: 7,
   tags: ['service', 'app-service', 'domain', 'chats'],
+  visibility: 'trusted' as const,
+  provides: [APP_CHATS],
   defaultConfig: {}
 };
 

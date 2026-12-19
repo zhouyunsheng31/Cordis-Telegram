@@ -21,6 +21,7 @@ export interface NetworkService {
 export const networkServiceDefinition = {
   token: APP_NETWORK,
   pluginId: 'svc.network',
+  visibility: 'trusted' as const,
   inject: ['app.storage'] as string[],
   methods: ['getConnectionStatus', 'isOnline', 'invokeApi', 'getTransportType', 'getManager', 'isAvailable'] as const
 };

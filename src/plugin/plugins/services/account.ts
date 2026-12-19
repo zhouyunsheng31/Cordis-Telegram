@@ -16,6 +16,8 @@ export const manifest = {
   inject: accountServiceDefinition.inject,
   order: 5,
   tags: ['service', 'app-service', 'domain', 'account'],
+  visibility: 'trusted' as const,
+  provides: [APP_ACCOUNT],
   defaultConfig: {}
 };
 

@@ -27,6 +27,7 @@ export interface ChatsService {
 export const chatsServiceDefinition = {
   token: APP_CHATS,
   pluginId: 'svc.chats',
+  visibility: 'trusted' as const,
   inject: ['app.users', 'app.storage'] as string[],
   methods: ['getChat', 'getChats', 'getInputPeer', 'hasChat', 'isChannel', 'isMegagroup', 'isForum', 'isBroadcast', 'joinChannel', 'leaveChannel', 'editTitle', 'getManager', 'isAvailable'] as const
 };

@@ -23,6 +23,7 @@ export interface SettingsService {
 export const settingsServiceDefinition = {
   token: APP_SETTINGS,
   pluginId: 'svc.settings',
+  visibility: 'trusted' as const,
   inject: ['app.state', 'app.storage'] as string[],
   methods: ['getAll', 'getSettings', 'getState', 'setByKey', 'getManager', 'isAvailable'] as const
 };

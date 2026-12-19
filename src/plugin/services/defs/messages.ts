@@ -25,6 +25,7 @@ export interface MessagesService {
 export const messagesServiceDefinition = {
   token: APP_MESSAGES,
   pluginId: 'svc.messages',
+  visibility: 'trusted' as const,
   inject: ['app.network', 'app.storage'] as string[],
   methods: ['sendText', 'sendFile', 'getHistory', 'getMessageByPeer', 'editMessage', 'deleteMessages', 'forwardMessages', 'readHistory', 'getManager', 'isAvailable'] as const
 };

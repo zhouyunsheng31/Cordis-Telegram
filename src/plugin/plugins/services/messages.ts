@@ -17,6 +17,8 @@ export const manifest = {
   inject: messagesServiceDefinition.inject,
   order: 8,
   tags: ['service', 'app-service', 'domain', 'messages'],
+  visibility: 'trusted' as const,
+  provides: [APP_MESSAGES],
   defaultConfig: {}
 };
 

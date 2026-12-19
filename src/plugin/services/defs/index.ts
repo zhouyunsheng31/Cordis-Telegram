@@ -23,6 +23,7 @@ export * from './chats';
 export * from './messages';
 export * from './files';
 
+import type {ServiceVisibility} from '../../types';
 import {storageServiceDefinition, APP_STORAGE, type StorageService} from './storage';
 import {networkServiceDefinition, APP_NETWORK, type NetworkService} from './network';
 import {stateServiceDefinition, APP_STATE, type StateService} from './state';
@@ -38,6 +39,7 @@ export type AppServiceDefinition = {
   pluginId: string;
   inject: string[];
   methods: readonly string[];
+  visibility: ServiceVisibility;
 };
 
 /** All P1 domain service definitions in dependency-friendly order. */

@@ -28,6 +28,7 @@ export interface FilesService {
 export const filesServiceDefinition = {
   token: APP_FILES,
   pluginId: 'svc.files',
+  visibility: 'trusted' as const,
   inject: ['app.network', 'app.storage'] as string[],
   methods: ['download', 'downloadMedia', 'downloadMediaURL', 'upload', 'getDownload', 'getUpload', 'cancelDownload', 'isDownloading', 'getDoc', 'saveDoc', 'getManager', 'isAvailable'] as const
 };

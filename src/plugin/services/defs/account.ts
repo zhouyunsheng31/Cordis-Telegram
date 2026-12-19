@@ -22,6 +22,7 @@ export interface AccountService {
 export const accountServiceDefinition = {
   token: APP_ACCOUNT,
   pluginId: 'svc.account',
+  visibility: 'trusted' as const,
   inject: ['app.state', 'app.storage'] as string[],
   methods: ['getMyId', 'getPremium', 'getAccountTTL', 'setAccountTTL', 'getAuthorizations', 'resetAuthorization', 'getManager', 'isAvailable'] as const
 };

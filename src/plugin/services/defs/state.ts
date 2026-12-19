@@ -21,6 +21,7 @@ export interface StateService {
 export const stateServiceDefinition = {
   token: APP_STATE,
   pluginId: 'svc.state',
+  visibility: 'trusted' as const,
   inject: ['app.storage'] as string[],
   methods: ['getState', 'setByKey', 'pushToState', 'updateLocalState', 'getManager', 'isAvailable'] as const
 };

@@ -4,6 +4,7 @@
 > 分支：`plugin-kernel`
 > 状态：P1 的「核心领域服务抽取」部分已落地（2026-12-18）；P1 蓝图中的 UI slots、事件三域、lint/CI 规则顺延 P2（见 `docs/plugin-architecture.md` §5）。
 > 上游 P0 文档：`docs/plugin-architecture.md`
+> P1.5 后续：服务可见性分级、Profile/Bundles/Patch 分层配置与事件三域见 `docs/plugin-p1.5-config-visibility.md`（2026-12-18）
 
 ---
 

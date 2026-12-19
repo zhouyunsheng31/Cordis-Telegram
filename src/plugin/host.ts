@@ -2,8 +2,11 @@
  * TwebPluginHost — a Cordis 4 plugin host for tweb.
  *
  * Responsibilities:
- *  - register built-in / third-party plugin manfiest + Cordis components
- *  - resolve the config tree (profile/bundle/patch rows) and boot plugins
+ *  - register built-in / third-party plugin manifests + Cordis components
+ *  - resolve the layered config plan (manifest defaults -> build defaults ->
+ *    profile -> bundles -> remote -> local patch -> session overlay -> URL ->
+ *    safe mode, then security policy) into a ResolvedPluginPlan
+ *  - enforce service/plugin visibility tiers and event-domain boundaries
  *  - runtime enable / disable / reload (unload is fiber.dispose, so every
  *    ctx.effect, ctx.on, ctx.provide registration is reversed)
  *  - expose the `messageRenderers` registry and `pluginManager` service
@@ -16,11 +19,33 @@ import {MessageRendererRegistry} from './services/messageRenderers';
 import {notifyPluginHostChanged} from './runtime';
 import {
   DEFAULT_PLUGIN_CONFIG,
-  isRowEnabled,
   normalizeConfigInput,
-  resolvePluginConfig,
-  rowConfig
+  resolvePluginConfig
 } from './config';
+import {
+  deepCloneConfig,
+  PLUGIN_API_VERSION,
+  planToConfigRows,
+  resolvePluginPlan,
+  type PluginPlanDescriptor,
+  type ResolvedPluginPlan
+} from './plan';
+import {
+  checkServiceAccess,
+  checkVisibilityRequirement,
+  effectivePluginVisibility,
+  getServiceVisibility as classifyServiceVisibility,
+  isServiceVisibility,
+  listServiceVisibilities,
+  type ServiceVisibilityOverrides
+} from './visibility';
+import {
+  checkEventAccess,
+  listEventDomains,
+  type EventAccessAction,
+  type EventVisibilityOverrides
+} from './domains';
+import {satisfiesVersionRange} from './semver';
 import type {
   BuiltinPlugin,
   MessageRenderActions,
@@ -31,7 +56,8 @@ import type {
   PluginInfo,
   PluginLogEntry,
   PluginManifest,
-  PluginStateName
+  PluginStateName,
+  ServiceVisibility
 } from './types';
 import type {PluginHostLike} from './hostLike';
 
@@ -48,6 +74,7 @@ type PluginRecord = {
   component: any;
   defaultConfig: PluginConfig;
   config: PluginConfig;
+  grantedVisibility: ServiceVisibility;
   fiber?: Fiber;
   enabled: boolean;
   error?: string;
@@ -80,25 +107,34 @@ function errorMessage(error: unknown): string {
   }
 }
 
+function normalizeGrant(input: any): ServiceVisibility | undefined {
+  if(input === undefined || input === null) return undefined;
+  if(typeof input === 'string') return isServiceVisibility(input) ? input : undefined;
+  if(typeof input === 'object') {
+    const value = input.visibility ?? input.grantedVisibility;
+    return isServiceVisibility(value) ? value : undefined;
+  }
+  return undefined;
+}
+
 export class TwebPluginHost implements PluginHostLike {
   readonly id = 'tweb-plugin-host';
   readonly root: Context;
   readonly registry: MessageRendererRegistry;
   private options: PluginHostOptions;
   private plugins = new Map<string, PluginRecord>();
-  private configRows: PluginConfigEntry[];
+  private runtimeOverlay: PluginConfigEntry[] = [];
   private logs: PluginLogEntry[] = [];
   private listeners = new Set<() => void>();
   private booted = false;
   private disposed = false;
+  private planDirty = true;
+  private cachedPlan: ResolvedPluginPlan | undefined;
 
   constructor(options: PluginHostOptions = {}) {
     this.options = options;
     this.root = new Context();
     this.registry = new MessageRendererRegistry();
-    this.configRows = options.config ?
-      normalizeConfigInput(options.config) :
-      normalizeConfigInput(DEFAULT_PLUGIN_CONFIG);
 
     this.registry.subscribe(() => this.notify());
     (this.root as any).provide('messageRenderers', this.registry);
@@ -125,6 +161,7 @@ export class TwebPluginHost implements PluginHostLike {
         record.error = errorMessage(snapshot?.error ?? 'fiber failed');
         this.log('error', `plugin failed: ${record.manifest.id}: ${record.error}`);
         this.emit('tweb/plugin-error', {id: record.manifest.id, error: snapshot?.error});
+        this.emit('session/plugin-error', {id: record.manifest.id, error: snapshot?.error});
         this.notify();
       }
     };
@@ -139,7 +176,7 @@ export class TwebPluginHost implements PluginHostLike {
   /* Registration                                                            */
   /* ---------------------------------------------------------------------- */
 
-  registerPlugin(plugin: BuiltinPlugin): void {
+  registerPlugin(plugin: BuiltinPlugin, grant?: ServiceVisibility | {visibility?: ServiceVisibility; grantedVisibility?: ServiceVisibility}): void {
     const manifest: PluginManifest = plugin?.manifest;
     if(!manifest || typeof manifest.id !== 'string' || !PLUGIN_ID_RE.test(manifest.id)) {
       throw new Error('registerPlugin: manifest.id must match /^[a-z0-9][a-z0-9._-]*$/i');
@@ -147,6 +184,16 @@ export class TwebPluginHost implements PluginHostLike {
     if(this.plugins.has(manifest.id)) {
       throw new Error(`registerPlugin: duplicate plugin id "${manifest.id}"`);
     }
+    if(manifest.visibility !== undefined && !isServiceVisibility(manifest.visibility)) {
+      throw new Error(`registerPlugin: "${manifest.id}" has invalid manifest.visibility "${String(manifest.visibility)}"`);
+    }
+
+    const explicitGrant = normalizeGrant(grant);
+    if((grant !== undefined) && explicitGrant === undefined) {
+      throw new Error(`registerPlugin: "${manifest.id}" received an invalid visibility grant`);
+    }
+    const defaultGrant = this.options.defaultPluginVisibility ?? 'internal';
+    const grantedVisibility: ServiceVisibility = explicitGrant ?? (isServiceVisibility(defaultGrant) ? defaultGrant : 'internal');
 
     const raw: any = plugin.component;
     let component: any;
@@ -173,7 +220,9 @@ export class TwebPluginHost implements PluginHostLike {
       description: manifest.description || '',
       order: manifest.order ?? 100,
       tags: manifest.tags ?? [],
-      required: !!manifest.required
+      required: !!manifest.required,
+      dependencies: manifest.dependencies ? {...manifest.dependencies} : {},
+      provides: manifest.provides ? [...manifest.provides] : []
     };
 
     this.plugins.set(manifest.id, {
@@ -181,13 +230,15 @@ export class TwebPluginHost implements PluginHostLike {
       component,
       defaultConfig: {...(plugin.defaultConfig ?? {}), ...(manifest.defaultConfig ?? {})},
       config: {...(plugin.defaultConfig ?? {}), ...(manifest.defaultConfig ?? {})},
+      grantedVisibility,
       enabled: false,
       loadCount: 0
     });
+    this.invalidatePlan();
   }
 
-  register(plugin: BuiltinPlugin): void {
-    this.registerPlugin(plugin);
+  register(plugin: BuiltinPlugin, grant?: ServiceVisibility | {visibility?: ServiceVisibility; grantedVisibility?: ServiceVisibility}): void {
+    this.registerPlugin(plugin, grant);
   }
 
   hasPlugin(id: string): boolean {
@@ -195,19 +246,74 @@ export class TwebPluginHost implements PluginHostLike {
   }
 
   /* ---------------------------------------------------------------------- */
-  /* Config                                                                  */
+  /* Config / plan                                                           */
   /* ---------------------------------------------------------------------- */
 
+  private invalidatePlan(): void {
+    this.planDirty = true;
+    this.cachedPlan = undefined;
+  }
+
+  private planDescriptors(): PluginPlanDescriptor[] {
+    const result: PluginPlanDescriptor[] = [];
+    for(const record of this.plugins.values()) {
+      result.push({
+        manifest: record.manifest,
+        defaultConfig: record.defaultConfig,
+        grantedVisibility: record.grantedVisibility,
+        inject: this.injectList(record)
+      });
+    }
+    return result;
+  }
+
+  private resolvePlanNow(): ResolvedPluginPlan {
+    const options = this.options;
+    const overlayRows = [
+      ...normalizeConfigInput(options.sessionOverlay),
+      ...normalizeConfigInput(options.config),
+      ...this.runtimeOverlay
+    ];
+    const defaultGrant = isServiceVisibility(options.defaultPluginVisibility) ? options.defaultPluginVisibility : 'internal';
+    const search = options.search !== undefined ? options.search : (typeof location !== 'undefined' ? location.search : '');
+    return resolvePluginPlan({
+      plugins: this.planDescriptors(),
+      buildDefaults: options.buildDefaults !== undefined ? options.buildDefaults : DEFAULT_PLUGIN_CONFIG,
+      profile: options.profile,
+      bundles: options.bundles,
+      remoteConfig: options.remoteConfig,
+      localPatch: options.localPatch,
+      sessionOverlay: overlayRows.length ? overlayRows : undefined,
+      storage: options.storage,
+      includeWindow: options.includeWindow,
+      includeStorage: options.includeStorage,
+      search,
+      safeMode: options.safeMode,
+      serviceVisibility: options.serviceVisibility,
+      defaultGrantVisibility: defaultGrant,
+      hostVersion: options.hostVersion ?? PLUGIN_API_VERSION
+    });
+  }
+
+  getPlan(): ResolvedPluginPlan {
+    if(!this.cachedPlan || this.planDirty) {
+      this.cachedPlan = this.resolvePlanNow();
+      this.planDirty = false;
+    }
+    return this.cachedPlan;
+  }
+
+  getDiagnostics() {
+    return this.getPlan().diagnostics;
+  }
+
   getConfig(): PluginConfigEntry[] {
-    return this.configRows.map((row) => ({...row, config: {...(row.config ?? {})}}));
+    return planToConfigRows(this.getPlan());
   }
 
-  private findRow(id: string): PluginConfigEntry | undefined {
-    return this.configRows.find((row) => row.id === id);
-  }
-
-  private resolveConfigFor(record: PluginRecord): PluginConfig {
-    const config = rowConfig(this.findRow(record.manifest.id), record.defaultConfig);
+  private resolveConfigFor(record: PluginRecord, plan?: ResolvedPluginPlan): PluginConfig {
+    const resolved = plan ?? this.getPlan();
+    const config = deepCloneConfig(resolved.config[record.manifest.id] ?? record.defaultConfig ?? {});
     const needsRootScope = record.manifest.id === 'app-bridge' ||
       record.manifest.tags?.includes('app-service') ||
       record.manifest.tags?.includes('root-scope');
@@ -229,16 +335,123 @@ export class TwebPluginHost implements PluginHostLike {
   async setPluginConfig(id: string, patch: PluginConfig): Promise<boolean> {
     const record = this.plugins.get(id);
     if(!record) return false;
-    const existing = this.findRow(id);
+    const existing = this.runtimeOverlay.find((row) => row.id === id);
     if(existing) {
       existing.config = {...(existing.config ?? {}), ...(patch ?? {})};
     } else {
-      this.configRows.push({id, enabled: true, config: {...(patch ?? {})}});
+      this.runtimeOverlay.push({id, config: {...(patch ?? {})}});
     }
+    this.invalidatePlan();
     record.config = this.resolveConfigFor(record);
     if(record.enabled) return this.reload(id);
     this.notify();
     return true;
+  }
+
+  /* ---------------------------------------------------------------------- */
+  /* Visibility checks                                                       */
+  /* ---------------------------------------------------------------------- */
+
+  private recordVisibility(record: PluginRecord): {
+    declared: ServiceVisibility;
+    granted: ServiceVisibility;
+    effective: ServiceVisibility;
+  } {
+    const declared = isServiceVisibility(record.manifest.visibility) ? record.manifest.visibility : 'trusted';
+    const granted = isServiceVisibility(record.grantedVisibility) ? record.grantedVisibility : 'internal';
+    return {declared, granted, effective: effectivePluginVisibility(declared, granted)};
+  }
+
+  private validateRecordAccess(record: PluginRecord): Error | undefined {
+    const {declared, granted, effective} = this.recordVisibility(record);
+    const requirementError = checkVisibilityRequirement(record.manifest.id, declared, granted);
+    if(requirementError) return requirementError;
+    const identity = {id: record.manifest.id, visibility: effective};
+    const overrides = this.options.serviceVisibility;
+    for(const token of this.injectList(record)) {
+      const result = checkServiceAccess(identity, token, overrides, 'access');
+      if(!result.allowed) return result.error;
+    }
+    for(const token of record.manifest.provides ?? []) {
+      const result = checkServiceAccess(identity, token, overrides, 'provide');
+      if(!result.allowed) return result.error;
+    }
+    if(record.manifest.apiVersion) {
+      const hostVersion = this.options.hostVersion ?? PLUGIN_API_VERSION;
+      if(!satisfiesVersionRange(hostVersion, record.manifest.apiVersion)) {
+        return new Error(`Plugin "${record.manifest.id}" requires host API ${record.manifest.apiVersion}, host provides ${hostVersion}`);
+      }
+    }
+    for(const [depId, range] of Object.entries(record.manifest.dependencies ?? {})) {
+      const dependency = this.plugins.get(depId);
+      if(!dependency) {
+        return new Error(`Plugin "${record.manifest.id}" depends on missing plugin "${depId}" (${range})`);
+      }
+      const version = dependency.manifest.version ?? '0.0.0';
+      if(!satisfiesVersionRange(version, range)) {
+        return new Error(`Plugin "${record.manifest.id}" requires "${depId}" ${range}, but found ${version}`);
+      }
+    }
+    return undefined;
+  }
+
+  checkServiceAccessFor(pluginId: string, serviceToken: string, action: 'access' | 'provide' = 'access') {
+    const record = this.plugins.get(pluginId);
+    if(!record) throw new Error(`Unknown plugin "${pluginId}"`);
+    const {effective} = this.recordVisibility(record);
+    return checkServiceAccess({id: pluginId, visibility: effective}, serviceToken, this.options.serviceVisibility, action);
+  }
+
+  /** Guarded service lookup: rejects with PluginVisibilityError when denied. */
+  getServiceFor<T = any>(pluginId: string, name: string): T | undefined {
+    const result = this.checkServiceAccessFor(pluginId, name);
+    if(!result.allowed) throw result.error;
+    return this.getService<T>(name);
+  }
+
+  canAccessEvent(pluginId: string, event: string, action: EventAccessAction = 'on') {
+    const record = this.plugins.get(pluginId);
+    if(!record) throw new Error(`Unknown plugin "${pluginId}"`);
+    const {effective} = this.recordVisibility(record);
+    return checkEventAccess(
+      {id: pluginId, visibility: effective},
+      event,
+      action,
+      this.options.eventVisibility as EventVisibilityOverrides | undefined
+    );
+  }
+
+  /** Guarded subscription: external plugins cannot listen to live/cap events. */
+  onFor(pluginId: string, event: string, listener: (...args: any[]) => any): () => void {
+    const result = this.canAccessEvent(pluginId, event, 'on');
+    if(!result.allowed) throw result.error;
+    return (this.root as any).on(event, listener);
+  }
+
+  /** Guarded emit: external plugins cannot emit live/cap events. */
+  emitFor(pluginId: string, event: string, ...args: any[]): void {
+    const result = this.canAccessEvent(pluginId, event, 'emit');
+    if(!result.allowed) throw result.error;
+    (this.root as any).emit(event, ...args);
+  }
+
+  /** Narrow guarded API handed to a plugin / future external broker. */
+  getPluginApi(pluginId: string): any {
+    const record = this.plugins.get(pluginId);
+    if(!record) throw new Error(`Unknown plugin "${pluginId}"`);
+    const {declared, granted, effective} = this.recordVisibility(record);
+    return {
+      id: pluginId,
+      visibility: effective,
+      declaredVisibility: declared,
+      grantedVisibility: granted,
+      getService: <T = any>(name: string) => this.getServiceFor<T>(pluginId, name),
+      checkService: (name: string) => this.checkServiceAccessFor(pluginId, name),
+      on: (name: string, listener: (...args: any[]) => any) => this.onFor(pluginId, name, listener),
+      emit: (name: string, ...args: any[]) => this.emitFor(pluginId, name, ...args),
+      checkEvent: (name: string, action: EventAccessAction = 'on') => this.canAccessEvent(pluginId, name, action),
+      getConfig: () => deepCloneConfig(this.getPlan().config[pluginId] ?? this.resolveConfigFor(record))
+    };
   }
 
   /* ---------------------------------------------------------------------- */
@@ -248,24 +461,27 @@ export class TwebPluginHost implements PluginHostLike {
   async boot(): Promise<void> {
     if(this.booted) return;
     this.booted = true;
-    const rows = this.configRows;
-    const profile = this.options.profile ? ` profile=${this.options.profile}` : '';
-    this.log('info', `boot: ${this.plugins.size} registered plugin(s), ${rows.length} config row(s)${profile}`);
+    const plan = this.getPlan();
+    const profile = plan.profile ? ` profile=${plan.profile}` : '';
+    this.log('info', `boot: ${this.plugins.size} registered plugin(s), ${plan.enabled.length} enabled, ${Object.keys(plan.disabled).length} disabled${profile}`);
 
-    const ordered = [...this.plugins.values()].sort((left, right) => {
-      const order = (left.manifest.order ?? 100) - (right.manifest.order ?? 100);
-      return order || left.manifest.id.localeCompare(right.manifest.id);
-    });
-
-    for(const record of ordered) {
-      const row = this.findRow(record.manifest.id);
-      const enabled = record.manifest.required ? true : (row ? isRowEnabled(row) : true);
-      record.config = this.resolveConfigFor(record);
-      if(!enabled) {
-        this.log('debug', `plugin disabled by config: ${record.manifest.id}`);
-        continue;
+    for(const diagnostic of plan.diagnostics) {
+      if(diagnostic.severity === 'error') {
+        this.log('error', `plan: ${diagnostic.message}`, diagnostic.details, diagnostic.pluginId);
+      } else if(diagnostic.severity === 'warning') {
+        this.log('warn', `plan: ${diagnostic.message}`, diagnostic.details, diagnostic.pluginId);
       }
-      await this.enable(record.manifest.id);
+    }
+    if(!plan.kernelEnabled) {
+      this.log('warn', `plugin kernel disabled by plan (${plan.fallback ?? 'safe fallback'}); no plugins loaded`);
+      return;
+    }
+
+    for(const id of plan.order) {
+      const record = this.plugins.get(id);
+      if(!record) continue;
+      record.config = this.resolveConfigFor(record, plan);
+      await this.enable(id);
     }
   }
 
@@ -277,7 +493,9 @@ export class TwebPluginHost implements PluginHostLike {
     record.missing = undefined;
     record.error = undefined;
     this.log('info', `plugin loaded: ${record.manifest.id}`);
-    this.emit('tweb/plugin-loaded', this.infoFor(record));
+    const info = this.infoFor(record);
+    this.emit('tweb/plugin-loaded', info);
+    this.emit('session/plugin-loaded', info);
     this.notify();
   }
 
@@ -289,6 +507,19 @@ export class TwebPluginHost implements PluginHostLike {
     }
     if(this.disposed) return false;
     if(record.fiber && record.enabled) return true;
+
+    const accessError = this.validateRecordAccess(record);
+    if(accessError) {
+      record.error = errorMessage(accessError);
+      record.enabled = false;
+      record.missing = undefined;
+      record.loadCount++;
+      this.log('error', `plugin "${id}" rejected: ${record.error}`, undefined, id);
+      this.emit('tweb/plugin-error', {id, error: accessError});
+      this.emit('session/plugin-error', {id, error: accessError});
+      this.notify();
+      return false;
+    }
 
     const config = this.resolveConfigFor(record);
     record.config = config;
@@ -308,6 +539,7 @@ export class TwebPluginHost implements PluginHostLike {
       record.loadCount++;
       this.log('error', `plugin "${id}" failed to load: ${record.error}`);
       this.emit('tweb/plugin-error', {id, error});
+      this.emit('session/plugin-error', {id, error});
       if(record.fiber) {
         try {
           await record.fiber.dispose();
@@ -326,6 +558,7 @@ export class TwebPluginHost implements PluginHostLike {
       record.loadCount++;
       this.log('error', `plugin "${id}" failed to load: ${record.error}`);
       this.emit('tweb/plugin-error', {id, error});
+      this.emit('session/plugin-error', {id, error});
       try {
         await fiber.dispose();
       } catch {}
@@ -371,6 +604,7 @@ export class TwebPluginHost implements PluginHostLike {
 
     this.log('info', `plugin unloaded: ${id}`);
     this.emit('tweb/plugin-unloaded', id);
+    this.emit('session/plugin-unloaded', id);
     this.notify();
     return true;
   }
@@ -448,6 +682,13 @@ export class TwebPluginHost implements PluginHostLike {
       stateCode = -1;
     }
 
+    const planEntry = this.plugins.has(record.manifest.id) ? this.getPlan().plugins[record.manifest.id] : undefined;
+    const {declared, granted, effective} = this.recordVisibility(record);
+    let disabledReason: string | undefined;
+    if(!record.enabled) {
+      disabledReason = record.error ? undefined : (planEntry?.disabledReason ?? undefined);
+    }
+
     return {
       id: record.manifest.id,
       name: record.manifest.name,
@@ -462,6 +703,10 @@ export class TwebPluginHost implements PluginHostLike {
       order: record.manifest.order ?? 100,
       tags: record.manifest.tags ?? [],
       required: !!record.manifest.required,
+      visibility: effective,
+      declaredVisibility: declared,
+      grantedVisibility: granted,
+      disabledReason,
       loadCount: record.loadCount,
       loadedAt: record.loadedAt,
       config: {...record.config}
@@ -490,12 +735,23 @@ export class TwebPluginHost implements PluginHostLike {
     return record ? this.infoFor(record) : undefined;
   }
 
-  getService<T = any>(name: string): T | undefined {
+  getService<T = any>(name: string, requesterId?: string): T | undefined {
+    if(requesterId !== undefined) {
+      return this.getServiceFor<T>(requesterId, name);
+    }
     try {
       return (this.root as any).get(name) as T;
     } catch {
       return undefined;
     }
+  }
+
+  getServiceVisibility(name: string): ServiceVisibility {
+    return classifyServiceVisibility(name, this.options.serviceVisibility as ServiceVisibilityOverrides | undefined);
+  }
+
+  listServiceVisibilities(): Record<string, ServiceVisibility> {
+    return listServiceVisibilities(this.options.serviceVisibility as ServiceVisibilityOverrides | undefined);
   }
 
   listServices(): string[] {
@@ -574,13 +830,27 @@ export class TwebPluginHost implements PluginHostLike {
     return {
       sendText: async (text: string, meta?: Record<string, any>): Promise<boolean> => {
         const peerId = meta?.peerId ?? input.message?.peerId;
-        const payload = {text, peerId, message: input.message, meta};
-        this.emit('tweb/message-action', payload);
-        if(peerId !== undefined && peerId !== null) {
+        let payload: any = {text, peerId, message: input.message, meta};
+        // `live/before-send` waterfall: trusted plugins may rewrite or veto.
+        try {
+          const transformed = (this.root as any).waterfall('live/before-send', payload, () => payload);
+          if(transformed === null) return false;
+          if(transformed && typeof transformed === 'object') {
+            payload = {...payload, ...transformed};
+          }
+        } catch(error) {
+          this.log('warn', 'live/before-send listener failed', error);
+        }
+        const finalText = typeof payload.text === 'string' ? payload.text : text;
+        const finalPeerId = payload.peerId ?? peerId;
+        const finalPayload = {...payload, text: finalText, peerId: finalPeerId};
+        this.emit('tweb/message-action', finalPayload);
+        this.emit('live/message-action', finalPayload);
+        if(finalPeerId !== undefined && finalPeerId !== null) {
           const messages = this.getService<any>('app.messages');
           if(messages && typeof messages.sendText === 'function') {
             try {
-              await messages.sendText({peerId, text});
+              await messages.sendText({peerId: finalPeerId, text: finalText});
               return true;
             } catch(error) {
               this.log('warn', 'actions.sendText failed', error);
@@ -602,7 +872,7 @@ export class TwebPluginHost implements PluginHostLike {
   createDebugApi(): any {
     const api: any = {
       host: this,
-      version: '0.1.0',
+      version: '0.2.0',
       list: () => this.list(),
       plugins: () => this.list(),
       inspect: (id?: string) => (id ? this.getPluginInfo(id) : this.list()),
@@ -612,6 +882,14 @@ export class TwebPluginHost implements PluginHostLike {
       reload: (id: string) => this.reload(id),
       config: () => this.getConfig(),
       setConfig: (id: string, config: PluginConfig) => this.setPluginConfig(id, config),
+      plan: () => this.getPlan(),
+      diagnostics: () => this.getDiagnostics(),
+      visibility: (name: string) => this.getServiceVisibility(name),
+      serviceVisibilities: () => this.listServiceVisibilities(),
+      eventDomains: () => listEventDomains(),
+      canAccessService: (pluginId: string, name: string) => this.checkServiceAccessFor(pluginId, name),
+      canAccessEvent: (pluginId: string, name: string, action?: EventAccessAction) => this.canAccessEvent(pluginId, name, action),
+      pluginApi: (pluginId: string) => this.getPluginApi(pluginId),
       renderers: () => this.listRenderers().map((renderer) => ({
         id: renderer.id,
         title: renderer.title,
@@ -636,6 +914,9 @@ export class TwebPluginHost implements PluginHostLike {
         '  .renderers()                message renderers in priority order\n' +
         '  .services(name?)            list services or read one\n' +
         '  .config() .setConfig(id, c) view / patch plugin config\n' +
+        '  .plan() .diagnostics()      resolved plan, sources and diagnostics\n' +
+        '  .visibility(tok) .eventDomains() service/event visibility policy\n' +
+        '  .canAccessService(id, tok)  visibility check for a plugin\n' +
         '  .logs(n?)                   recent kernel log lines\n' +
         '  .emit(name, ...args)        dispatch a Cordis event'
       );
