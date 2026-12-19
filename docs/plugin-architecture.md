@@ -2,7 +2,7 @@
 
 > 仓库：`zhouyunsheng31/Cordis-Telegram`（原 `zhouyunsheng31/tweb`，fork 自 `morethanwords/tweb`，GPL-3.0）
 > 分支：`plugin-kernel`
-> 阶段：P0 已落地（Cordis 4 内核脚手架 + 20 个 app 服务桥 + 消息渲染扩展点 + Markdown/LaTeX/A2UI 三个示例插件 + 单元测试）；P1 服务缝已落地（9 个领域 Service Definition + 独立 `svc.*` Provider 插件 + `app-bridge` 兼容别名，详见 `docs/plugin-p1-services.md`）；P1.5 已落地（服务可见性三级 internal/trusted/external + Profile/Bundles/Patch 分层配置与 ResolvedPluginPlan + 事件三域，详见 `docs/plugin-p1.5-config-visibility.md`）；P2a 已落地（UI slot 协议/注册表/权限/Solid 绑定 + 12 个内置 UI 插件 + 测试，详见 `docs/plugin-p2a-ui-slots.md`）；P2b 已落地（外部插件最小运行时 P4a MVP：Host Adapter + Capability Broker + Worker/QuickJS 沙箱、外部 SDK v0、两个本地包示例与测试，详见 `docs/plugin-p2b-external-runtime.md`）
+> 阶段：P0 已落地（Cordis 4 内核脚手架 + 20 个 app 服务桥 + 消息渲染扩展点 + Markdown/LaTeX/A2UI 三个示例插件 + 单元测试）；P1 服务缝已落地（9 个领域 Service Definition + 独立 `svc.*` Provider 插件 + `app-bridge` 兼容别名，详见 `docs/plugin-p1-services.md`）；P1.5 已落地（服务可见性三级 internal/trusted/external + Profile/Bundles/Patch 分层配置与 ResolvedPluginPlan + 事件三域，详见 `docs/plugin-p1.5-config-visibility.md`）；P2a 已落地（UI slot 协议/注册表/权限/Solid 绑定 + 12 个内置 UI 插件 + 测试，详见 `docs/plugin-p2a-ui-slots.md`）；P2b 已落地（外部插件最小运行时 P4a MVP：Host Adapter + Capability Broker + Worker/QuickJS 沙箱、外部 SDK v0、两个本地包示例与测试，详见 `docs/plugin-p2b-external-runtime.md`）；P3a 已落地（9 个真实业务领域服务插件 + 真实实现/降级 + UI 状态行联动，详见 `docs/plugin-p3a-domains.md`）
 > 参考：DeepSeek Harness（DSH，`deepseek-harness`，Cordis 4，约 440 个 package）、opencode（约 33 个 package，仅 transform/runtime hooks）
 
 ---
@@ -92,6 +92,22 @@ UI slot 协议/注册表套在 P1.5 可见性分级上，完整机制、slot/插
 | `docs/plugin-p2b-external-runtime.md` | 本文档 |
 
 验证（2026-12-19）：`pluginExternalSdk` 11/11 + `pluginExternalRuntime` 15/15 + 既有 7 个回归文件 134/134 = **160/160 通过**；隔离 `tsc --noEmit` **0 error**。
+
+### P3a 已落地：真实业务领域服务插件化（2026-12-19）
+
+在 P1 的 Service Definition / Provider / Consumer 模式上继续拆出 9 个可独立启停的真实业务领域服务插件：`svc.media`（`media.cache`）、`svc.stickers`（`sticker.sets`）、`svc.search`（`search.global`）、`svc.stories`（`stories.core`）、`svc.calls`（`calls.core`）、`svc.notifications`（`notify.core`）、`svc.drafts`（`msg.drafts`）、`svc.filters`（`dialog.folders`）、`svc.contacts`（`user.contacts`）。每个插件均为 `trusted`，inject P1 的 `app.*` 核心服务；实现复用 tweb 既有 helpers（下载选项、贴纸集、故事隐私/链接/轮询、搜索类型、草稿相等、文件夹排序/归档、通知当前聊天判定）并加入缓存/去重/并发/节流/状态机/持久化/失败降级；新增 external 声明式 UI 插件 `ui.settings.domains`（`settings.page` key `domains`）显示领域插件状态与禁用降级提示。完整清单、依赖图、启停方式、测试结果与遗留见 **`docs/plugin-p3a-domains.md`**。
+
+| 路径 | 作用 |
+|---|---|
+| `src/plugin/services/defs/media.ts` 等 9 个领域定义 + `defs/domains.ts` | 9 个领域 Service Definition（token、接口、方法清单、trusted/inject 元数据）与 `DOMAIN_SERVICE_TOKENS/PLUGIN_IDS/Map` 聚合 |
+| `src/plugin/domains/*.ts` | 9 个领域真实实现 + `shared.ts`（LRU+TTL、并发限制、in-flight、存储/manager 安全解析、持久化） |
+| `src/plugin/plugins/domains/*.ts` | 9 个 Provider 插件（`svc.*`，order 40–48）与通用工厂；manifest/provides/inject、自动 `getRootScope` + storage 注入、fiber dispose |
+| `src/plugin/config.ts` / `plan.ts` / `visibility.ts` / `plugins/index.ts` | 默认配置行、`minimal` 禁用、新增 `domains` bundle、`media` bundle 更新、trusted 可见性表、BUILTIN_PLUGINS 接入（a2ui 之后、UI 之前） |
+| `src/plugin/plugins/ui/domains.ts` + `settings.tsx` + `tweb/domainStatusBridge.ts` | `ui.settings.domains` 声明式 UI 插件（settings.page key `domains`）与状态桥：显示 `9/9 active` 或 `7/9 active · 2 disabled` 降级提示 |
+| `src/tests/pluginP3a.test.tsx` | 19 条 P3a 领域/降级/依赖级联/UI 联动测试 |
+| `docs/plugin-p3a-domains.md` | P3a 文档（插件清单、依赖图、启停、测试、遗留） |
+
+验证（2026-12-19）：`pluginP3a` 19/19 + 既有 10 个回归文件 164/164 = **183/183 通过**；隔离 `tsc --noEmit` **0 error**（临时 tsconfig + 类型 stub，提交前已清理）。
 
 ---
 
@@ -424,7 +440,8 @@ renderers / ui.* (ui.chat.*, ui.composer.*, ui.sidebar.*, ui.popups.*, ...)
 - 性能：渲染器候选缓存（按 `text+pluginRevision`）、owner-scoped 选择、避免首屏 match 扫描；插件懒加载 chunk 预算。
 
 ### P3 — 其余领域 / 媒体 / 通话 / Stories / 商业化
-- 拆 `stories.*`、`news.*`、`files.docs/photos/webdocs`、`stickers/emoji/customEmoji`、`bots/inline-bots/attach-menu`、`calls/group-calls/rtmp/conference`、`notifications`、`payments/gifts/stars/wallet/boosts`、`games`、`ai.*`、`dialogs/filters`。
+- [x] P3a：真实业务领域服务插件化（9 个 `svc.*`：media/stickers/search/stories/calls/notifications/drafts/filters/contacts；trusted 服务 + 真实 helpers 桥接 + 缓存/去重/并发/节流/状态机/持久化/失败降级；`ui.settings.domains` 状态行与配置树禁用降级；`domains` bundle；19 条新测试，合计 183/183），详见 `docs/plugin-p3a-domains.md`。
+- [ ] 其余领域继续拆：`news.*`、`files.docs/photos/webdocs`、`bots/inline-bots/attach-menu`、`group-calls/rtmp/conference`、`payments/gifts/stars/wallet/boosts`、`games`、`ai.*`、`api.*` 细拆、`lang/themes` 等（P3a 已覆盖 media/stickers/search/stories/calls/notifications/drafts/filters/contacts）。
 - UI：`mediaViewer/mediaEditor/pdfViewer/mediaPeek`、`stories` viewer、`calls` UI、`emoticonsDropdown`、`folderTags/forumTab/communities/news`、`wallet/stars/gifts/premium`、`widgetSandbox`。
 - 每个 UI 插件提供 Solid root 生命周期挂点（`createRoot`/`dispose` 由 fiber 驱动）。
 
@@ -467,6 +484,7 @@ renderers / ui.* (ui.chat.*, ui.composer.*, ui.sidebar.*, ui.popups.*, ...)
 - **回归（已有）**：`solidMessageText.test.tsx`（39）+ `solidMessageBody.test.tsx`（14）全部通过。
 - **P1 服务缝（已有）**：`pluginServices.test.tsx` 9 条覆盖服务定义/无环图、9 个 provider 独立闭包加载与懒代理、rootScope 缺失或抛错兜底、`inject` pending 与恢复、单服务启停/重载清理、兼容层与渲染器不受影响、配置/URL 排除、Provider 替换；结果 9/9 通过（2026-12-18）。
 - **P1.5 / P2a（已有）**：`pluginP15.test.tsx` 27 条（可见性分级、分层配置与安全回退、事件三域）；`pluginUI.test.tsx` 19 条 + `pluginUIToolbar.test.ts` 2 条 + `bubbleImportedForward.test.ts` 增补 2 条（slot 注册/排序/启停/失败回落/权限、声明式安全渲染、Solid 热更新、主题变量、真实 `MessageRender`/`ChatBubbles`/工具栏接入与回落）；结果 P2a 合计 138/138 通过（2026-12-19）。
+- **P3a 领域服务（已有）**：`pluginP3a.test.tsx` 19 条覆盖 9 个领域定义/依赖图/配置/启停/重载/降级、媒体缓存与并发、贴纸/搜索/故事/通话/通知/草稿/文件夹/联系人真实逻辑、UI `ui.settings.domains` 状态行与 rootScope 抛错兜底；结果 P3a 合计 183/183 通过（2026-12-19）。
 - **后续 CI**：
   - 插件契约测试：每个 `def.*` 的 provider 套件（同一接口多个 provider 可换）；
   - 渲染器快照/差分（同一消息在默认渲染 vs 插件渲染的布局高度/滚动锚点）；
@@ -564,6 +582,7 @@ export const myBadgePlugin: BuiltinPlugin = {
 ### 测试命令
 ```bash
 export PATH=/root/.pots/node/bin:$PATH
+pnpm exec vitest run src/tests/pluginP3a.test.tsx
 pnpm exec vitest run src/tests/pluginServices.test.tsx
 pnpm exec vitest run src/tests/pluginKernel.test.tsx
 pnpm exec vitest run src/tests/pluginP15.test.tsx

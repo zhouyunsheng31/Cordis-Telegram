@@ -12,6 +12,7 @@ export const UI_PLUGIN_IDS = [
   'ui.composer.toolbar.ai',
   'ui.composer.toolbar.formatting',
   'ui.composer.toolbar.insert',
+  'ui.settings.domains',
   'ui.settings.language',
   'ui.settings.shortcuts',
   'ui.sidebar.section.help',

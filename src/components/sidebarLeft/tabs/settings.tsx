@@ -41,6 +41,7 @@ import bigInt from 'big-integer';
 import {splitGrams} from '@components/wallet/format';
 import {isWalletAvailable, isWalletReleased} from '@lib/wallet/release';
 import {createKeyedSlotAccessor, renderSolidSlotNode} from '@/plugin/tweb/UISlotSolid';
+import {collectDomainStatus} from '@/plugin/tweb/domainStatusBridge';
 
 const WALLET_BALANCE_SHOWN_FROM = 10_000_000;
 /** the Money row's "New" goes four weeks after the wallet came out, 2026-09-29 (Android TextCell.applyNewSpanTimed) */
@@ -370,6 +371,19 @@ const Settings = () => {
               <Row.Title>{i18n('KeyboardShortcuts.Title')}</Row.Title>
             </Row>
           ));
+        }
+        if(props.row === 'domains') {
+          return renderSolidSlotNode(() => {
+            const status = collectDomainStatus();
+            return (
+              <Row>
+                <Row.Icon icon="data_filled" />
+                <Row.Title titleRight={status.summary} titleRightSecondary>
+                  Domain plugins
+                </Row.Title>
+              </Row>
+            );
+          });
         }
         return null;
       }

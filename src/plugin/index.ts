@@ -31,5 +31,6 @@ export {
   createMessagesService,
   createFilesService
 } from './services/domainServices';
-export {BUILTIN_PLUGINS, SERVICE_PLUGINS, SERVICE_PLUGIN_IDS} from './plugins';
+export {BUILTIN_PLUGINS, SERVICE_PLUGINS, SERVICE_PLUGIN_IDS, DOMAIN_PLUGINS, DOMAIN_PLUGIN_IDS} from './plugins';
+export * from './domains';
 export {bootTwebPlugins, shutdownTwebPlugins} from './boot';

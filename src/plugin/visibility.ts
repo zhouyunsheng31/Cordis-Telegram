@@ -17,7 +17,7 @@
  */
 
 import type {ServiceVisibility} from './types';
-import {APP_SERVICE_DEFINITIONS} from './services/defs';
+import {APP_SERVICE_DEFINITIONS, DOMAIN_SERVICE_DEFINITIONS} from './services/defs';
 
 export const SERVICE_VISIBILITY_TIERS: readonly ServiceVisibility[] = ['internal', 'trusted', 'external'];
 
@@ -106,6 +106,9 @@ const BUILTIN_SERVICE_VISIBILITY: Record<string, ServiceVisibility> = (() => {
   const map: Record<string, ServiceVisibility> = {...KERNEL_SERVICE_VISIBILITY};
   for(const token of LEGACY_INTERNAL_TOKENS) map[token] = 'internal';
   for(const definition of APP_SERVICE_DEFINITIONS) {
+    map[definition.token] = definition.visibility ?? 'trusted';
+  }
+  for(const definition of DOMAIN_SERVICE_DEFINITIONS) {
     map[definition.token] = definition.visibility ?? 'trusted';
   }
   return map;

@@ -15,6 +15,7 @@
  */
 
 import {getPluginUrlSelection} from './flags';
+import {DOMAIN_PLUGIN_IDS} from './plugins/domains/ids';
 import {UI_PLUGIN_IDS} from './plugins/ui/ids';
 import type {PluginConfig, PluginConfigEntry} from './types';
 
@@ -34,6 +35,7 @@ export const DEFAULT_PLUGIN_CONFIG: PluginConfigEntry[] = [
   {id: 'markdown', enabled: true, config: {}},
   {id: 'latex', enabled: true, config: {}},
   {id: 'a2ui', enabled: true, config: {}},
+  ...DOMAIN_PLUGIN_IDS.map((id) => ({id, enabled: true, config: {}})),
   ...UI_PLUGIN_IDS.map((id) => ({id, enabled: true, config: {}}))
 ];
 

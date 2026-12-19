@@ -2,7 +2,7 @@ import type {BuiltinPlugin} from '../../types';
 import {UI_PLUGIN_IDS} from './ids';
 import {BUBBLE_UI_PLUGINS, bubbleTimePlugin, bubbleEditedPlugin, bubbleViewsPlugin, bubbleStatusPlugin, bubbleRepliesPlugin} from './bubble';
 import {COMPOSER_UI_PLUGINS, composerToolbarFormattingPlugin, composerToolbarInsertPlugin, composerToolbarAiPlugin} from './composer';
-import {SETTINGS_UI_PLUGINS, sidebarSectionHelpPlugin, settingsLanguagePlugin, settingsShortcutsPlugin} from './settings';
+import {SETTINGS_UI_PLUGINS, sidebarSectionHelpPlugin, settingsDomainsPlugin, settingsLanguagePlugin, settingsShortcutsPlugin} from './settings';
 import {THEME_UI_PLUGINS, themeTokensPlugin} from './theme';
 
 export const UI_PLUGINS: BuiltinPlugin[] = [
@@ -29,6 +29,7 @@ export {
   composerToolbarFormattingPlugin,
   composerToolbarInsertPlugin,
   composerToolbarAiPlugin,
+  settingsDomainsPlugin,
   settingsLanguagePlugin,
   settingsShortcutsPlugin,
   sidebarSectionHelpPlugin,

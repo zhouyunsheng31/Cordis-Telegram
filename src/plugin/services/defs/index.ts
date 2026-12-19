@@ -22,6 +22,16 @@ export * from './users';
 export * from './chats';
 export * from './messages';
 export * from './files';
+export * from './media';
+export * from './stickers';
+export * from './search';
+export * from './stories';
+export * from './calls';
+export * from './notifications';
+export * from './drafts';
+export * from './filters';
+export * from './contacts';
+export * from './domains';
 
 import type {ServiceVisibility} from '../../types';
 import {storageServiceDefinition, APP_STORAGE, type StorageService} from './storage';

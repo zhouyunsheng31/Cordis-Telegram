@@ -47,7 +47,7 @@ import {
 import {resetPluginRuntime} from '@/plugin/runtime';
 import type {BuiltinPlugin, ServiceVisibility} from '@/plugin/types';
 
-const ALL_BUILTIN_IDS = ['app-bridge', ...APP_SERVICE_PLUGIN_IDS, 'markdown', 'latex', 'a2ui', 'ui.bubble.edited', 'ui.bubble.replies', 'ui.bubble.status', 'ui.bubble.time', 'ui.bubble.views', 'ui.composer.toolbar.ai', 'ui.composer.toolbar.formatting', 'ui.composer.toolbar.insert', 'ui.settings.language', 'ui.settings.shortcuts', 'ui.sidebar.section.help', 'ui.theme.tokens'];
+const ALL_BUILTIN_IDS = ['app-bridge', ...APP_SERVICE_PLUGIN_IDS, 'markdown', 'latex', 'a2ui', 'svc.media', 'svc.stickers', 'svc.search', 'svc.stories', 'svc.calls', 'svc.notifications', 'svc.drafts', 'svc.filters', 'svc.contacts', 'ui.bubble.edited', 'ui.bubble.replies', 'ui.bubble.status', 'ui.bubble.time', 'ui.bubble.views', 'ui.composer.toolbar.ai', 'ui.composer.toolbar.formatting', 'ui.composer.toolbar.insert', 'ui.settings.domains', 'ui.settings.language', 'ui.settings.shortcuts', 'ui.sidebar.section.help', 'ui.theme.tokens'];
 
 function createFakeScope() {
   const sent: any[] = [];

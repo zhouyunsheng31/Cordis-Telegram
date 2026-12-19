@@ -3,6 +3,8 @@
  */
 import type {BuiltinPlugin} from '../../types';
 import {createUISlotPlugin} from './plugin';
+import {settingsDomainsPlugin} from './domains';
+export {settingsDomainsPlugin};
 
 export const sidebarSectionHelpPlugin: BuiltinPlugin = createUISlotPlugin({
   id: 'ui.sidebar.section.help',
@@ -50,6 +52,7 @@ export const settingsShortcutsPlugin: BuiltinPlugin = createUISlotPlugin({
 });
 
 export const SETTINGS_UI_PLUGINS: BuiltinPlugin[] = [
+  settingsDomainsPlugin,
   settingsLanguagePlugin,
   settingsShortcutsPlugin,
   sidebarSectionHelpPlugin

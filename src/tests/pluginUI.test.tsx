@@ -570,7 +570,7 @@ describe('built-in UI slot plugins', () => {
     const debugApi = activeHost.createDebugApi();
     expect(debugApi.slots().some((slot: any) => slot.name === 'bubble.time' && slot.contributionCount >= 1)).toBe(true);
     expect(debugApi.contributions('bubble.time').map((item: any) => item.pluginId)).toEqual(['ui.bubble.time']);
-    expect(debugApi.slot('settings.page').map((item: any) => item.key).sort()).toEqual(['language', 'shortcuts']);
+    expect(debugApi.slot('settings.page').map((item: any) => item.key).sort()).toEqual(['domains', 'language', 'shortcuts']);
 
     const slotPlugins = (slot: string) => activeHost!.getUISlots().listContributions(slot)
       .map((item) => `${item.key ?? ''}:${item.id}:${item.pluginId}`);
@@ -581,6 +581,7 @@ describe('built-in UI slot plugins', () => {
     expect(slotPlugins('bubble.replies')).toEqual([':replies:ui.bubble.replies']);
     expect(slotPlugins('sidebar.section')).toEqual(['help:section.help:ui.sidebar.section.help']);
     expect(slotPlugins('settings.page').sort()).toEqual([
+      'domains:page.domains:ui.settings.domains',
       'language:page.language:ui.settings.language',
       'shortcuts:page.shortcuts:ui.settings.shortcuts'
     ]);

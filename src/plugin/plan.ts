@@ -21,6 +21,7 @@ import type {
 import {DEFAULT_PLUGIN_CONFIG, PLUGIN_STORAGE_KEY} from './config';
 import {getPluginsSearchParam} from './flags';
 import {APP_SERVICE_PLUGIN_IDS} from './services/defs';
+import {DOMAIN_PLUGIN_IDS} from './plugins/domains/ids';
 import {UI_PLUGIN_IDS} from './plugins/ui/ids';
 import {
   checkServiceAccess,
@@ -149,8 +150,9 @@ export type ConfigPreset = {
   bundles?: string[];
 };
 
-const ALL_BUILTIN_IDS = ['app-bridge', ...APP_SERVICE_PLUGIN_IDS, 'markdown', 'latex', 'a2ui', ...UI_PLUGIN_IDS];
+const ALL_BUILTIN_IDS = ['app-bridge', ...APP_SERVICE_PLUGIN_IDS, 'markdown', 'latex', 'a2ui', ...DOMAIN_PLUGIN_IDS, ...UI_PLUGIN_IDS];
 const RENDERER_IDS = ['markdown', 'latex', 'a2ui'];
+const DOMAIN_PLUGIN_ID_LIST = [...DOMAIN_PLUGIN_IDS];
 const UI_PLUGIN_ID_LIST = [...UI_PLUGIN_IDS];
 
 function disabledRows(ids: string[]): PluginConfigEntry[] {
@@ -172,8 +174,8 @@ export const PLUGIN_PROFILES: Record<string, ConfigPreset> = {
     plugins: []
   },
   minimal: {
-    description: 'Core domain services only; message renderer and UI slot plugins disabled.',
-    plugins: disabledRows([...RENDERER_IDS, ...UI_PLUGIN_ID_LIST])
+    description: 'P1 core domain services only; message renderer, P3a business-domain and UI slot plugins disabled.',
+    plugins: disabledRows([...RENDERER_IDS, ...DOMAIN_PLUGIN_ID_LIST, ...UI_PLUGIN_ID_LIST])
   },
   vanilla: {
     description: 'Compatibility path: only the required app-bridge plugin stays on.',
@@ -191,8 +193,12 @@ export const PLUGIN_PROFILES: Record<string, ConfigPreset> = {
 /** Built-in bundles (named plugin groups composable via profile or options). */
 export const PLUGIN_BUNDLES: Record<string, ConfigPreset> = {
   core: {
-    description: 'App bridge plus all nine domain services.',
+    description: 'App bridge plus all nine P1 core domain services.',
     plugins: enabledRows(['app-bridge', ...APP_SERVICE_PLUGIN_IDS])
+  },
+  domains: {
+    description: 'P3a business-domain services: media, stickers, search, stories, calls, notifications, drafts, filters, contacts.',
+    plugins: enabledRows(DOMAIN_PLUGIN_ID_LIST)
   },
   ui: {
     description: 'Built-in UI slot plugins (bubble metadata, composer toolbar, settings rows, theme tokens).',
@@ -203,8 +209,8 @@ export const PLUGIN_BUNDLES: Record<string, ConfigPreset> = {
     plugins: enabledRows(['svc.messages', 'svc.chats', 'svc.users', 'svc.files'])
   },
   media: {
-    description: 'File upload/download domain service.',
-    plugins: enabledRows(['svc.files'])
+    description: 'File upload/download plus media download/cache domain services.',
+    plugins: enabledRows(['svc.files', 'svc.media'])
   },
   markdown: {
     description: 'Markdown message renderer.',
