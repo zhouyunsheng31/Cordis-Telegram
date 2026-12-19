@@ -1,14 +1,33 @@
 /**
- * Stable ids of the built-in UI slot plugins (P2a + P3b).
+ * Stable ids of the built-in UI slot plugins (P2a + P3b + P5a + P5b).
  * Kept in a dependency-free module so config/plan can reference them without
  * importing plugin implementations (avoids cycles).
  */
 export const UI_PLUGIN_IDS = [
+  'ui.bubble.avatar',
+  'ui.bubble.botKeyboard',
+  'ui.bubble.comments',
+  'ui.bubble.dice',
   'ui.bubble.edited',
+  'ui.bubble.forward',
+  'ui.bubble.geo',
+  'ui.bubble.gift',
+  'ui.bubble.media',
+  'ui.bubble.pinnedBadge',
+  'ui.bubble.poll',
+  'ui.bubble.reactions',
   'ui.bubble.replies',
+  'ui.bubble.reply',
+  'ui.bubble.richMessage',
+  'ui.bubble.roundVideo',
+  'ui.bubble.scheduledBadge',
+  'ui.bubble.sender',
+  'ui.bubble.service',
   'ui.bubble.status',
+  'ui.bubble.sticker',
   'ui.bubble.time',
   'ui.bubble.views',
+  'ui.bubble.webpage',
   'ui.chat.topbar.back',
   'ui.chat.topbar.call',
   'ui.chat.topbar.groupCall',
@@ -21,6 +40,7 @@ export const UI_PLUGIN_IDS = [
   'ui.composer.toolbar.ai',
   'ui.composer.toolbar.formatting',
   'ui.composer.toolbar.insert',
+  'ui.date.separator',
   'ui.dialog.badge.botApp',
   'ui.dialog.badge.gram',
   'ui.dialog.badge.mentions',
@@ -57,7 +77,7 @@ export const UI_PLUGIN_IDS = [
   'ui.sidebar.menu.main',
   'ui.sidebar.newChatButton',
   'ui.sidebar.section.help',
-  'ui.theme.tokens'
+  'ui.theme.tokens',
 ] as const;
 
 export type UIPluginId = typeof UI_PLUGIN_IDS[number];

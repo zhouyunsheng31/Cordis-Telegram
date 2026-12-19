@@ -246,6 +246,10 @@ describe('P1 service definitions', () => {
       'markdown',
       'latex',
       'a2ui',
+      'renderer.code-highlight',
+      'renderer.instant-view',
+      'renderer.quote',
+      'renderer.placeholder',
       'svc.media',
       'svc.stickers',
       'svc.search',
@@ -283,11 +287,30 @@ describe('P1 service definitions', () => {
       'svc.dialogs',
       'svc.users-util',
       'svc.search-index',
+      'ui.bubble.avatar',
+      'ui.bubble.botKeyboard',
+      'ui.bubble.comments',
+      'ui.bubble.dice',
       'ui.bubble.edited',
+      'ui.bubble.forward',
+      'ui.bubble.geo',
+      'ui.bubble.gift',
+      'ui.bubble.media',
+      'ui.bubble.pinnedBadge',
+      'ui.bubble.poll',
+      'ui.bubble.reactions',
       'ui.bubble.replies',
+      'ui.bubble.reply',
+      'ui.bubble.richMessage',
+      'ui.bubble.roundVideo',
+      'ui.bubble.scheduledBadge',
+      'ui.bubble.sender',
+      'ui.bubble.service',
       'ui.bubble.status',
+      'ui.bubble.sticker',
       'ui.bubble.time',
       'ui.bubble.views',
+      'ui.bubble.webpage',
       'ui.chat.topbar.back',
       'ui.chat.topbar.call',
       'ui.chat.topbar.groupCall',
@@ -300,6 +323,7 @@ describe('P1 service definitions', () => {
       'ui.composer.toolbar.ai',
       'ui.composer.toolbar.formatting',
       'ui.composer.toolbar.insert',
+      'ui.date.separator',
       'ui.dialog.badge.botApp',
       'ui.dialog.badge.gram',
       'ui.dialog.badge.mentions',
@@ -336,7 +360,7 @@ describe('P1 service definitions', () => {
       'ui.sidebar.menu.main',
       'ui.sidebar.newChatButton',
       'ui.sidebar.section.help',
-      'ui.theme.tokens'
+      'ui.theme.tokens',
     ]);
 
     const byToken = new Map<string, AppServiceDefinition>();
@@ -662,7 +686,7 @@ describe('P1 service lifecycle and compatibility', () => {
     const {host, scope} = createHost(BUILTIN_PLUGINS);
     await host.boot();
 
-    expect(host.listRenderers().map((renderer) => renderer.id)).toEqual(['a2ui', 'latex', 'markdown']);
+    expect(host.listRenderers().map((renderer) => renderer.id)).toEqual(['a2ui', 'code-highlight', 'latex', 'instant-view', 'markdown', 'quote', 'placeholder']);
     expect(host.getService<any>('app.rootScope').getMyId()).toBe(42);
     expect(host.getService('tg.events')).toBeTruthy();
 
@@ -673,7 +697,7 @@ describe('P1 service lifecycle and compatibility', () => {
     for(const id of ['markdown', 'latex', 'a2ui']) {
       expect(host.getPluginInfo(id)?.state).toBe('active');
     }
-    expect(host.listRenderers().map((renderer) => renderer.id)).toEqual(['a2ui', 'latex', 'markdown']);
+    expect(host.listRenderers().map((renderer) => renderer.id)).toEqual(['a2ui', 'code-highlight', 'latex', 'instant-view', 'markdown', 'quote', 'placeholder']);
     const rendered = host.getMessageRenderers().render({text: '**still markdown**'});
     expect(rendered?.rendererId).toBe('markdown');
     expect(host.getService<any>('app.rootScope').getMyId()).toBe(42);
@@ -698,7 +722,7 @@ describe('P1 service lifecycle and compatibility', () => {
     expect(host.getService('tg.events')).toBeUndefined();
     expect(host.getPluginInfo('svc.chats')?.state).toBe('active');
     expect(host.getPluginInfo('svc.state')?.state).toBe('active');
-    expect(host.listRenderers().map((renderer) => renderer.id)).toEqual(['a2ui', 'latex', 'markdown']);
+    expect(host.listRenderers().map((renderer) => renderer.id)).toEqual(['a2ui', 'code-highlight', 'latex', 'instant-view', 'markdown', 'quote', 'placeholder']);
   });
 
   it('supports config-tree and URL exclusions for individual service plugins', async () => {
@@ -714,7 +738,7 @@ describe('P1 service lifecycle and compatibility', () => {
     expect(host.getPluginInfo('svc.messages')?.state).toBe('disabled');
     expect(host.getService(APP_MESSAGES)).toBeUndefined();
     expect(host.getPluginInfo('svc.storage')?.state).toBe('active');
-    expect(host.listRenderers().map((renderer) => renderer.id)).toEqual(['a2ui', 'latex', 'markdown']);
+    expect(host.listRenderers().map((renderer) => renderer.id)).toEqual(['a2ui', 'code-highlight', 'latex', 'instant-view', 'markdown', 'quote', 'placeholder']);
 
     // URL filter: `-id` / `!id` excludes single services; `all,-a,-b` mixes.
     const excluded = applyUrlPluginFilter(DEFAULT_PLUGIN_CONFIG, '?plugins=-svc.messages');

@@ -47,6 +47,8 @@ jobs:
       - name: Plugin kernel test suite
         run: |
           pnpm exec vitest run \
+            src/tests/pluginP5b.test.tsx \
+            src/tests/pluginP5bRenderers.test.ts \
             src/tests/pluginP5aUI.test.tsx \
             src/tests/pluginP5a.test.tsx \
             src/tests/pluginP4b.test.tsx \
@@ -62,6 +64,9 @@ jobs:
             src/tests/solidMessageText.test.tsx \
             src/tests/solidMessageBody.test.tsx \
             src/tests/bubbleImportedForward.test.ts
+
+      - name: Coverage report and validation (P5.2 slice)
+        run: node scripts/plugin-coverage.mjs --strict
 
       - name: Production build (vite)
         run: pnpm exec vite build

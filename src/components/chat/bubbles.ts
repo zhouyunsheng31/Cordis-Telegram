@@ -138,6 +138,7 @@ import toHHMMSS from '@helpers/string/toHHMMSS';
 import {BatchProcessor} from '@helpers/sortedList';
 import wrapUrl from '@lib/richTextProcessor/wrapUrl';
 import {appendSlotList, resolveSlotFirstNode} from '@/plugin/tweb/uiSlotsBridge';
+import {resolveBubblePartNode, resolveBubblePartSlot} from '@/plugin/tweb/messagePartSlots';
 import {isWebPageUrlMasked} from '@lib/richTextProcessor/isWhitelistedUrl';
 import getMessageThreadId from '@appManagers/utils/messages/getMessageThreadId';
 import wrapMediaSpoiler, {attachLinkSpoilerRevealButton, hasMediaSpoiler, onMediaSpoilerClick, wrapSensitiveStickerSpoiler} from '@components/wrappers/mediaSpoiler';
@@ -6129,11 +6130,33 @@ export default class ChatBubbles {
   }
 
   private createDateBubble(timestamp: number, date: Date = new Date(timestamp * 1000)) {
+    const isScheduled = this.chat.type === ChatType.Scheduled;
+    const label = this.chat.type === ChatType.Welcome ? i18n('WelcomeMessages.PreviewAbout') : undefined;
+    const dateDecision = resolveBubblePartSlot('date.separator', 'dateSeparator', {
+      timestamp,
+      date,
+      isScheduled,
+      label,
+      chatType: this.chat.type
+    });
+    if(dateDecision.mode === 'hidden') {
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble service is-date';
+      bubble.hidden = true;
+      return bubble;
+    }
+    if(dateDecision.mode === 'node') {
+      if(dateDecision.node instanceof HTMLElement) return dateDecision.node;
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble service is-date';
+      bubble.append(dateDecision.node);
+      return bubble;
+    }
     return createDateBubble(
       timestamp,
       date,
-      this.chat.type === ChatType.Scheduled,
-      this.chat.type === ChatType.Welcome ? i18n('WelcomeMessages.PreviewAbout') : undefined
+      isScheduled,
+      label
     );
   }
 
@@ -8191,7 +8214,18 @@ export default class ChatBubbles {
         return;
       }
 
-      const pin = Icon('pinnedchat_filled', 'time-icon', 'time-pinned', 'time-part');
+      const pinResult = resolveBubblePartNode(
+        'bubble.pinnedBadge',
+        'pinnedBadge',
+        {
+          pinned: true,
+          peerId: this.peerId,
+          chatType: this.chat.type
+        },
+        () => Icon('pinnedchat_filled', 'time-icon', 'time-pinned', 'time-part')
+      );
+      if(!pinResult.node) return;
+      const pin = pinResult.node as HTMLElement;
       const replies = element.querySelector(':scope > .time-replies');
       if(replies) replies.after(pin);
       else element.prepend(pin);
@@ -8927,6 +8961,33 @@ export default class ChatBubbles {
   }: RenderMessageArgs) {
     const loadPromises: Promise<any>[] = [...additionalPromises];
 
+    const shellDecision = resolveBubblePartSlot('message.shell', 'shell', {
+      message,
+      messageId: makeFullMid(message.peerId, message.mid),
+      peerId: message.peerId,
+      mid: message.mid,
+      chatType: this.chat.type,
+      previewOnly
+    });
+    if(shellDecision.mode === 'hidden') {
+      return {
+        bubble,
+        promises: loadPromises,
+        message: message as MyMessage | AdminLog,
+        reverse
+      };
+    }
+    if(shellDecision.mode === 'node') {
+      bubble.classList.add('bubble');
+      bubble.append(shellDecision.node);
+      return {
+        bubble,
+        promises: loadPromises,
+        message: message as MyMessage | AdminLog,
+        reverse
+      };
+    }
+
     const isMessage = message._ === 'message';
     if(message._ === 'message' && message.media?._ === 'messageMediaWidget') {
       this.updateLocalOnEdit.set(bubble, createPendingWidgetEditHandler(message));
@@ -9077,6 +9138,27 @@ export default class ChatBubbles {
 
     if(isDrawnAsService(message)) {
       const action = (message as Message.messageService).action;
+
+      const serviceDecision = resolveBubblePartSlot('bubble.service', 'service', {
+        message,
+        action: action?._,
+        peerId: message.peerId,
+        mid: message.mid,
+        isOut: false,
+        chatType: this.chat.type
+      });
+      if(serviceDecision.mode === 'hidden') {
+        return ret;
+      }
+      if(serviceDecision.mode === 'node') {
+        bubble.className = 'bubble service';
+        bubbleContainer.replaceChildren();
+        const s = document.createElement('div');
+        s.classList.add('service-msg');
+        s.append(serviceDecision.node);
+        bubbleContainer.append(s);
+        return ret;
+      }
 
       // resetting the class name drops `is-ephemeral`, which the selection reads to keep both groups apart
       bubble.className = 'bubble service';
@@ -9601,6 +9683,21 @@ export default class ChatBubbles {
 
           loadPromises.push(deferred);
         } else if(action._ === 'messageActionStarGift' || action._ === 'messageActionStarGiftUnique') {
+          const giftDecision = resolveBubblePartSlot('bubble.gift', 'gift', {
+            message,
+            action: action._,
+            peerId: message.peerId,
+            mid: message.mid,
+            chatType: this.chat.type
+          });
+          if(giftDecision.mode === 'hidden') {
+            // * plugin hides the gift bubble
+          } else if(giftDecision.mode === 'node') {
+            const container = document.createElement('div');
+            container.classList.add('bubble-star-gift-container');
+            container.append(giftDecision.node);
+            bubbleContainer.after(container);
+          } else {
           const container = document.createElement('div');
           container.classList.add('bubble-star-gift-container');
           bubbleContainer.after(container);
@@ -9638,6 +9735,7 @@ export default class ChatBubbles {
               }
             }
           }), container, middleware)
+          }
         } else if(
           serviceMessageActionsWithReply.includes(action._) ||
           (action._ === 'messageActionSetChatWallPaper' && action.pFlags.same && (message as Message.messageService).reply_to)
@@ -10147,26 +10245,40 @@ export default class ChatBubbles {
 
     if(richMessagePage) {
       if(!solidMessageBodyEntry) {
-        const container = document.createElement('div');
-        const [richTextOptions, setRichTextOptions] = createSignal(getRichTextOptions(), {equals: false});
-        refreshDirectRichMessagePolicy = () => setRichTextOptions(getRichTextOptions());
-        renderComponent({
-          element: container,
-          Component: RichMessageBubble,
-          props: {
-            message: message as Message.message,
-            chat: this.chat,
-            richMessage,
-            page: richMessagePage,
-            richTextOptions,
-            checklistsDisabled: translated,
-            onBubbleLayout: onRichBubbleLayout,
-            scrollToElement: scrollToRichElement
-          },
-          middleware,
-          HotReloadGuard: SolidJSHotReloadGuardProvider
+        const richDecision = resolveBubblePartSlot('bubble.richMessage', 'richMessage', {
+          message,
+          richMessage,
+          peerId: message.peerId,
+          mid: message.mid,
+          isOut: this.chat.isOutMessage(message),
+          chatType: this.chat.type
         });
-        messageDiv.append(container);
+        if(richDecision.mode === 'node') {
+          const container = document.createElement('div');
+          container.append(richDecision.node);
+          messageDiv.append(container);
+        } else if(richDecision.mode === 'fallback') {
+          const container = document.createElement('div');
+          const [richTextOptions, setRichTextOptions] = createSignal(getRichTextOptions(), {equals: false});
+          refreshDirectRichMessagePolicy = () => setRichTextOptions(getRichTextOptions());
+          renderComponent({
+            element: container,
+            Component: RichMessageBubble,
+            props: {
+              message: message as Message.message,
+              chat: this.chat,
+              richMessage,
+              page: richMessagePage,
+              richTextOptions,
+              checklistsDisabled: translated,
+              onBubbleLayout: onRichBubbleLayout,
+              scrollToElement: scrollToRichElement
+            },
+            middleware,
+            HotReloadGuard: SolidJSHotReloadGuardProvider
+          });
+          messageDiv.append(container);
+        }
       }
       isMessageEmpty = false;
       context.mediaRequiresMessageDiv = true;
@@ -10337,16 +10449,37 @@ export default class ChatBubbles {
     if(replyMarkup?._ === 'replyInlineMarkup' && hideLinks()) {
       bubble.dataset.hiddenLinks = '1';
     } else if(replyMarkup?._ === 'replyInlineMarkup') {
-      const containerDiv = createInlineReplyMarkup({
-        rows: replyMarkup.rows,
-        chat: this.chat,
-        message: message as Message.message,
-        wrapOptions
+      const keyboardDecision = resolveBubblePartSlot('bubble.botKeyboard', 'botKeyboard', {
+        message,
+        replyMarkup,
+        peerId: chatPeerId,
+        mid: message.mid,
+        isOut,
+        chatType: this.chat.type
       });
+      if(keyboardDecision.mode === 'node') {
+        let node = keyboardDecision.node;
+        if(!(node instanceof HTMLElement)) {
+          const wrap = document.createElement('div');
+          wrap.append(node);
+          node = wrap;
+        }
+        if((node as HTMLElement).childElementCount) {
+          bubble.classList.add('with-reply-markup');
+          contentWrapper.append(node);
+        }
+      } else if(keyboardDecision.mode === 'fallback') {
+        const containerDiv = createInlineReplyMarkup({
+          rows: replyMarkup.rows,
+          chat: this.chat,
+          message: message as Message.message,
+          wrapOptions
+        });
 
-      if(containerDiv.childElementCount) {
-        bubble.classList.add('with-reply-markup');
-        contentWrapper.append(containerDiv);
+        if(containerDiv.childElementCount) {
+          bubble.classList.add('with-reply-markup');
+          contentWrapper.append(containerDiv);
+        }
       }
     }
 
@@ -10485,6 +10618,27 @@ export default class ChatBubbles {
         case 'messageMediaPhoto': {
           const photo = context.messageMedia.photo;
 
+          const photoDecision = resolveBubblePartSlot('bubble.media', 'media', {
+            message,
+            media: context.messageMedia,
+            mediaKind: groupedMustBeRenderedFull && groupedId && groupedMids.length !== 1 ? 'album' : 'photo',
+            groupedId,
+            groupedMids,
+            peerId: chatPeerId,
+            mid: message.mid,
+            isOut: our,
+            chatType: this.chat.type
+          });
+          if(photoDecision.mode === 'hidden') {
+            context.attachmentDiv = undefined;
+            noAttachmentDivNeeded = true;
+            break;
+          }
+          if(photoDecision.mode === 'node') {
+            context.attachmentDiv.append(photoDecision.node);
+            break;
+          }
+
           canHavePlainMediaTail = canPossiblyHavePlainMediaTail;
 
           if(canHideNameIfMedia) {
@@ -10543,6 +10697,32 @@ export default class ChatBubbles {
 
           if(hideLinks()) {
             bubble.dataset.hiddenLinks = '1';
+            break;
+          }
+
+          const webpageDecision = resolveBubblePartSlot('bubble.webpage', 'webpage', {
+            message,
+            media: context.messageMedia,
+            webPage: (context.messageMedia as MessageMedia.messageMediaWebPage).webpage,
+            sponsored: !!(message as Message.message).pFlags?.sponsored,
+            peerId: chatPeerId,
+            mid: message.mid,
+            isOut,
+            chatType: this.chat.type
+          });
+          if(webpageDecision.mode === 'hidden') {
+            break;
+          }
+          if(webpageDecision.mode === 'node') {
+            context.mediaRequiresMessageDiv = true;
+            let node = webpageDecision.node;
+            if(!(node instanceof HTMLElement)) {
+              const wrap = document.createElement('div');
+              wrap.append(node);
+              node = wrap;
+            }
+            if(timeSpan) insertBeforeBubbleTime(timeSpan, node as HTMLElement);
+            else messageDiv.append(node);
             break;
           }
 
@@ -10988,6 +11168,25 @@ export default class ChatBubbles {
           noAttachmentDivNeeded = true;
           context.attachmentDiv = undefined;
 
+          const gameDecision = resolveBubblePartSlot('bubble.webpage', 'webpage', {
+            message,
+            media: context.messageMedia,
+            webPage: (context.messageMedia as any).game,
+            peerId: chatPeerId,
+            mid: message.mid,
+            isOut,
+            chatType: this.chat.type
+          });
+          if(gameDecision.mode === 'hidden') {
+            break;
+          }
+          if(gameDecision.mode === 'node') {
+            context.mediaRequiresMessageDiv = true;
+            if(timeSpan) insertBeforeBubbleTime(timeSpan, gameDecision.node as HTMLElement);
+            else messageDiv.append(gameDecision.node);
+            break;
+          }
+
           const game = (context.messageMedia as MessageMedia.messageMediaGame).game as Game.game;
           if(!game || game._ !== 'game') {
             break;
@@ -11118,6 +11317,23 @@ export default class ChatBubbles {
           const doc = context.messageMedia.document as MyDocument;
 
           if(doc.sticker) {
+            const stickerDecision = resolveBubblePartSlot('bubble.sticker', 'sticker', {
+              message,
+              media: context.messageMedia,
+              peerId: chatPeerId,
+              mid: message.mid,
+              isOut: our,
+              chatType: this.chat.type
+            });
+            if(stickerDecision.mode === 'hidden') {
+              context.attachmentDiv = undefined;
+              noAttachmentDivNeeded = true;
+              break;
+            }
+            if(stickerDecision.mode === 'node') {
+              context.attachmentDiv.append(stickerDecision.node);
+              break;
+            }
             const flight = this.sendFlights.getFlight(message);
             this.wrapSticker(context, {
               doc,
@@ -11128,6 +11344,30 @@ export default class ChatBubbles {
             });
           } else if(doc.type === 'video' || doc.type === 'gif' || doc.type === 'round') {
             isRound = doc.type === 'round';
+            const videoPartSlot = isRound ? 'bubble.roundVideo' : 'bubble.media';
+            const videoPartComponent = isRound ? 'roundVideo' : 'media';
+            const videoDecision = resolveBubblePartSlot(videoPartSlot, videoPartComponent, {
+              message,
+              media: context.messageMedia,
+              mediaKind: doc.type,
+              groupedId,
+              groupedMids,
+              peerId: chatPeerId,
+              mid: message.mid,
+              isOut: our,
+              chatType: this.chat.type
+            });
+            if(videoDecision.mode === 'hidden') {
+              isRound = false;
+              context.attachmentDiv = undefined;
+              noAttachmentDivNeeded = true;
+              break;
+            }
+            if(videoDecision.mode === 'node') {
+              isRound = false;
+              context.attachmentDiv.append(videoDecision.node);
+              break;
+            }
             if(isRound) {
               context.isStandaloneMedia = true;
             }
@@ -11201,6 +11441,26 @@ export default class ChatBubbles {
               }
             }
           } else {
+            const docDecision = resolveBubblePartSlot('bubble.media', 'media', {
+              message,
+              media: context.messageMedia,
+              mediaKind: doc.type || 'document',
+              groupedId,
+              groupedMids,
+              peerId: chatPeerId,
+              mid: message.mid,
+              isOut: our,
+              chatType: this.chat.type
+            });
+            if(docDecision.mode === 'hidden') {
+              context.attachmentDiv = undefined;
+              noAttachmentDivNeeded = true;
+              break;
+            }
+            if(docDecision.mode === 'node') {
+              context.attachmentDiv.append(docDecision.node);
+              break;
+            }
             const newNameContainer = await wrapGroupedDocuments({
               albumMustBeRenderedFull: groupedMustBeRenderedFull,
               middleware,
@@ -11296,6 +11556,27 @@ export default class ChatBubbles {
         }
 
         case 'messageMediaContact': {
+          const contactDecision = resolveBubblePartSlot('bubble.media', 'media', {
+            message,
+            media: context.messageMedia,
+            mediaKind: 'contact',
+            peerId: chatPeerId,
+            mid: message.mid,
+            isOut,
+            chatType: this.chat.type
+          });
+          if(contactDecision.mode === 'hidden') {
+            noAttachmentDivNeeded = true;
+            context.attachmentDiv = undefined;
+            break;
+          }
+          if(contactDecision.mode === 'node') {
+            noAttachmentDivNeeded = true;
+            context.mediaRequiresMessageDiv = true;
+            bubble.classList.add('has-webpage', 'contact-message');
+            messageDiv.append(contactDecision.node);
+            break;
+          }
           noAttachmentDivNeeded = true;
           context.mediaRequiresMessageDiv = true;
           bubble.classList.add('has-webpage', 'contact-message');
@@ -11312,6 +11593,32 @@ export default class ChatBubbles {
 
         case 'messageMediaPoll': {
           if(message._ === 'message') {
+            const pollDecision = resolveBubblePartSlot('bubble.poll', 'poll', {
+              message,
+              media: context.messageMedia,
+              poll: context.messageMedia.poll,
+              results: context.messageMedia.results,
+              peerId: chatPeerId,
+              mid: message.mid,
+              isOut,
+              chatType: this.chat.type
+            });
+            if(pollDecision.mode === 'hidden') {
+              context.messageMessage = totalEntities = undefined;
+              context.attachmentDiv = undefined;
+              noAttachmentDivNeeded = true;
+              break;
+            }
+            if(pollDecision.mode === 'node') {
+              context.mediaRequiresMessageDiv = true;
+              context.messageMessage = totalEntities = undefined;
+              const container = document.createElement('div');
+              container.classList.add('poll-message-content');
+              container.append(pollDecision.node);
+              messageDiv.prepend(container);
+              bubble.classList.add('poll-message');
+              break;
+            }
             context.mediaRequiresMessageDiv = true;
             context.messageMessage = totalEntities = undefined;
 
@@ -11398,6 +11705,24 @@ export default class ChatBubbles {
 
         case 'messageMediaPaidMedia':
         case 'messageMediaInvoice': {
+          const paidDecision = resolveBubblePartSlot('bubble.media', 'media', {
+            message,
+            media: context.messageMedia,
+            mediaKind: context.messageMedia._ === 'messageMediaInvoice' ? 'invoice' : 'paidMedia',
+            peerId: chatPeerId,
+            mid: message.mid,
+            isOut,
+            chatType: this.chat.type
+          });
+          if(paidDecision.mode === 'hidden') {
+            context.attachmentDiv = undefined;
+            noAttachmentDivNeeded = true;
+            break;
+          }
+          if(paidDecision.mode === 'node') {
+            context.attachmentDiv.append(paidDecision.node);
+            break;
+          }
           type I = MessageMedia.messageMediaInvoice;
           type P = MessageMedia.messageMediaPaidMedia;
           type M = Photo.photo | Document.document | WebDocument;
@@ -11619,6 +11944,24 @@ export default class ChatBubbles {
         case 'messageMediaGeoLive':
         case 'messageMediaVenue':
         case 'messageMediaGeo': {
+          const geoDecision = resolveBubblePartSlot('bubble.geo', 'geo', {
+            message,
+            media: context.messageMedia,
+            peerId: chatPeerId,
+            mid: message.mid,
+            isOut,
+            chatType: this.chat.type
+          });
+          if(geoDecision.mode === 'hidden') {
+            context.attachmentDiv = undefined;
+            noAttachmentDivNeeded = true;
+            break;
+          }
+          if(geoDecision.mode === 'node') {
+            bubble.classList.add('photo');
+            context.attachmentDiv.append(geoDecision.node);
+            break;
+          }
           bubble.classList.add('photo');
 
           const geoMessage = message as Message.message;
@@ -11745,6 +12088,23 @@ export default class ChatBubbles {
         }
 
         case 'messageMediaDice': {
+          const diceDecision = resolveBubblePartSlot('bubble.dice', 'dice', {
+            message,
+            media: context.messageMedia,
+            peerId: chatPeerId,
+            mid: message.mid,
+            isOut,
+            chatType: this.chat.type
+          });
+          if(diceDecision.mode === 'hidden') {
+            context.attachmentDiv = undefined;
+            noAttachmentDivNeeded = true;
+            break;
+          }
+          if(diceDecision.mode === 'node') {
+            context.attachmentDiv.append(diceDecision.node);
+            break;
+          }
           wrapDice(context);
           const outcome = context.messageMedia.game_outcome;
           if(outcome) {
@@ -12042,7 +12402,27 @@ export default class ChatBubbles {
         bubble.classList.add('hidden-profile');
       } else {
         const titlePeerId = storyFromPeerId || fwdFromId || message.fromId;
-        title = this.createTitle(titlePeerId, wrapOptions, isForward, loadPromises).element;
+        const senderResult = resolveBubblePartNode(
+          'bubble.sender',
+          'sender',
+          {
+            message,
+            peerId: titlePeerId,
+            mid: message.mid,
+            isOut,
+            chatType: this.chat.type,
+            isForward
+          },
+          () => this.createTitle(titlePeerId, wrapOptions, isForward, loadPromises).element
+        );
+        if(senderResult.node instanceof HTMLElement) {
+          title = senderResult.node;
+        } else if(senderResult.node) {
+          title = document.createElement('span');
+          title.append(senderResult.node);
+        } else {
+          title = document.createElement('span');
+        }
       }
 
       let replyContainer: HTMLElement, textReplyHolder: HTMLElement;
@@ -12084,6 +12464,27 @@ export default class ChatBubbles {
       }
 
       if(isForward) {
+        const forwardDecision = resolveBubblePartSlot('bubble.forward', 'forward', {
+          message,
+          fwdFrom,
+          fwdFromId,
+          isForward,
+          peerId: message.peerId,
+          mid: message.mid,
+          isOut,
+          chatType: this.chat.type
+        });
+        if(forwardDecision.mode === 'hidden') {
+          bubble.classList.add('hide-name');
+        } else if(forwardDecision.mode === 'node') {
+          const node = forwardDecision.node;
+          if(node instanceof HTMLElement) {
+            nameDiv = node;
+          } else {
+            nameDiv = document.createElement('div');
+            nameDiv.append(node);
+          }
+        } else {
         const isRegularSaved = this.peerId === rootScope.myId && (!this.chat.threadId || !isForwardOfForward(message));
         if(!isRegularSaved && !isForwardFromChannel) {
           bubble.classList.add('forwarded');
@@ -12113,16 +12514,30 @@ export default class ChatBubbles {
           const firstArgs: FormatterArguments = [title];
 
           if(titlePeerId) {
-            const avatar = avatarNew({
-              middleware,
-              size: 20,
-              lazyLoadQueue: this.lazyLoadQueue,
-              peerId: titlePeerId,
-              isDialog: false
-            });
+            const avatarResult = resolveBubblePartNode(
+              'bubble.avatar',
+              'avatar',
+              {
+                message,
+                peerId: titlePeerId,
+                mid: message.mid,
+                isOut,
+                chatType: this.chat.type
+              },
+              () => {
+                const avatar = avatarNew({
+                  middleware,
+                  size: 20,
+                  lazyLoadQueue: this.lazyLoadQueue,
+                  peerId: titlePeerId,
+                  isDialog: false
+                });
 
-            avatar.node.classList.add('bubble-name-forwarded-avatar');
-            firstArgs.unshift(avatar.node);
+                avatar.node.classList.add('bubble-name-forwarded-avatar');
+                return avatar.node;
+              }
+            );
+            if(avatarResult.node) firstArgs.unshift(avatarResult.node);
           } else {
             title.classList.add('text-normal');
           }
@@ -12169,6 +12584,7 @@ export default class ChatBubbles {
             line.append(title);
             nameDiv.prepend(line);
           }
+        }
         }
       } else if(!message.viaBotId) {
         if(shouldRenderSenderNameWithEphemeralBadge(
@@ -12447,12 +12863,24 @@ export default class ChatBubbles {
 
 
     if(isRound) {
-      wrapRoundVideoBubble({
-        bubble,
-        message: message as Message.message,
-        globalMediaDeferred,
-        searchContext
+      const roundBubbleDecision = resolveBubblePartSlot('bubble.roundVideo', 'roundVideo', {
+        message,
+        media: context.messageMedia,
+        peerId: chatPeerId,
+        mid: message.mid,
+        isOut,
+        chatType: this.chat.type
       });
+      if(roundBubbleDecision.mode === 'node') {
+        bubbleContainer.append(roundBubbleDecision.node);
+      } else if(roundBubbleDecision.mode === 'fallback') {
+        wrapRoundVideoBubble({
+          bubble,
+          message: message as Message.message,
+          globalMediaDeferred,
+          searchContext
+        });
+      }
     }
 
     if(!previewOnly && this.sponsoredAfterMids.size > 0) {
@@ -12512,6 +12940,13 @@ export default class ChatBubbles {
       };
       appendSlotList(bubbleContainer, 'bubble.parts', slotContext);
       appendSlotList(bubble, 'bubble.after', slotContext);
+      appendSlotList(bubbleContainer, 'message.parts', {
+        ...slotContext,
+        message,
+        entities: totalEntities,
+        media: context.messageMedia,
+        richMessage
+      });
     }
 
     return ret;
@@ -12584,6 +13019,28 @@ export default class ChatBubbles {
     }
 
     if(!reactionsMessage?.reactions || !reactionsMessage.reactions.results.length) {
+      return;
+    }
+
+    const reactionsDecision = resolveBubblePartSlot('bubble.reactions', 'reactions', {
+      message: reactionsMessage,
+      reactions: reactionsMessage.reactions,
+      changedResults,
+      peerId: reactionsMessage.peerId,
+      mid: reactionsMessage.mid,
+      chatType: this.chat.type
+    });
+    if(reactionsDecision.mode === 'hidden') {
+      return;
+    }
+    if(reactionsDecision.mode === 'node') {
+      let node = reactionsDecision.node;
+      if(!(node instanceof HTMLElement)) {
+        const wrap = document.createElement('div');
+        wrap.append(node);
+        node = wrap;
+      }
+      placeBubbleReactions(bubble, node as HTMLElement);
       return;
     }
 

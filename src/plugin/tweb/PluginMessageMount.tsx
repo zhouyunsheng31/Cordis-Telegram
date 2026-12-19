@@ -12,6 +12,7 @@ import type {
   MessageRendererOutput,
   NormalizedRenderOutput
 } from '../types';
+import {buildMessageRenderContext} from './messagePartSlots';
 
 export function normalizeRenderOutput(output: any): NormalizedRenderOutput {
   if(output === null || output === undefined) return {};
@@ -57,16 +58,18 @@ export function createPluginMessageCandidate(options: {
     const registry = host.getMessageRenderers();
     if(!registry) return undefined;
     const text = options.text();
-    if(!text) return undefined;
     const message = options.message?.();
-    return registry.select({
+    // Media-only / rich-message bodies have empty text; renderers such as the
+    // Instant View preview still need a chance to match them. Existing text
+    // renderers decline empty text themselves.
+    if(!text && !message?.media && !message?.rich_message) return undefined;
+    const context = buildMessageRenderContext({
       text,
       message,
       peerId: message?.peerId,
-      mid: message?.mid,
-      messageId: message?.peerId !== undefined && message?.mid !== undefined ?
-        `${message.peerId}:${message.mid}` : undefined
+      mid: message?.mid
     });
+    return registry.select(context);
   });
 }
 
@@ -139,15 +142,13 @@ export function PluginMessageMount(props: PluginMessageMountProps): JSX.Element 
       return;
     }
 
-    const renderContext: MessageRenderContext = {
+    const renderContext: MessageRenderContext = buildMessageRenderContext({
       text,
       message,
       peerId: message?.peerId,
       mid: message?.mid,
-      messageId: message?.peerId !== undefined && message?.mid !== undefined ?
-        `${message.peerId}:${message.mid}` : undefined,
       actions: host.createMessageActions({message})
-    };
+    });
 
     let output: MessageRendererOutput;
     try {

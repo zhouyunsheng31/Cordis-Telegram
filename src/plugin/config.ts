@@ -18,6 +18,7 @@ import {getPluginUrlSelection} from './flags';
 import {DOMAIN_PLUGIN_IDS} from './plugins/domains/ids';
 import {FINE_DOMAIN_PLUGIN_IDS} from './plugins/domains/fineIds';
 import {UI_PLUGIN_IDS} from './plugins/ui/ids';
+import {EXTRA_RENDERER_PLUGIN_IDS} from './plugins/renderers/ids';
 import type {PluginConfig, PluginConfigEntry} from './types';
 
 export const PLUGIN_STORAGE_KEY = 'tweb.plugins.config';
@@ -36,6 +37,7 @@ export const DEFAULT_PLUGIN_CONFIG: PluginConfigEntry[] = [
   {id: 'markdown', enabled: true, config: {}},
   {id: 'latex', enabled: true, config: {}},
   {id: 'a2ui', enabled: true, config: {}},
+  ...EXTRA_RENDERER_PLUGIN_IDS.map((id) => ({id, enabled: true, config: {}})),
   ...DOMAIN_PLUGIN_IDS.map((id) => ({id, enabled: true, config: {}})),
   ...FINE_DOMAIN_PLUGIN_IDS.map((id) => ({id, enabled: true, config: {}})),
   ...UI_PLUGIN_IDS.map((id) => ({id, enabled: true, config: {}}))

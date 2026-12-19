@@ -2,7 +2,7 @@
 
 > 仓库：`zhouyunsheng31/Cordis-Telegram`（原 `zhouyunsheng31/tweb`，fork 自 `morethanwords/tweb`，GPL-3.0）
 > 分支：`plugin-kernel`
-> 制定：2026-12-19（方妍定为 P5「完成插件化」；本文件为 P5 总计划，P5.1/P5a 已落地）
+> 制定：2026-12-19（方妍定为 P5「完成插件化」；本文件为 P5 总计划，P5.1/P5a 与 P5.2/P5b 已落地）
 > 相关文档：`docs/plugin-architecture.md`（≈300 插件蓝图）、`docs/plugin-p5a-finer-plugins.md`（P5.1 交付）、P0–P4b 各阶段文档
 
 ---
@@ -11,19 +11,22 @@
 
 **总目标：完成 Cordis-Telegram 的插件化**——把蓝图（`docs/plugin-architecture.md` §3：16 内核 + 114 领域服务 + 170 UI ≈ 300 插件）逐项落成可独立启停、可配置、可重载、失败可回落的真实 Cordis 插件；业务代码收缩为最小启动壳；外部插件 SDK/权限/安全完成验收；最终全量类型检查、构建、测试与真实浏览器 E2E 全绿并重新部署上线。
 
-**P5.1 完成时基线（2026-12-19）：**
+**P5.2 完成时基线（2026-12-19）：**
 
 | 指标 | 数值 |
 |---|---|
-| 内置 active 插件 | **104**（`app-bridge` 1 + P1 `svc.*` 9 + 渲染器 3 + P3a 领域 9 + P5.1 领域 28 + UI 54） |
+| 内置 active 插件 | **128**（`app-bridge` 1 + P1 `svc.*` 9 + 领域 37 + 渲染器 7 + UI 74；其中 P5.2 新增 UI 20 + 渲染器 4） |
 | 领域服务 token | **46**（P1 9 + P3a 9 + P5.1 28；全部 trusted） |
-| UI slot | **27**（P2a 13 + P3b 7 + P5.1 7）；内置 UI 插件 54（P2a 12 + P3b 15 + P5.1 27） |
-| 消息渲染器插件 | 3（`markdown` / `latex` / `a2ui`），接入点 `solidMessageText/index.tsx` |
+| UI slot | **49**（P2a 13 + P3b 7 + P5.1 7 + P5.2 22）；内置 UI 插件 74（P2a 12 + P3b 15 + P5.1 27 + P5.2 20） |
+| 消息渲染器插件 | **7**（`markdown` / `latex` / `a2ui` / `renderer.code-highlight` / `renderer.instant-view` / `renderer.quote` / `renderer.placeholder`） |
+| 消息渲染扩展点 | 20 个 `bubble.*`/`date.separator` 部件 slot + `message.parts` / `message.shell`；`MessageRenderContext` 扩展 entities/media/attachments/peer/richMessage 等只读字段 |
 | 外部运行时 | P2b/P4b 已落地：QuickJS Worker 沙箱、Capability Broker、IndexedDB 持久化、Ed25519 签名索引、插件中心、E2E 脚本 |
-| 测试 | 插件相关 15 个测试文件 **220/220** 通过（P4b 基线 201 + P5.1 新增 19） |
+| 测试 | 插件相关 17 个测试文件 **262/262** 通过（P5.1 基线 220 + P5.2 新增 42） |
 | 类型检查 | 全量 `tsc --noEmit`（TS 7.0.2）**0 error** |
-| 构建 | `vite build` 成功（`copyPublicDir:false`，产物 `dist/`） |
-| 蓝图覆盖 | 内核 16：内建/已实现 10+；领域 114：46 个服务 token（约 60% 语义覆盖，helper 级）；UI 170：27 slot / 54 插件（约 32%） |
+| 构建 | `vite build` 成功（`copyPublicDir:false`，产物 `dist/`）+ `check-bundle-mangling` 通过 |
+| 蓝图覆盖 | 内核 16：内建/已实现 10+；领域 114：46 个服务 token（约 60% 语义覆盖，helper 级）；UI 170：49 slot / 74 插件（约 43%，消息渲染 24+12 蓝图条目全部 implemented/merged） |
+
+> P5.1 历史基线：内置 active 104 / slot 27 / 渲染器 3 / 15 个测试文件 220 条，详见 `docs/plugin-p5a-finer-plugins.md`。
 
 ---
 
@@ -77,7 +80,11 @@ P5.5 验收要求（建议用脚本统计，纳入 coverage/CI）：
 - **测试/验证**：新增 `pluginP5a.test.tsx`（13）+ `pluginP5aUI.test.tsx`（6）；15 个插件相关测试文件 **220/220** 通过；全量 `tsc --noEmit` **0 error**；`vite build` 成功；文档 `docs/plugin-p5a-finer-plugins.md` + 本文件；architecture/README 更新。
 - 细节与代码位置见 `docs/plugin-p5a-finer-plugins.md`。
 
-### P5.2 消息渲染管线全覆盖（下一批，建议优先）
+### P5.2 消息渲染管线全覆盖（已完成 ✅）
+
+结果（2026-12-19 落地，详见 `docs/plugin-p5b-message-render.md`、`docs/plugin-p5-coverage.md`）：20 个 `bubble.*`/`date.separator` UI 插件 + 4 个 `renderer.*` 插件（active 104→128；slot 27→49）；20 个新部件 slot + `message.parts`/`message.shell` 全部接入 `bubbles.ts`/`messageRender.ts`/`solidMessageBody.tsx`，默认全开委托原构建器（DOM 一致）、禁用/出错回落、`show:false` 隐藏、自定义贡献替代；`MessageRenderContext` 扩展只读字段；机器可统计覆盖脚本 `scripts/plugin-coverage.mjs` + `docs/plugin-p5-coverage.json`（P5.2 切片 46 行，0 未分类）；新增 `pluginP5b` 30 + `pluginP5bRenderers` 12 = 42 条测试，17 个插件相关测试文件 262/262 通过；全量 tsc 0 error、vite build + bundle check 通过；真实 Chromium E2E（`scripts/plugin-e2e.mjs` 扩展 P5.2 内置插件/slot URL 过滤检查）通过 0 error；`renderers` bundle；CI 更新。
+
+原始任务清单（保留供追溯）：
 
 目标：把消息渲染子管线全部拆成插件（对应蓝图 `ui.chat.bubble-*` 约 24 个 + `renderer.*` 12 个），接入 `bubbles.ts` / `messageRender.ts` / `solidMessageText` 时保持默认回落原实现。
 
@@ -182,13 +189,13 @@ P5.5 验收要求（建议用脚本统计，纳入 coverage/CI）：
 | 对话框存储/过滤器/隐私/杂项（6） | `svc.privacy`、`svc.dialogs`（helper 级）、`svc.search-index`、`svc.text-utils` 等 | `svc.dialogs` 剩余（`utils/dialogs` 其余 15 项中的 `createBotforumTopicFromAction`/`dialogsSelectionActions`/`getDialogsPaginationOffsets`/`isFolderListKnown`/`setDialogIndex`/`topicsSelectionActions`）、`svc.storages.indexeddb`、`svc.storages.cache`、`svc.storages.runtime`、`svc.tinyld` — `src/lib/tinyld`(3)、`src/lib/storage.ts`、`commonStateStorage.ts`、`stateStorage.ts`、`encryptedStorageLayer.ts` |
 | 其他未拆 helper / lib（可选细分） | helper 级已覆盖约 60 个（text/emoji/theme/shortcuts/settingsSearch/searchIndex 等） | `src/helpers/*` 其余约 140 个（`date*`、`formatBytes*`、`audio*`、`video*`、`voiceRecorder*`、`canvas*`、`color` 余项、`parseVcard` 已封、`chatBackgroundStore`、`mediaProgressTicker` 等）、`src/lib/richTextProcessor`(59)、`src/lib/customEmoji` 剩余、`src/lib/widgetSandbox`(346，外部沙箱引擎，不拆)、`src/lib/bootSnapshot`(8)、`src/lib/debug`(6)、`src/lib/solidjs`(6) |
 
-### 4.3 UI 区域（蓝图 170；已 27 slot / 54 插件，剩余约 116 项）
+### 4.3 UI 区域（蓝图 170；已 49 slot / 74 插件，剩余约 96 项）
 
 按 `src/components` 目录（文件数）：
 
 | 区域 | 文件数 | 未拆内容 / 建议插件 |
 |---|---|---|
-| `chat` | 396 | 消息渲染管线（`bubbleParts/*`、`bubbles/*`、`bubbles.ts` 大分支）：poll/bot 按钮/键盘/dice/geo/webpage/service/媒体/贴纸/round video/转发头/回复头/富消息/回应条/礼物/发送者/日期分隔/评论/置顶/翻译/发送者菜单；`contextMenu.ts` 消息操作菜单项（reply/edit/delete/copy/forward/pin/translate/download/report…）；`actions.tsx` 提示条动作；`input.ts` 附件菜单、语音/视频录制、AI 编辑/发送飞行、草稿/发送队列、回复预览；`topbarSearch`、`pinnedMessage`、`joinChat`、`chatToast`、`quickReaction`/`reactionsMenu`、`sendAs`、`translation` |
+| `chat` | 396 | **消息渲染管线已于 P5.2 完成**（20 部件 slot/插件 + 4 渲染器插件 + `message.parts`/`message.shell`，见 `docs/plugin-p5b-message-render.md`）；剩余：`contextMenu.ts` 消息操作菜单项（reply/edit/delete/copy/forward/pin/translate/download/report…）；`actions.tsx` 提示条动作；`input.ts` 附件菜单、语音/视频录制、AI 编辑/发送飞行、草稿/发送队列、回复预览；`topbarSearch`、`pinnedMessage`、`joinChat`、`chatToast`、`quickReaction`/`reactionsMenu`、`sendAs`、`translation` |
 | `popups` | 287 | 弹窗逐个拆（confirm/prompt/menu/forward/delete/report/share/invite/qr/2FA/passcode/settings/privacy/notifications/stickers/attach-menu-bot/bot-command/payment/gift/stars/wallet/peer/profile/edit/createPoll/sendGift/…）→ `ui.popups.*` 按需懒加载 |
 | `sidebarLeft` | 183 | 设置子页（`tabs/*`：general/privacyAndSecurity/notifications/dataAndStorage/language/keyboardShortcuts/experimental/activeSessions/2fa/passkeys/speechToText/timezone/business*/chatFolders/editFolder/calls/blockedUsers/…）、`foldersSidebarContent`、`settingsSearchResults`、`news` 入口、`autonomousDialogList`、`pendingSuggestion`、`unreadOnlyBar`、`contactsList`、`lockButton`（已接入 slot）、`emojiStatusPicker` |
 | `wallet` 148 / `stargifts` 27 / `premium` 10 / `stars` 2 / `star3D` 5 | 192 | 钱包首页/余额/交易/提现、Stars 充值/余额、礼物发送/收藏/收藏品、Premium/Business 弹窗与支付表单、3D 渲染 |
@@ -214,9 +221,9 @@ P5.5 验收要求（建议用脚本统计，纳入 coverage/CI）：
 
 ---
 
-## 5. 建议下一批优先级（P5.2）
+## 5. 建议下一批优先级（P5.3）
 
-1. **消息渲染管线（P5.2，最高优先）**：扩展 `MessageRenderContext`；拆分回复头/转发头/投票/键盘/媒体/贴纸/网页预览/服务消息/dice/geo/回应/礼物/富消息等 `bubble.*` slot 插件（约 20–24 个）+ 代码高亮/Instant View 渲染器；接入 `bubbles.ts`/`messageRender.ts` 时保持默认回落；新增 30–40 条测试 + E2E 截图对比。这一批直接覆盖蓝图最大的渲染缺口。
+1. **UI 面板 / 大区域（P5.3，最高优先）**：设置子页（`ui.settings.tab.*`：general/privacy/notifications/data/language/experimental/activeSessions/2fa/passkeys…）、弹窗体系（`ui.popups.*` 20+ 懒加载：confirm/prompt/menu/forward/delete/report/share/invite/qr/settings/privacy/stickers/attach-menu-bot/bot-command/payment/gift/stars/wallet/peer/profile/edit…）、媒体查看/编辑器工具栏、emoticons 内容面板、stories viewer、通话/群通话 UI、wallet/stars/gifts/premium、消息操作菜单（reply/edit/delete/copy/forward/pin/translate/download/report）、输入栏附件/录音/回复预览/AI 发送。
 2. **领域服务剩余高价值组**（可并行）：消息子域（ids/scheduled/forwards/pins/media）、文件子域（webdocs/webpages/avatars/transcription/music）、聊天管理（participants/invites/usernames）、group-calls/rtmp、langpack/themes、ai.tones/dictation、profiles/business/widgets、storages.indexeddb/cache、api/network（先纯封装可测部分，信令留后）。
-3. **UI 面板**：设置子页（`ui.settings.tab.*`）、弹窗体系（`ui.popups.*` 20+ 懒加载）、媒体查看器工具栏、emoticons 面板、stories viewer、通话/群通话 UI、wallet/stars/gifts/premium、通知条与消息操作菜单。
-4. **P5.4 基础**：外部 SDK v1、coverage 脚本 + 覆盖表、性能预算/懒加载、真实 Chromium E2E 扩展（默认/`?plugins=0`/单插件禁用/外部包/权限/持久化/签名索引）、安全与合规审查。
+3. **P5.4 基础**：外部 SDK v1 + 示例扩展、**全蓝图 ≈300 条覆盖表补全**（把当前 P5.2 切片扩展到所有蓝图行，`scripts/plugin-coverage.mjs --strict` 进 CI）、性能预算/懒加载（内核 chunk、消息渲染基准）、真实 Chromium E2E 扩展（默认 vs `?plugins=0` vs 单插件禁用截图对比、消息渲染新 slot 视觉回归、外部包/权限/持久化/签名索引）、安全与合规审查。
+4. **P5.5 总验收 + 上线**：全量测试/类型/构建/E2E 全绿、业务代码最小启动壳扫描、部署与线上冒烟。

@@ -218,6 +218,75 @@ export type SettingsVersionButtonSlotContext = UISlotContextBase & {
   experimentalOn?: boolean;
 };
 
+export type BubblePartDecisionSlotContext = UISlotContextBase & {
+  message?: any;
+  messageId?: string;
+  peerId?: any;
+  mid?: number;
+  isOut?: boolean;
+  chatType?: string;
+  kind?: string;
+  entities?: any[];
+  media?: any;
+  richMessage?: any;
+  previewOnly?: boolean;
+  chat?: any;
+};
+
+export type MessageShellSlotContext = UISlotContextBase & {
+  message?: any;
+  messageId?: string;
+  peerId?: any;
+  mid?: number;
+  chatType?: string;
+  previewOnly?: boolean;
+};
+
+export type DateSeparatorSlotContext = UISlotContextBase & {
+  timestamp: number;
+  date: Date;
+  isScheduled?: boolean;
+  label?: any;
+  chatType?: string;
+};
+
+export type BubbleReplySlotContext = BubblePartDecisionSlotContext & {
+  replyTo?: any;
+  logId?: string | number;
+  fromUpdate?: boolean;
+  isStandaloneMedia?: boolean;
+};
+
+export type BubblePollSlotContext = BubblePartDecisionSlotContext & {
+  poll?: any;
+  results?: any;
+};
+
+export type BubbleWebpageSlotContext = BubblePartDecisionSlotContext & {
+  webPage?: any;
+  sponsored?: boolean;
+};
+
+export type BubbleServiceSlotContext = BubblePartDecisionSlotContext & {
+  action?: string;
+};
+
+export type BubbleReactionsSlotContext = BubblePartDecisionSlotContext & {
+  reactions?: any;
+  changedResults?: any;
+};
+
+export type BubbleGiftSlotContext = BubblePartDecisionSlotContext & {
+  action?: string;
+  gift?: any;
+};
+
+export type BubbleMediaSlotContext = BubblePartDecisionSlotContext & {
+  mediaKind?: string;
+  groupedId?: string;
+  groupedMids?: number[];
+};
+
 /**
  * Typed map of built-in slot contexts. Declaration merging can add custom
  * slots; `UISlotName` stays the union of built-in names for autocompletion.
@@ -250,6 +319,28 @@ export interface UISlotContexts {
   'profile.closeButton': ProfileCloseButtonSlotContext;
   'popup.title': PopupTitleSlotContext;
   'composer.actionButtons': ComposerActionButtonsSlotContext;
+  'bubble.reply': BubbleReplySlotContext;
+  'bubble.forward': BubblePartDecisionSlotContext;
+  'bubble.media': BubbleMediaSlotContext;
+  'bubble.sticker': BubblePartDecisionSlotContext;
+  'bubble.roundVideo': BubblePartDecisionSlotContext;
+  'bubble.poll': BubblePollSlotContext;
+  'bubble.botKeyboard': BubblePartDecisionSlotContext;
+  'bubble.dice': BubblePartDecisionSlotContext;
+  'bubble.geo': BubblePartDecisionSlotContext;
+  'bubble.webpage': BubbleWebpageSlotContext;
+  'bubble.service': BubbleServiceSlotContext;
+  'bubble.reactions': BubbleReactionsSlotContext;
+  'bubble.gift': BubbleGiftSlotContext;
+  'bubble.richMessage': BubblePartDecisionSlotContext;
+  'bubble.avatar': BubblePartDecisionSlotContext;
+  'bubble.sender': BubblePartDecisionSlotContext;
+  'date.separator': DateSeparatorSlotContext;
+  'bubble.scheduledBadge': BubblePartDecisionSlotContext & {period?: number};
+  'bubble.comments': BubblePartDecisionSlotContext & {repliesCount?: number};
+  'bubble.pinnedBadge': BubblePartDecisionSlotContext & {pinned?: boolean};
+  'message.parts': BubblePartDecisionSlotContext;
+  'message.shell': MessageShellSlotContext;
 }
 
 export type UISlotName = keyof UISlotContexts;
@@ -476,5 +567,137 @@ export const BUILTIN_UI_SLOT_DEFINITIONS: readonly UISlotDefinition[] = [
     kind: 'first',
     keyed: true,
     contextFields: ['key']
+  },
+  {
+    name: 'bubble.reply',
+    description: '消息回复头/引用容器（first：默认 host 委托原 MessageRender.setReply；禁用回落原逻辑；show:false 隐藏回复头）。',
+    kind: 'first',
+    contextFields: ['message', 'replyTo', 'peerId', 'mid', 'isOut', 'chatType', 'fromUpdate', 'isStandaloneMedia']
+  },
+  {
+    name: 'bubble.forward',
+    description: '消息转发来源头部（first：默认 host 委托原转发头构建；禁用回落；show:false 隐藏转发头）。',
+    kind: 'first',
+    contextFields: ['message', 'fwdFrom', 'fwdFromId', 'isForward', 'peerId', 'mid', 'isOut', 'chatType']
+  },
+  {
+    name: 'bubble.media',
+    description: '消息媒体内容：照片/视频/文档/专辑/付费媒体/发票（first：默认 host 委托原媒体分支；禁用回落；show:false 隐藏媒体）。',
+    kind: 'first',
+    contextFields: ['message', 'media', 'mediaKind', 'groupedId', 'peerId', 'mid', 'isOut', 'chatType']
+  },
+  {
+    name: 'bubble.sticker',
+    description: '消息贴纸（first：默认 host 委托原 wrapSticker 分支；禁用回落；show:false 隐藏贴纸）。',
+    kind: 'first',
+    contextFields: ['message', 'media', 'peerId', 'mid', 'isOut', 'chatType']
+  },
+  {
+    name: 'bubble.roundVideo',
+    description: '圆形视频消息（first：默认 host 委托原 wrapVideo/wrapRoundVideoBubble；禁用回落；show:false 隐藏）。',
+    kind: 'first',
+    contextFields: ['message', 'media', 'peerId', 'mid', 'isOut', 'chatType']
+  },
+  {
+    name: 'bubble.poll',
+    description: '投票消息内容（first：默认 host 委托原懒加载 PollMessageContent；禁用回落；show:false 隐藏）。',
+    kind: 'first',
+    contextFields: ['message', 'media', 'poll', 'results', 'peerId', 'mid', 'isOut', 'chatType']
+  },
+  {
+    name: 'bubble.botKeyboard',
+    description: '消息内联 Bot 键盘（first：默认 host 委托原 createInlineReplyMarkup；禁用回落；show:false 隐藏）。',
+    kind: 'first',
+    contextFields: ['message', 'replyMarkup', 'peerId', 'mid', 'isOut', 'chatType']
+  },
+  {
+    name: 'bubble.dice',
+    description: '骰子/老虎机消息内容（first：默认 host 委托原 wrapDice 与结果文本；禁用回落；show:false 隐藏）。',
+    kind: 'first',
+    contextFields: ['message', 'media', 'peerId', 'mid', 'isOut', 'chatType']
+  },
+  {
+    name: 'bubble.geo',
+    description: '地理位置/场所/实时位置消息（first：默认 host 委托原 wrapGeo；禁用回落；show:false 隐藏）。',
+    kind: 'first',
+    contextFields: ['message', 'media', 'peerId', 'mid', 'isOut', 'chatType']
+  },
+  {
+    name: 'bubble.webpage',
+    description: '网页预览/游戏/Instant View 卡片（first：默认 host 委托原 WebPageBox 分支；禁用回落；show:false 隐藏）。',
+    kind: 'first',
+    contextFields: ['message', 'webPage', 'media', 'peerId', 'mid', 'isOut', 'chatType']
+  },
+  {
+    name: 'bubble.service',
+    description: '服务消息气泡（first：默认 host 委托原 isDrawnAsService 分支；禁用回落；show:false 隐藏服务消息）。',
+    kind: 'first',
+    contextFields: ['message', 'action', 'peerId', 'mid', 'isOut', 'chatType']
+  },
+  {
+    name: 'bubble.reactions',
+    description: '消息回应条（first：默认 host 委托原 ReactionsElement；禁用回落；show:false 隐藏回应条）。',
+    kind: 'first',
+    contextFields: ['message', 'reactions', 'peerId', 'mid', 'isOut', 'chatType']
+  },
+  {
+    name: 'bubble.gift',
+    description: '星礼/高级礼物服务消息（first：默认 host 委托原 StarGiftBubble 等分支；禁用回落；show:false 隐藏礼物气泡）。',
+    kind: 'first',
+    contextFields: ['message', 'action', 'gift', 'peerId', 'mid', 'isOut', 'chatType']
+  },
+  {
+    name: 'bubble.richMessage',
+    description: '富消息气泡（first：默认 host 委托原 RichMessageBubble；禁用回落；show:false 隐藏）。',
+    kind: 'first',
+    contextFields: ['message', 'richMessage', 'peerId', 'mid', 'isOut', 'chatType']
+  },
+  {
+    name: 'bubble.avatar',
+    description: '气泡内的发送者/转发头像（first：默认 host 委托原 avatarNew；禁用回落；show:false 隐藏）。',
+    kind: 'first',
+    contextFields: ['message', 'peerId', 'mid', 'isOut', 'chatType']
+  },
+  {
+    name: 'bubble.sender',
+    description: '气泡发送者标题（first：默认 host 委托原 createTitle；禁用回落；show:false 隐藏标题文本）。',
+    kind: 'first',
+    contextFields: ['message', 'peerId', 'mid', 'isOut', 'chatType', 'isForward']
+  },
+  {
+    name: 'date.separator',
+    description: '聊天日期分隔条（first：默认 host 委托原 createDateBubble；禁用回落；show:false 隐藏）。',
+    kind: 'first',
+    contextFields: ['timestamp', 'date', 'isScheduled', 'label', 'chatType']
+  },
+  {
+    name: 'bubble.scheduledBadge',
+    description: '定时消息重复周期徽标（first：默认 host 委托原 makeScheduleRepeatPeriod；禁用回落；show:false 隐藏）。',
+    kind: 'first',
+    contextFields: ['message', 'period', 'chatType', 'isOut']
+  },
+  {
+    name: 'bubble.comments',
+    description: '消息评论/回复页脚条（first：默认 host 委托原 MessageRender.renderReplies；禁用回落；show:false 隐藏）。',
+    kind: 'first',
+    contextFields: ['message', 'repliesCount', 'peerId', 'mid', 'isOut', 'chatType']
+  },
+  {
+    name: 'bubble.pinnedBadge',
+    description: '气泡置顶标记（first：默认 host 委托原 time-pinned 图标；禁用回落；show:false 隐藏）。',
+    kind: 'first',
+    contextFields: ['message', 'pinned', 'isOut', 'chatType']
+  },
+  {
+    name: 'message.parts',
+    description: '消息渲染完成后的富上下文部件列表（list：携带 entities/media/richMessage/peer/mid，按顺序追加到 .bubble-content）。',
+    kind: 'list',
+    contextFields: ['message', 'messageId', 'peerId', 'mid', 'isOut', 'chatType', 'entities', 'media', 'richMessage']
+  },
+  {
+    name: 'message.shell',
+    description: '消息外壳接管入口（first：命中即接管整条消息气泡外壳；默认无内置插件，未命中回落原 renderMessage）。',
+    kind: 'first',
+    contextFields: ['message', 'messageId', 'peerId', 'mid', 'chatType', 'previewOnly']
   }
 ];

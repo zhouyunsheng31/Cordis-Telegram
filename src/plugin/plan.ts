@@ -24,6 +24,7 @@ import {APP_SERVICE_PLUGIN_IDS} from './services/defs';
 import {DOMAIN_PLUGIN_IDS} from './plugins/domains/ids';
 import {FINE_DOMAIN_PLUGIN_IDS} from './plugins/domains/fineIds';
 import {UI_PLUGIN_IDS} from './plugins/ui/ids';
+import {EXTRA_RENDERER_PLUGIN_IDS} from './plugins/renderers/ids';
 import {
   checkServiceAccess,
   checkVisibilityRequirement,
@@ -151,8 +152,8 @@ export type ConfigPreset = {
   bundles?: string[];
 };
 
-const ALL_BUILTIN_IDS = ['app-bridge', ...APP_SERVICE_PLUGIN_IDS, 'markdown', 'latex', 'a2ui', ...DOMAIN_PLUGIN_IDS, ...FINE_DOMAIN_PLUGIN_IDS, ...UI_PLUGIN_IDS];
-const RENDERER_IDS = ['markdown', 'latex', 'a2ui'];
+const ALL_BUILTIN_IDS = ['app-bridge', ...APP_SERVICE_PLUGIN_IDS, 'markdown', 'latex', 'a2ui', ...EXTRA_RENDERER_PLUGIN_IDS, ...DOMAIN_PLUGIN_IDS, ...FINE_DOMAIN_PLUGIN_IDS, ...UI_PLUGIN_IDS];
+const RENDERER_IDS = ['markdown', 'latex', 'a2ui', ...EXTRA_RENDERER_PLUGIN_IDS];
 const DOMAIN_PLUGIN_ID_LIST = [...DOMAIN_PLUGIN_IDS];
 const FINE_DOMAIN_PLUGIN_ID_LIST = [...FINE_DOMAIN_PLUGIN_IDS];
 const UI_PLUGIN_ID_LIST = [...UI_PLUGIN_IDS];
@@ -229,6 +230,10 @@ export const PLUGIN_BUNDLES: Record<string, ConfigPreset> = {
   'ai-cards': {
     description: 'A2UI interactive card renderer.',
     plugins: enabledRows(['a2ui'])
+  },
+  renderers: {
+    description: 'P5b message renderer plugins: code highlight, Instant View preview, quote blocks and oversized-message placeholder.',
+    plugins: enabledRows([...EXTRA_RENDERER_PLUGIN_IDS])
   },
   developer: {
     description: 'LaTeX and A2UI renderers for development.',

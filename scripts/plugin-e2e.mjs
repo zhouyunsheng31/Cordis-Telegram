@@ -332,6 +332,14 @@ async function main() {
         hasBubbleTime: list.some((plugin) => plugin.id === 'ui.bubble.time' && plugin.enabled),
         hasPluginCenterEntry: list.some((plugin) => plugin.id === 'ui.settings.pluginCenter' && plugin.enabled),
         hasRendererIds: api.rendererIds(),
+        hasP5bPlugins: [
+          'ui.bubble.reply', 'ui.bubble.forward', 'ui.bubble.media', 'ui.bubble.sticker',
+          'ui.bubble.roundVideo', 'ui.bubble.poll', 'ui.bubble.botKeyboard', 'ui.bubble.dice',
+          'ui.bubble.geo', 'ui.bubble.webpage', 'ui.bubble.service', 'ui.bubble.reactions',
+          'ui.bubble.gift', 'ui.bubble.richMessage', 'ui.bubble.avatar', 'ui.bubble.sender',
+          'ui.date.separator', 'ui.bubble.scheduledBadge', 'ui.bubble.comments', 'ui.bubble.pinnedBadge',
+          'renderer.code-highlight', 'renderer.instant-view', 'renderer.quote', 'renderer.placeholder'
+        ].every((id) => list.some((plugin) => plugin.id === id && plugin.enabled && plugin.state === 'active')),
         slots: api.slots().length,
         indexApi: typeof api.external?.index?.loadUrl === 'function',
         persistenceEnabled: api.external?.persistence?.().enabled === true,
@@ -347,6 +355,9 @@ async function main() {
     assert(bootInfo.hasPluginCenterEntry, 'ui.settings.pluginCenter should be enabled');
     assert(bootInfo.indexApi, 'external.index debug API should exist');
     assert(bootInfo.persistenceEnabled, 'browser boot should enable external persistence');
+    assert(bootInfo.hasP5bPlugins, 'all P5.2 message render plugins should be active');
+    assert(bootInfo.slots >= 49, `expected >=49 UI slots, got ${bootInfo.slots}`);
+    assert(bootInfo.hasRendererIds.includes('code-highlight') && bootInfo.hasRendererIds.includes('quote'), 'P5.2 renderer ids should be registered');
 
     // Dynamic disable -> reload persistence -> re-enable.
     const toggled = await page.evaluate(async () => {
@@ -605,6 +616,30 @@ async function main() {
     assert(urlFilter.bubbleViewsEnabled === true, 'other plugins should remain enabled');
     assert(urlFilter.enabledCount === urlFilter.totalCount - 1, 'exactly one plugin should be disabled');
     await urlContext.close();
+
+    /* 2b. P5.2 slot URL filter: disabling new slots removes contributions. */
+    const p5bContext = await browser.newContext({viewport: {width: 1024, height: 720}});
+    const p5bPage = await newPage(p5bContext, 'p5b-url-filter');
+    await p5bPage.goto(baseUrl + '/?plugins=-ui.bubble.poll,-ui.bubble.reactions,-renderer.quote', {waitUntil: 'domcontentloaded', timeout: 60000});
+    await p5bPage.waitForFunction(() => !!window.__twebPlugins, undefined, {timeout: 30000});
+    const p5bUrlFilter = await p5bPage.evaluate(() => {
+      const api = window.__twebPlugins;
+      return {
+        pollEnabled: api.inspect('ui.bubble.poll')?.enabled,
+        reactionsEnabled: api.inspect('ui.bubble.reactions')?.enabled,
+        quoteEnabled: api.inspect('renderer.quote')?.enabled,
+        pollContributions: api.contributions('bubble.poll').length,
+        reactionsContributions: api.contributions('bubble.reactions').length,
+        rendererIds: api.rendererIds(),
+        replyEnabled: api.inspect('ui.bubble.reply')?.enabled
+      };
+    });
+    results.checks.p5bUrlFilter = p5bUrlFilter;
+    assert(p5bUrlFilter.pollEnabled === false && p5bUrlFilter.reactionsEnabled === false, 'P5.2 bubble plugins should be disabled by URL');
+    assert(p5bUrlFilter.pollContributions === 0 && p5bUrlFilter.reactionsContributions === 0, 'disabled P5.2 slot contributions should be unregistered');
+    assert(p5bUrlFilter.quoteEnabled === false && !p5bUrlFilter.rendererIds.includes('quote'), 'renderer.quote should be disabled by URL');
+    assert(p5bUrlFilter.replyEnabled === true, 'other P5.2 plugins should stay enabled');
+    await p5bContext.close();
 
     /* ------------------------------------------------------------------ */
     /* 3. Safe mode: ?plugins=0 never loads the kernel.                    */

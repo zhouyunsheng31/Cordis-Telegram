@@ -128,13 +128,31 @@ export type MessageRenderActions = {
 };
 
 export type MessageRenderContext = {
-  /** Plain text of the message (Telegram entities are not included). */
+  /** Plain text of the message. */
   text: string;
   /** Raw tweb message object, when rendered inside a real chat. */
   message?: any;
   peerId?: any;
   mid?: number;
   messageId?: string;
+  /** Read-only Telegram message entities (`[Entities]`). */
+  readonly entities?: readonly any[];
+  /** Message media object (photo/document/webpage/poll/dice/geo/...). */
+  readonly media?: any;
+  /** Lightweight attachment descriptors derived from the message media. */
+  readonly attachments?: readonly any[];
+  /** Peer descriptor: `{id, type}` derived from message.peerId. */
+  readonly peer?: {readonly id?: any, readonly type?: string};
+  /** Rich message payload when present (`message.rich_message`). */
+  readonly richMessage?: any;
+  /** Chat type passed by the host when known. */
+  readonly chatType?: string;
+  /** Whether the message is outgoing. */
+  readonly isOut?: boolean;
+  /** Message date (unix seconds). */
+  readonly date?: number;
+  /** Channel post views when present. */
+  readonly views?: number;
   actions?: MessageRenderActions;
 };
 

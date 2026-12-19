@@ -1,27 +1,32 @@
 {
-  "at": "2026-12-19T05:50:07.705Z",
+  "at": "2026-12-19T07:28:59.412Z",
   "node": "v24.24.0",
   "chromium": "/root/.cache/ms-playwright/chromium-1259/chrome-linux64/chrome",
-  "baseUrl": "http://127.0.0.1:39175",
+  "baseUrl": "http://127.0.0.1:44949",
   "build": {
     "distIndexBytes": 34437
   },
   "checks": {
     "boot": {
       "version": "0.2.0",
-      "total": 49,
-      "enabled": 49,
-      "active": 49,
+      "total": 128,
+      "enabled": 128,
+      "active": 128,
       "kernelEnabled": true,
       "profile": "standard",
       "hasBubbleTime": true,
       "hasPluginCenterEntry": true,
       "hasRendererIds": [
         "a2ui",
+        "code-highlight",
         "latex",
-        "markdown"
+        "instant-view",
+        "markdown",
+        "quote",
+        "placeholder"
       ],
-      "slots": 20,
+      "hasP5bPlugins": true,
+      "slots": 49,
       "indexApi": true,
       "persistenceEnabled": true,
       "bodyTitle": "Telegram Web"
@@ -45,7 +50,7 @@
       "record": {
         "pluginId": "org.example.word-count",
         "version": "1.0.0",
-        "installedAt": 1797659409632,
+        "installedAt": 1797665342803,
         "packageHash": "65def785ebb3f397ca683cb805f6bca2a763a99914879131a0bd23bac27539f6",
         "origin": {
           "kind": "local"
@@ -79,10 +84,10 @@
       ],
       "status": {
         "loaded": true,
-        "indexUrl": "http://127.0.0.1:39175/__e2e__/index.json",
-        "baseUrl": "http://127.0.0.1:39175/__e2e__/",
+        "indexUrl": "http://127.0.0.1:44949/__e2e__/index.json",
+        "baseUrl": "http://127.0.0.1:44949/__e2e__/",
         "indexId": "e2e-static",
-        "updatedAt": "2026-12-19T05:50:07.474Z",
+        "updatedAt": "2026-12-19T07:28:58.573Z",
         "sequence": 1,
         "entryCount": 1,
         "trustedKeyIds": [
@@ -124,12 +129,12 @@
         "record": {
           "pluginId": "org.e2e.signed",
           "version": "1.0.0",
-          "installedAt": 1797659411421,
+          "installedAt": 1797665345229,
           "packageHash": "5a2ff810bb6f86e4403e280e0ee39c2c908c2b3b5d6bbb42047e0ba7e9fa258d",
           "packageSha256": "c33e9cbc0e1b721767076d2eab0005cb1f34980b5c2d087ccc6f64288f127645",
           "origin": {
             "kind": "static-index",
-            "url": "http://127.0.0.1:39175/__e2e__/packages/signed.json",
+            "url": "http://127.0.0.1:44949/__e2e__/packages/signed.json",
             "indexEntryId": "org.e2e.signed@1.0.0"
           },
           "verification": {
@@ -158,8 +163,8 @@
     "pluginCenter": {
       "overlay": true,
       "root": true,
-      "summary": "kernel enabled · profile standard · layers manifestDefaults → buildDefaults → profile → localPatch → securityPolicy · 52/52 enabled · 3 external",
-      "builtinRows": 49,
+      "summary": "kernel enabled · profile standard · layers manifestDefaults → buildDefaults → profile → localPatch → securityPolicy · 131/131 enabled · 3 external",
+      "builtinRows": 128,
       "externalRows": 3,
       "externalIds": [
         "org.example.word-count",
@@ -175,8 +180,24 @@
       "disabledReason": "config:url",
       "bubbleTimeContributions": 0,
       "bubbleViewsEnabled": true,
-      "enabledCount": 48,
-      "totalCount": 49
+      "enabledCount": 127,
+      "totalCount": 128
+    },
+    "p5bUrlFilter": {
+      "pollEnabled": false,
+      "reactionsEnabled": false,
+      "quoteEnabled": false,
+      "pollContributions": 0,
+      "reactionsContributions": 0,
+      "rendererIds": [
+        "a2ui",
+        "code-highlight",
+        "latex",
+        "instant-view",
+        "markdown",
+        "placeholder"
+      ],
+      "replyEnabled": true
     },
     "pluginsOff": {
       "hasApi": false,
@@ -189,6 +210,9 @@
     },
     {
       "label": "url-filter"
+    },
+    {
+      "label": "p5b-url-filter"
     },
     {
       "label": "plugins-off"

@@ -37,6 +37,7 @@ import withTimeout from '@helpers/schedulers/withTimeout';
 import noop from '@helpers/noop';
 import getGroupedText from '@appManagers/utils/messages/getGroupedText';
 import {resolveSlotFirstNode} from '@/plugin/tweb/uiSlotsBridge';
+import {resolveBubblePartNode, resolveBubblePartSlot} from '@/plugin/tweb/messagePartSlots';
 
 const NBSP = '&nbsp;';
 
@@ -273,6 +274,13 @@ function isSameReplySource(shown: ReplySource, source: ReplySource) {
   return key !== undefined && key === getReplySourceKey(shown);
 }
 
+function childToContainer(node: Node): HTMLElement {
+  if(node instanceof HTMLElement) return node;
+  const container = document.createElement('div');
+  container.append(node);
+  return container;
+}
+
 export namespace MessageRender {
   export const getTimeParts = (options: {
     chatType: ChatType,
@@ -481,8 +489,18 @@ export namespace MessageRender {
         }
 
         if(chatType !== ChatType.Pinned && message.pFlags.pinned) {
-          const i = Icon('pinnedchat_filled', 'time-icon', 'time-pinned', 'time-part');
-          args.unshift(i);
+          const pinned = resolveBubblePartNode(
+            'bubble.pinnedBadge',
+            'pinnedBadge',
+            {
+              message,
+              pinned: true,
+              isOut: options.isOut,
+              chatType
+            },
+            () => Icon('pinnedchat_filled', 'time-icon', 'time-pinned', 'time-part')
+          );
+          if(pinned.node) args.unshift(pinned.node);
         }
 
         if(message.effect && !(options.chat?.isBubbleless && !options.isOut)) {
@@ -504,7 +522,18 @@ export namespace MessageRender {
       }
 
       if(isMessage && message.schedule_repeat_period) {
-        args.push(makeScheduleRepeatPeriod(message.schedule_repeat_period));
+        const repeat = resolveBubblePartNode(
+          'bubble.scheduledBadge',
+          'scheduledBadge',
+          {
+            message,
+            period: message.schedule_repeat_period,
+            chatType,
+            isOut: options.isOut
+          },
+          () => makeScheduleRepeatPeriod(message.schedule_repeat_period)
+        );
+        if(repeat.node) args.push(repeat.node);
       }
 
       const time = renderTime();
@@ -540,6 +569,22 @@ export namespace MessageRender {
       !bubble.classList.contains('emoji-big') &&
       !bubble.classList.contains('round') &&
       !bubble.classList.contains('is-unsupported');
+    const commentsDecision = resolveBubblePartSlot('bubble.comments', 'comments', {
+      message,
+      repliesCount: message.replies?.replies,
+      peerId: message.peerId,
+      mid: message.mid,
+      chatType: undefined,
+      bubble
+    });
+    if(commentsDecision.mode === 'hidden') {
+      return isFooter;
+    }
+    if(commentsDecision.mode === 'node') {
+      bubbleContainer.append(commentsDecision.node);
+      return isFooter;
+    }
+
     const repliesFooter = RepliesElement.create();
     repliesFooter.message = message;
     repliesFooter.type = isFooter ? 'footer' : 'beside';
@@ -581,6 +626,41 @@ export namespace MessageRender {
       currentReplyDiv?.remove();
       bubble.classList.remove('is-reply');
       return;
+    }
+
+    const replyDecision = resolveBubblePartSlot('bubble.reply', 'reply', {
+      message,
+      replyTo,
+      peerId: message.peerId,
+      mid: message.mid,
+      isOut,
+      chatType: chat?.type,
+      fromUpdate,
+      isStandaloneMedia,
+      logId,
+      bubble
+    });
+    if(replyDecision.mode === 'hidden') {
+      const existingReply = currentReplyDiv ??
+        bubbleContainer?.querySelector('.reply') ??
+        bubble.querySelector('.bubble-content > .reply');
+      existingReply?.remove();
+      bubble.classList.remove('is-reply');
+      return;
+    }
+    if(replyDecision.mode === 'node') {
+      const node = replyDecision.node;
+      if(currentReplyDiv && node instanceof Element) {
+        currentReplyDiv.replaceWith(node);
+      } else if(appendCallback) {
+        appendCallback(node instanceof HTMLElement ? node : childToContainer(node));
+      } else if(bubbleContainer) {
+        bubbleContainer.append(node);
+      } else {
+        bubble.querySelector('.bubble-content')?.append(node);
+      }
+      bubble.classList.add('is-reply');
+      return node as any;
     }
 
     const isStoryReply = replyTo._ === 'messageReplyStoryHeader';

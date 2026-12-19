@@ -21,6 +21,7 @@ import {getMessageTranslationSourceToken, processMessageForTranslation} from '@s
 import {Accessor, createEffect, createMemo, createSignal, JSX, onCleanup, Show, untrack} from 'solid-js';
 import {render} from 'solid-js/web';
 import styles from './solidMessageBody.module.scss';
+import {createSlotFirstAccessor, renderSolidSlotNode} from '@/plugin/tweb/UISlotSolid';
 
 export type SolidMessageBodySnapshot = {
   sourceRevision: number,
@@ -120,6 +121,57 @@ export function makeSolidMessageBodySnapshot(
     text: getSolidMessageBodyText(message),
     richMessage: message.rich_message
   };
+}
+
+function RichMessageSlotHost(props: {
+  message: Accessor<Message.message>,
+  chat?: Chat,
+  richMessage: Accessor<RichMessage>,
+  page: Accessor<NonNullable<ReturnType<typeof richMessageToPage>>>,
+  checklistsDisabled: Accessor<boolean>,
+  sourceRevision: Accessor<number>,
+  phase: Accessor<MessageTextPhase>,
+  richTextOptions: Accessor<WrapRichTextOptions | undefined>,
+  revealCoordinator: any,
+  onTextLayout?: (event: MessageTextLayoutEvent) => void,
+  onBubbleLayout?: (layout: RichMessageBubbleLayout) => void,
+  scrollToElement?: (element: HTMLElement) => void
+}): JSX.Element {
+  const renderOriginal = () => (
+    <RichMessageBubble
+      message={props.message}
+      chat={props.chat}
+      richMessage={props.richMessage}
+      page={props.page}
+      checklistsDisabled={props.checklistsDisabled}
+      sourceRevision={props.sourceRevision}
+      phase={props.phase}
+      richTextOptions={props.richTextOptions}
+      revealCoordinator={props.revealCoordinator}
+      onTextLayout={props.onTextLayout}
+      onBubbleLayout={props.onBubbleLayout}
+      scrollToElement={props.scrollToElement}
+    />
+  );
+  const richSlot = createSlotFirstAccessor('bubble.richMessage', () => {
+    const message = props.message();
+    return {
+      message,
+      richMessage: props.richMessage(),
+      peerId: message?.peerId,
+      mid: message?.mid,
+      isOut: !!message?.pFlags?.out,
+      chatType: props.chat?.type,
+      hostComponents: {
+        richMessage: () => renderSolidSlotNode(renderOriginal)
+      }
+    };
+  });
+  return (
+    <Show when={richSlot()} keyed fallback={renderOriginal()}>
+      {(entry) => entry.node === null ? null : entry.node as any}
+    </Show>
+  );
 }
 
 function SolidMessageBody(props: {
@@ -374,11 +426,11 @@ function SolidMessageBody(props: {
       </span>
       <Show when={!showingTranslatedText() && page()}>{(currentPage) => (
         <div style={{display: 'contents'}}>
-          <RichMessageBubble
+          <RichMessageSlotHost
             message={() => props.snapshot().message}
             chat={props.chat}
             richMessage={() => displayedRichMessage()!}
-            page={currentPage}
+            page={() => currentPage()}
             checklistsDisabled={() => !!props.isTranslation || !!display() || loading()}
             sourceRevision={() => props.snapshot().sourceRevision}
             phase={() => props.snapshot().phase}

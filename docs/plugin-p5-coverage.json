@@ -1,0 +1,613 @@
+{
+  "version": 1,
+  "scope": "P5.2 message render pipeline slice of the blueprint (ui.chat.* 24 + renderer.* 12 + P5.2 extra slots/renderers)",
+  "groups": {
+    "ui.chat": {
+      "total": 24
+    },
+    "renderer": {
+      "total": 12
+    },
+    "p5b-extra": {
+      "total": 10
+    }
+  },
+  "rows": [
+    {
+      "blueprintId": "ui.chat.view",
+      "group": "ui.chat",
+      "status": "merged",
+      "plugins": [],
+      "slots": [
+        "message.shell",
+        "message.parts"
+      ],
+      "services": [],
+      "note": "bubbles.ts renderMessage stays the host core; message.shell can take over the outer bubble and message.parts exposes extended parts. P5.3 remaining panels stay upstream."
+    },
+    {
+      "blueprintId": "ui.chat.bubble-shell",
+      "group": "ui.chat",
+      "status": "implemented",
+      "plugins": [],
+      "slots": [
+        "message.shell",
+        "bubble.parts",
+        "bubble.after"
+      ],
+      "services": [],
+      "note": "message.shell (first) integrated at renderMessage start; default declines so original shell runs."
+    },
+    {
+      "blueprintId": "ui.chat.bubble-text",
+      "group": "ui.chat",
+      "status": "implemented",
+      "plugins": [
+        "markdown",
+        "latex",
+        "a2ui",
+        "renderer.code-highlight",
+        "renderer.quote",
+        "renderer.placeholder"
+      ],
+      "slots": [],
+      "services": [
+        "messageRenderers"
+      ],
+      "note": "solidMessageText renderer chain + new P5b renderers; default declines keep native wrapRichText."
+    },
+    {
+      "blueprintId": "ui.chat.bubble-media",
+      "group": "ui.chat",
+      "status": "implemented",
+      "plugins": [
+        "ui.bubble.media",
+        "ui.bubble.sticker",
+        "ui.bubble.roundVideo"
+      ],
+      "slots": [
+        "bubble.media",
+        "bubble.sticker",
+        "bubble.roundVideo"
+      ],
+      "services": [],
+      "note": "photos/videos/documents/albums/paid media/contact/voice/audio via bubble.media; sticker and round video have dedicated slots."
+    },
+    {
+      "blueprintId": "ui.chat.bubble-service",
+      "group": "ui.chat",
+      "status": "implemented",
+      "plugins": [
+        "ui.bubble.service"
+      ],
+      "slots": [
+        "bubble.service"
+      ],
+      "services": [],
+      "note": "isDrawnAsService branch gated by bubble.service (host delegate keeps original DOM)."
+    },
+    {
+      "blueprintId": "ui.chat.bubble-reply-markup",
+      "group": "ui.chat",
+      "status": "implemented",
+      "plugins": [
+        "ui.bubble.botKeyboard"
+      ],
+      "slots": [
+        "bubble.botKeyboard"
+      ],
+      "services": [],
+      "note": "replyInlineMarkup / createInlineReplyMarkup gated by bubble.botKeyboard."
+    },
+    {
+      "blueprintId": "ui.chat.bubble-poll",
+      "group": "ui.chat",
+      "status": "implemented",
+      "plugins": [
+        "ui.bubble.poll"
+      ],
+      "slots": [
+        "bubble.poll"
+      ],
+      "services": [
+        "msg.polls"
+      ],
+      "note": "lazy PollMessageContent preserved under bubble.poll; show:false hides the poll."
+    },
+    {
+      "blueprintId": "ui.chat.bubble-dice",
+      "group": "ui.chat",
+      "status": "implemented",
+      "plugins": [
+        "ui.bubble.dice"
+      ],
+      "slots": [
+        "bubble.dice"
+      ],
+      "services": [],
+      "note": "wrapDice + fake service outcome gated by bubble.dice."
+    },
+    {
+      "blueprintId": "ui.chat.bubble-gift",
+      "group": "ui.chat",
+      "status": "implemented",
+      "plugins": [
+        "ui.bubble.gift"
+      ],
+      "slots": [
+        "bubble.gift"
+      ],
+      "services": [
+        "gift.utils"
+      ],
+      "note": "StarGift/unique gift service bubble branch gated by bubble.gift."
+    },
+    {
+      "blueprintId": "ui.chat.bubble-reactions",
+      "group": "ui.chat",
+      "status": "implemented",
+      "plugins": [
+        "ui.bubble.reactions"
+      ],
+      "slots": [
+        "bubble.reactions"
+      ],
+      "services": [
+        "msg.reactions"
+      ],
+      "note": "appendReactionsElementToBubble gated by bubble.reactions; custom node placed with placeBubbleReactions."
+    },
+    {
+      "blueprintId": "ui.chat.bubble-webpage",
+      "group": "ui.chat",
+      "status": "implemented",
+      "plugins": [
+        "ui.bubble.webpage"
+      ],
+      "slots": [
+        "bubble.webpage"
+      ],
+      "services": [],
+      "note": "WebPageBox / Game / webpage preview branches gated by bubble.webpage."
+    },
+    {
+      "blueprintId": "ui.chat.bubble-voice",
+      "group": "ui.chat",
+      "status": "merged",
+      "plugins": [
+        "ui.bubble.media"
+      ],
+      "slots": [
+        "bubble.media"
+      ],
+      "services": [],
+      "note": "voice/audio documents render through the document branch covered by bubble.media (mediaKind voice/audio)."
+    },
+    {
+      "blueprintId": "ui.chat.bubble-round-video",
+      "group": "ui.chat",
+      "status": "implemented",
+      "plugins": [
+        "ui.bubble.roundVideo"
+      ],
+      "slots": [
+        "bubble.roundVideo"
+      ],
+      "services": [],
+      "note": "round video branch + wrapRoundVideoBubble end hook gated by bubble.roundVideo."
+    },
+    {
+      "blueprintId": "ui.chat.date-separator",
+      "group": "ui.chat",
+      "status": "implemented",
+      "plugins": [
+        "ui.date.separator"
+      ],
+      "slots": [
+        "date.separator"
+      ],
+      "services": [],
+      "note": "ChatBubbles.createDateBubble resolved through date.separator; default host delegates createDateBubble."
+    },
+    {
+      "blueprintId": "ui.chat.selection",
+      "group": "ui.chat",
+      "status": "merged",
+      "plugins": [],
+      "slots": [],
+      "services": [],
+      "note": "message selection stays in bubbles.ts host; no independent plugin surface yet (P5.3 context menu batch)."
+    },
+    {
+      "blueprintId": "ui.chat.context-menu",
+      "group": "ui.chat",
+      "status": "merged",
+      "plugins": [],
+      "slots": [],
+      "services": [],
+      "note": "contextMenu.ts remains upstream host; P5.3 UI panels batch."
+    },
+    {
+      "blueprintId": "ui.chat.actions",
+      "group": "ui.chat",
+      "status": "merged",
+      "plugins": [],
+      "slots": [],
+      "services": [],
+      "note": "bubble actions/toasts remain host; not part of P5.2 message layout."
+    },
+    {
+      "blueprintId": "ui.chat.background",
+      "group": "ui.chat",
+      "status": "merged",
+      "plugins": [
+        "ui.theme.tokens"
+      ],
+      "slots": [
+        "theme.tokens"
+      ],
+      "services": [
+        "theme.utils"
+      ],
+      "note": "chat background/theme stays in existing theme plugins; P5.3 split."
+    },
+    {
+      "blueprintId": "ui.chat.theme",
+      "group": "ui.chat",
+      "status": "merged",
+      "plugins": [
+        "ui.theme.tokens"
+      ],
+      "slots": [
+        "theme.tokens"
+      ],
+      "services": [
+        "theme.utils"
+      ],
+      "note": "theme tokens plugin + chatThemeGift host bubble."
+    },
+    {
+      "blueprintId": "ui.chat.topic-thread",
+      "group": "ui.chat",
+      "status": "merged",
+      "plugins": [],
+      "slots": [],
+      "services": [
+        "chat.communities"
+      ],
+      "note": "topic/thread separators stay in bubbleParts/chatThreadSeparator (not P5.2)."
+    },
+    {
+      "blueprintId": "ui.chat.scheduled",
+      "group": "ui.chat",
+      "status": "implemented",
+      "plugins": [
+        "ui.bubble.scheduledBadge"
+      ],
+      "slots": [
+        "bubble.scheduledBadge"
+      ],
+      "services": [],
+      "note": "time-repeat scheduled badge in MessageRender.setTime gated by bubble.scheduledBadge."
+    },
+    {
+      "blueprintId": "ui.chat.pinned",
+      "group": "ui.chat",
+      "status": "implemented",
+      "plugins": [
+        "ui.bubble.pinnedBadge"
+      ],
+      "slots": [
+        "bubble.pinnedBadge"
+      ],
+      "services": [],
+      "note": "pinned badge in MessageRender.setTime and setBubblePinned gated by bubble.pinnedBadge."
+    },
+    {
+      "blueprintId": "ui.chat.comments",
+      "group": "ui.chat",
+      "status": "implemented",
+      "plugins": [
+        "ui.bubble.comments"
+      ],
+      "slots": [
+        "bubble.comments"
+      ],
+      "services": [],
+      "note": "MessageRender.renderReplies footer gated by bubble.comments."
+    },
+    {
+      "blueprintId": "ui.chat.ai-send",
+      "group": "ui.chat",
+      "status": "merged",
+      "plugins": [],
+      "slots": [],
+      "services": [],
+      "note": "composer ai-send flight remains upstream host; P5.3 composer batch."
+    },
+    {
+      "blueprintId": "renderer.text",
+      "group": "renderer",
+      "status": "merged",
+      "plugins": [],
+      "slots": [],
+      "services": [
+        "messageRenderers"
+      ],
+      "note": "Native tweb SolidInlineText/wrapRichText remains the default fallback."
+    },
+    {
+      "blueprintId": "renderer.markdown",
+      "group": "renderer",
+      "status": "implemented",
+      "plugins": [
+        "markdown"
+      ],
+      "slots": [],
+      "services": [
+        "messageRenderers"
+      ],
+      "note": "Existing P0 renderer plugin."
+    },
+    {
+      "blueprintId": "renderer.latex",
+      "group": "renderer",
+      "status": "implemented",
+      "plugins": [
+        "latex"
+      ],
+      "slots": [],
+      "services": [
+        "messageRenderers"
+      ],
+      "note": "Existing P0 renderer plugin."
+    },
+    {
+      "blueprintId": "renderer.a2ui",
+      "group": "renderer",
+      "status": "implemented",
+      "plugins": [
+        "a2ui"
+      ],
+      "slots": [],
+      "services": [
+        "messageRenderers"
+      ],
+      "note": "Existing P0 renderer plugin."
+    },
+    {
+      "blueprintId": "renderer.code-highlight",
+      "group": "renderer",
+      "status": "implemented",
+      "plugins": [
+        "renderer.code-highlight"
+      ],
+      "slots": [],
+      "services": [
+        "messageRenderers"
+      ],
+      "note": "Prism/codeLanguages wrapper for single messageEntityPre, sanitized spans + size budgets."
+    },
+    {
+      "blueprintId": "renderer.instant-view",
+      "group": "renderer",
+      "status": "implemented",
+      "plugins": [
+        "renderer.instant-view"
+      ],
+      "slots": [],
+      "services": [
+        "messageRenderers"
+      ],
+      "note": "Opt-in cached_page block preview (inlinePreview:false by default)."
+    },
+    {
+      "blueprintId": "renderer.webpage",
+      "group": "renderer",
+      "status": "merged",
+      "plugins": [
+        "ui.bubble.webpage"
+      ],
+      "slots": [
+        "bubble.webpage"
+      ],
+      "services": [],
+      "note": "Text renderer interface cannot carry webpage media; merged into bubble.webpage UI slot."
+    },
+    {
+      "blueprintId": "renderer.poll",
+      "group": "renderer",
+      "status": "merged",
+      "plugins": [
+        "ui.bubble.poll"
+      ],
+      "slots": [
+        "bubble.poll"
+      ],
+      "services": [],
+      "note": "Merged into bubble.poll UI slot."
+    },
+    {
+      "blueprintId": "renderer.media",
+      "group": "renderer",
+      "status": "merged",
+      "plugins": [
+        "ui.bubble.media"
+      ],
+      "slots": [
+        "bubble.media"
+      ],
+      "services": [],
+      "note": "Merged into bubble.media UI slot."
+    },
+    {
+      "blueprintId": "renderer.sticker",
+      "group": "renderer",
+      "status": "merged",
+      "plugins": [
+        "ui.bubble.sticker"
+      ],
+      "slots": [
+        "bubble.sticker"
+      ],
+      "services": [],
+      "note": "Merged into bubble.sticker UI slot."
+    },
+    {
+      "blueprintId": "renderer.reaction",
+      "group": "renderer",
+      "status": "merged",
+      "plugins": [
+        "ui.bubble.reactions"
+      ],
+      "slots": [
+        "bubble.reactions"
+      ],
+      "services": [],
+      "note": "Merged into bubble.reactions UI slot."
+    },
+    {
+      "blueprintId": "renderer.location",
+      "group": "renderer",
+      "status": "merged",
+      "plugins": [
+        "ui.bubble.geo"
+      ],
+      "slots": [
+        "bubble.geo"
+      ],
+      "services": [],
+      "note": "Merged into bubble.geo UI slot."
+    },
+    {
+      "blueprintId": "p5b.extra.bubble-reply",
+      "group": "p5b-extra",
+      "status": "implemented",
+      "plugins": [
+        "ui.bubble.reply"
+      ],
+      "slots": [
+        "bubble.reply"
+      ],
+      "services": [],
+      "note": "Reply/quote header slot in MessageRender.setReply."
+    },
+    {
+      "blueprintId": "p5b.extra.bubble-forward",
+      "group": "p5b-extra",
+      "status": "implemented",
+      "plugins": [
+        "ui.bubble.forward"
+      ],
+      "slots": [
+        "bubble.forward"
+      ],
+      "services": [],
+      "note": "Forward header slot in renderMessage."
+    },
+    {
+      "blueprintId": "p5b.extra.bubble-avatar",
+      "group": "p5b-extra",
+      "status": "implemented",
+      "plugins": [
+        "ui.bubble.avatar"
+      ],
+      "slots": [
+        "bubble.avatar"
+      ],
+      "services": [],
+      "note": "Forward bubble avatar slot."
+    },
+    {
+      "blueprintId": "p5b.extra.bubble-sender",
+      "group": "p5b-extra",
+      "status": "implemented",
+      "plugins": [
+        "ui.bubble.sender"
+      ],
+      "slots": [
+        "bubble.sender"
+      ],
+      "services": [],
+      "note": "Sender title slot in renderMessage."
+    },
+    {
+      "blueprintId": "p5b.extra.bubble-rich-message",
+      "group": "p5b-extra",
+      "status": "implemented",
+      "plugins": [
+        "ui.bubble.richMessage"
+      ],
+      "slots": [
+        "bubble.richMessage"
+      ],
+      "services": [],
+      "note": "RichMessageBubble slot in bubbles.ts legacy/direct path and solidMessageBody Solid host."
+    },
+    {
+      "blueprintId": "p5b.extra.bubble-geo",
+      "group": "p5b-extra",
+      "status": "implemented",
+      "plugins": [
+        "ui.bubble.geo"
+      ],
+      "slots": [
+        "bubble.geo"
+      ],
+      "services": [],
+      "note": "wrapGeo slot (also covers renderer.location merge target)."
+    },
+    {
+      "blueprintId": "p5b.extra.renderer-quote",
+      "group": "p5b-extra",
+      "status": "implemented",
+      "plugins": [
+        "renderer.quote"
+      ],
+      "slots": [],
+      "services": [
+        "messageRenderers"
+      ],
+      "note": "richQuote-normalized quote block renderer (priority below markdown)."
+    },
+    {
+      "blueprintId": "p5b.extra.renderer-placeholder",
+      "group": "p5b-extra",
+      "status": "implemented",
+      "plugins": [
+        "renderer.placeholder"
+      ],
+      "slots": [],
+      "services": [
+        "messageRenderers"
+      ],
+      "note": "Configurable oversized-message placeholder (declines by default)."
+    },
+    {
+      "blueprintId": "p5b.extra.message-parts",
+      "group": "p5b-extra",
+      "status": "implemented",
+      "plugins": [],
+      "slots": [
+        "message.parts"
+      ],
+      "services": [],
+      "note": "Extended-context list slot appended at renderMessage end."
+    },
+    {
+      "blueprintId": "p5b.extra.bubble-state",
+      "group": "p5b-extra",
+      "status": "merged",
+      "plugins": [
+        "ui.bubble.pinnedBadge",
+        "ui.bubble.reactions"
+      ],
+      "slots": [
+        "bubble.pinnedBadge",
+        "bubble.reactions"
+      ],
+      "services": [],
+      "note": "Pinned/reaction state already covered by dedicated slots."
+    }
+  ]
+}

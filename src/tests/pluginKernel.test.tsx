@@ -37,6 +37,10 @@ const EXPECTED_BUILTIN_IDS = [
   'markdown',
   'latex',
   'a2ui',
+  'renderer.code-highlight',
+  'renderer.instant-view',
+  'renderer.quote',
+  'renderer.placeholder',
   'svc.media',
   'svc.stickers',
   'svc.search',
@@ -74,11 +78,30 @@ const EXPECTED_BUILTIN_IDS = [
   'svc.dialogs',
   'svc.users-util',
   'svc.search-index',
+  'ui.bubble.avatar',
+  'ui.bubble.botKeyboard',
+  'ui.bubble.comments',
+  'ui.bubble.dice',
   'ui.bubble.edited',
+  'ui.bubble.forward',
+  'ui.bubble.geo',
+  'ui.bubble.gift',
+  'ui.bubble.media',
+  'ui.bubble.pinnedBadge',
+  'ui.bubble.poll',
+  'ui.bubble.reactions',
   'ui.bubble.replies',
+  'ui.bubble.reply',
+  'ui.bubble.richMessage',
+  'ui.bubble.roundVideo',
+  'ui.bubble.scheduledBadge',
+  'ui.bubble.sender',
+  'ui.bubble.service',
   'ui.bubble.status',
+  'ui.bubble.sticker',
   'ui.bubble.time',
   'ui.bubble.views',
+  'ui.bubble.webpage',
   'ui.chat.topbar.back',
   'ui.chat.topbar.call',
   'ui.chat.topbar.groupCall',
@@ -91,6 +114,7 @@ const EXPECTED_BUILTIN_IDS = [
   'ui.composer.toolbar.ai',
   'ui.composer.toolbar.formatting',
   'ui.composer.toolbar.insert',
+  'ui.date.separator',
   'ui.dialog.badge.botApp',
   'ui.dialog.badge.gram',
   'ui.dialog.badge.mentions',
@@ -127,7 +151,7 @@ const EXPECTED_BUILTIN_IDS = [
   'ui.sidebar.menu.main',
   'ui.sidebar.newChatButton',
   'ui.sidebar.section.help',
-  'ui.theme.tokens'
+  'ui.theme.tokens',
 ];
 
 function createFakeTelegramScope() {
@@ -290,8 +314,8 @@ describe('TwebPluginHost lifecycle and config', () => {
     }
 
     const renderers = host.listRenderers();
-    expect(renderers.map((renderer) => renderer.id)).toEqual(['a2ui', 'latex', 'markdown']);
-    expect(renderers.map((renderer) => renderer.priority)).toEqual([100, 80, 60]);
+    expect(renderers.map((renderer) => renderer.id)).toEqual(['a2ui', 'code-highlight', 'latex', 'instant-view', 'markdown', 'quote', 'placeholder']);
+    expect(renderers.map((renderer) => renderer.priority)).toEqual([100, 90, 80, 70, 60, 55, 40]);
 
     expect(host.getService('messageRenderers')).toBeTruthy();
     expect(host.getService('app.messages')).toBeTruthy();
@@ -344,10 +368,10 @@ describe('TwebPluginHost lifecycle and config', () => {
     expect(host.getPluginInfo('a2ui')?.state).toBe('active');
     // app-bridge is required: config cannot turn it off during boot
     expect(host.getPluginInfo('app-bridge')?.state).toBe('active');
-    expect(host.listRenderers().map((renderer) => renderer.id)).toEqual(['a2ui', 'markdown']);
+    expect(host.listRenderers().map((renderer) => renderer.id)).toEqual(['a2ui', 'code-highlight', 'instant-view', 'markdown', 'quote', 'placeholder']);
 
     await host.enable('latex');
-    expect(host.listRenderers().map((renderer) => renderer.id)).toEqual(['a2ui', 'latex', 'markdown']);
+    expect(host.listRenderers().map((renderer) => renderer.id)).toEqual(['a2ui', 'code-highlight', 'latex', 'instant-view', 'markdown', 'quote', 'placeholder']);
   });
 
   it('unloads dependents when a service-providing plugin is disabled and updates services', async () => {
@@ -378,15 +402,15 @@ describe('TwebPluginHost lifecycle and config', () => {
     const api = host.createDebugApi();
 
     expect(api.list().map((item: any) => item.id)).toContain('markdown');
-    expect(api.rendererIds()).toEqual(['a2ui', 'latex', 'markdown']);
+    expect(api.rendererIds()).toEqual(['a2ui', 'code-highlight', 'latex', 'instant-view', 'markdown', 'quote', 'placeholder']);
     expect(api.services('messageRenderers')).toBe(host.getMessageRenderers());
     expect(typeof api.logs(10)).toBe('object');
     expect(api.logs().length).toBeGreaterThan(0);
 
     expect(await api.disable('latex')).toBe(true);
-    expect(api.rendererIds()).toEqual(['a2ui', 'markdown']);
+    expect(api.rendererIds()).toEqual(['a2ui', 'code-highlight', 'instant-view', 'markdown', 'quote', 'placeholder']);
     expect(await api.enable('latex')).toBe(true);
-    expect(api.rendererIds()).toEqual(['a2ui', 'latex', 'markdown']);
+    expect(api.rendererIds()).toEqual(['a2ui', 'code-highlight', 'latex', 'instant-view', 'markdown', 'quote', 'placeholder']);
   });
 
   it('rejects duplicate / invalid plugin manifestations', async () => {
@@ -679,7 +703,7 @@ describe('browser boot entry', () => {
     expect(host).toBeTruthy();
     expect(getActivePluginHost()).toBe(host);
     expect((window as any).__twebPlugins).toBeTruthy();
-    expect((window as any).__twebPlugins.rendererIds()).toEqual(['a2ui', 'latex']);
+    expect((window as any).__twebPlugins.rendererIds()).toEqual(['a2ui', 'code-highlight', 'latex', 'instant-view', 'quote', 'placeholder']);
     expect((window as any).__twebPlugins.list().map((item: any) => item.id)).toEqual(EXPECTED_BUILTIN_IDS);
 
     await shutdownTwebPlugins();

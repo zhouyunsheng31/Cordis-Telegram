@@ -4,6 +4,7 @@ import {SERVICE_PLUGINS} from './services';
 import {markdownPlugin} from './markdown';
 import {latexPlugin} from './latex';
 import {a2uiPlugin} from './a2ui';
+import {RENDERER_PLUGINS, EXTRA_RENDERER_PLUGIN_IDS} from './renderers';
 import {DOMAIN_PLUGINS, DOMAIN_PLUGIN_IDS, DOMAIN_PLUGIN_LIST_IDS, FINE_DOMAIN_PLUGINS, FINE_DOMAIN_PLUGIN_IDS} from './domains';
 import {UI_PLUGINS, UI_PLUGIN_IDS} from './ui';
 
@@ -14,6 +15,7 @@ export const BUILTIN_PLUGINS: BuiltinPlugin[] = [
   markdownPlugin,
   latexPlugin,
   a2uiPlugin,
+  ...RENDERER_PLUGINS,
   ...DOMAIN_PLUGINS,
   ...FINE_DOMAIN_PLUGINS,
   ...UI_PLUGINS
@@ -25,6 +27,8 @@ export {
   markdownPlugin,
   latexPlugin,
   a2uiPlugin,
+  RENDERER_PLUGINS,
+  EXTRA_RENDERER_PLUGIN_IDS,
   DOMAIN_PLUGINS,
   DOMAIN_PLUGIN_IDS,
   DOMAIN_PLUGIN_LIST_IDS,
