@@ -105,3 +105,14 @@
   3. 默认 profile 可考虑按需启用大区域（例如 dev/低价值区域默认关闭），同时保留 `standard` 全开；
   4. 线上部署后用真实登录态/网络复测 FCP/LCP/LCP 与长任务（本次无登录、本地静态服务冷缓存，数值用于回归基线而非线上 SLA）。
 - **限制**：未测线上 Vercel CDN、热缓存、真实聊天消息渲染路径；`?plugins=0` 无内核所以在无内容物绘制前需等 app 初始化（本地采样等待 1.5 s 后才有 FCP/LCP）；每次新 context 保证冷 HTTP 缓存，但同一 Chromium 进程共享部分缓存与 JIT 预热，3 次取中位数降低波动。
+
+---
+
+## 6. 线上 Vercel 部署复测（2026-12-19 09:30 UTC，commit 526bcca）
+
+- 部署：`vercel deploy dist --prod --project cordis-telegram`，dist 141 MB（补齐 `public/assets`、`changelogs`、favicon/字体等静态资源；vite 配置 `copyPublicDir:false`，部署前必须手动复制这些资源），静态文件 1277+（含资源）；线上 https://cordis-telegram.vercel.app/ 首页 200、字体 200，首页引用 bundle `index-BEebB3je.js` 与本地一致。
+- 生产 Chromium headless 验证：首页 200，`?plugins=all` 300 active / 78 slots，0 pageerror / 0 console error。
+- 线上冷缓存单次采样（新 page，等待 6s，Chromium --enable-precise-memory-info；与第 4 节本地中位数环境不同，量级参考）：
+  - `?plugins=all`：DCL 1357ms、load 1531ms、FCP 3744ms、LCP 3824ms、资源 77、传输 772KB（encoded 1701KB / decoded 3937KB）、JS 堆 21.9MB、DOM 211、长任务 3 个共 513ms、300 active/78 slots。
+  - `?plugins=0`：DCL 1560ms、load 1782ms、FCP 3464ms、LCP 3512ms、资源 43、传输 396KB（encoded 1371KB / decoded 2612KB）、JS 堆 10.0MB、DOM 170、长任务 3 个共 205ms、无插件宿主。
+- 结论：线上可正常加载 300 插件；全开相对全关约 +376KB 传输、+1.3MB 解码、+11.9MB 堆、+308ms 长任务，功能量 6× 而运行成本增幅可控。FCP/LCP 受首次访问冷连接/字体加载影响偏大，后续可优化首屏懒加载与 sourcemap 剔除。
