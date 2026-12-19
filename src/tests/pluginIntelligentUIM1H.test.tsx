@@ -293,6 +293,10 @@ describe('Intelligent UI mixed envelope + HTML sandbox', () => {
     const a2uiWrap = blocks[2];
     expect(a2uiWrap.querySelector('.a2ui-surface')?.getAttribute('data-surface-id')).toBe('inner');
     expect(a2uiWrap.querySelector('h2')?.textContent).toBe('块内 A2UI');
+    // Technical Chrome (surface id / catalog id / renderer mark) is not shown to users.
+    expect(a2uiWrap.querySelector('.a2ui-chrome')).toBeNull();
+    expect(a2uiWrap.textContent).not.toContain('intelligent.ui.v1');
+    expect(a2uiWrap.querySelector('.a2ui-surface')?.getAttribute('data-catalog-id')).toBe('intelligent.ui.v1');
     await waitFor(() => a2uiWrap.querySelector('[data-node-id="val"]')?.textContent === 'n×3=6', 5000, 'expr text render');
     const button = a2uiWrap.querySelector('[data-node-id="submit"]') as HTMLButtonElement;
     expect(button).toBeTruthy();
@@ -788,7 +792,7 @@ describe('Intelligent UI mixed envelope + HTML sandbox', () => {
     expect(raw.length).toBeLessThan(4096);
     expect(html).not.toMatch(/https?:\/\//i);
     expect(html).toContain('twebSubmit');
-    expect(html).toContain('Math.sin');
+    expect(html).toContain('M.sin');
     expect(html).toContain('pointerdown');
     expect(html).not.toContain('eval(');
     expect(html).not.toContain('new Function');
@@ -818,9 +822,26 @@ describe('Intelligent UI mixed envelope + HTML sandbox', () => {
     expect(srcdoc).toContain(HTML_SANDBOX_CSP);
     expect(srcdoc).not.toContain('unsafe-eval');
     expect(srcdoc.indexOf('Content-Security-Policy')).toBeLessThan(srcdoc.indexOf('<style>'));
-    expect(srcdoc).toContain('id=s');
+    expect(srcdoc).toContain('id="s"');
     expect(srcdoc).toContain('viewBox="0 0 280 280"');
     expect(srcdoc).toContain('把当前角度发给助手');
+    // M3 fixture fixes: quoted SVG attrs (no swallowed self-closing slash),
+    // explicit geometry elements with non-zero boxes, light/dark theme tokens,
+    // no float narrow-layout clipping.
+    const svgMarkup = html.slice(html.indexOf('<svg'), html.indexOf('</svg>') + 6);
+    expect(svgMarkup).not.toMatch(/\s[a-zA-Z-]+=(?!["'])/);
+    expect(svgMarkup).toMatch(/<rect id="co"[^>]*\/>/);
+    expect(svgMarkup).toMatch(/<rect id="ra"[^>]*\/>/);
+    expect(svgMarkup).toMatch(/<rect id="si"[^>]*\/>/);
+    expect(svgMarkup).toMatch(/<rect id="ta"[^>]*\/>/);
+    expect(svgMarkup).toContain('<circle id="p"');
+    expect(html).toContain('color-scheme:light dark');
+    expect(html).toContain('light-dark(');
+    expect(html).toContain('color:light-dark(#fff,#111)');
+    expect(html).not.toContain('float:');
+    expect(html).toContain('touch-action:none');
+    expect(buildSandboxSrcdoc('<html><head></head><body>x</body></html>', 'tok2', 'b2', 'dark')).toContain('colorScheme="dark"');
+    expect(buildSandboxSrcdoc('<html><head></head><body>x</body></html>', 'tok2', 'b2', 'light')).toContain('colorScheme="light"');
     expect(blocks[1].querySelector('[data-role="html-fallback"]')?.textContent).toContain('单位圆交互演示');
     expect(host.getService<any>('a2ui').parseEnvelope(raw)?.blocks.length).toBe(3);
     // buildSandboxSrcdoc handles headless fragments and preserves model scripts.

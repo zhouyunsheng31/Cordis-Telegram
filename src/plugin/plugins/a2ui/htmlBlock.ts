@@ -76,9 +76,10 @@ function safeJsValue(value: string): string {
 }
 
 /** Minimal host bridge injected before model scripts in srcdoc. */
-export function buildBridgeScript(token: string, blockId: string): string {
+export function buildBridgeScript(token: string, blockId: string, hostTheme?: 'dark' | 'light'): string {
   return `(function(){
 var CHANNEL=${safeJsValue(HTML_BRIDGE_CHANNEL)},TOKEN=${safeJsValue(token)},BLOCK_ID=${safeJsValue(blockId)};
+${hostTheme ? `document.documentElement.style.colorScheme=${safeJsValue(hostTheme)};` : ''}
 var lastH=-1;
 function send(type,extra){
   try{
@@ -108,10 +109,19 @@ measure();
 })();`;
 }
 
+function hostColorScheme(): 'dark' | 'light' | undefined {
+  try {
+    const meta = document.head?.querySelector?.('meta[name="color-scheme"]')?.getAttribute?.('content');
+    if(meta === 'dark' || meta === 'light') return meta;
+    if(document.documentElement?.classList?.contains('night')) return 'dark';
+  } catch {}
+  return undefined;
+}
+
 /** Inject forced CSP meta + bridge script at the start of the document head. */
-export function buildSandboxSrcdoc(html: string, token: string, blockId: string): string {
+export function buildSandboxSrcdoc(html: string, token: string, blockId: string, hostTheme?: 'dark' | 'light'): string {
   const source = String(html ?? '');
-  const inject = `<meta http-equiv="Content-Security-Policy" content="${HTML_SANDBOX_CSP}"><script>${buildBridgeScript(token, blockId)}</script>`;
+  const inject = `<meta http-equiv="Content-Security-Policy" content="${HTML_SANDBOX_CSP}"><script>${buildBridgeScript(token, blockId, hostTheme)}</script>`;
   const headOpen = /<head\b[^>]*>/i.exec(source);
   if(headOpen && headOpen.index !== undefined) {
     const at = headOpen.index + headOpen[0].length;
@@ -380,7 +390,7 @@ export class HtmlBlockView {
     iframe.style.border = '0';
     iframe.style.display = 'block';
     iframe.style.height = `${block.height}px`;
-    iframe.setAttribute('srcdoc', buildSandboxSrcdoc(block.html, token, block.id));
+    iframe.setAttribute('srcdoc', buildSandboxSrcdoc(block.html, token, block.id, hostColorScheme()));
     this.iframe = iframe;
     this.node.dataset.htmlState = 'running';
 

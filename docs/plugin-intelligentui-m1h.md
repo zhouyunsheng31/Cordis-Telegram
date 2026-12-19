@@ -10,7 +10,7 @@
 - **自动执行门禁**：只有消息直接原发且 `fromId` 精确等于 @a2uibot 数字 ID **`9089737807`** 时才自动运行 HTML；其他 fromId、viaBotId 代替、来源不明、转发、自己发出、代码教学一律手动（显示标题、fallback、原因提示与显式「仍要运行（沙箱）」按钮）。可信 ID 为常量 `TRUSTED_HTML_BOT_IDS = ['9089737807']`（`envelope.ts`），也可通过 a2ui 插件配置 `trustedHtmlBotIds` 覆盖。
 - **通用 A2UI 能力**：任意组件 `visible`（bool/`@path`/`@expr`）为 false 时不渲染且不占位；任意 Dynamic prop 支持 `{"@expr":"..."}` 安全表达式（手写解析器，无 `eval`/`Function`，三角函数弧度制，`path("/...")` 显式读数据）；泛型 `Repeat` 键控列表（`items`/`children`/`keyField`/`emptyText`，`@item`/`@index` 作用域贯穿动态值、Table、action context）。
 - **Catalog**：`intelligent.ui.v1` 增加 `Repeat`、所有组件 `visible` 属性与 `@expr`/`@item`/`@index` 说明；`buildCatalogPromptSummary()` 自动生成给 Bot 的使用摘要。
-- **自包含样例**：`docs/plugin-intelligentui-m1h-trig-example.json`（单位圆可拖角度 SVG，纯原生 JS，HTML 2464 字符，紧凑线格式 2974 字符 < Telegram 4096）。
+- **自包含样例**：`docs/plugin-intelligentui-m1h-trig-example.json`（单位圆可拖角度 SVG，纯原生 JS；M3 修复后 HTML 2491 字符 ≤2500、紧凑线格式 3070 字符 < Telegram 4096；SVG 属性全部加引号、几何元素非零、窄屏不裁切、亮/暗主题适配，见 `docs/plugin-intelligentui-m3-fixture-fix.md`）。
 
 ## 2. 混排外层协议
 
@@ -197,8 +197,8 @@ default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-s
 ## 6. 样例与可复现验证
 
 - **fixture**：`docs/plugin-intelligentui-m1h-trig-example.json`
-  - 一条消息：`b1` Markdown 说明 → `b2` HTML 可拖动单位圆（SVG 圆、点、sin/cos 投影线、tan 切线、角度/弧度/sin/cos/tan 实时读数、`twebSubmit` 按钮）→ `b3` Markdown 观察与确认说明。
-  - HTML 2464 字符（≤2500），紧凑整条 JSON 2974 字符（<4096）；纯原生 JS、无外部 URL、无 eval/Function、无硬编码产品组件。
+  - 一条消息：`b1` Markdown 说明 → `b2` HTML 可拖动单位圆（SVG 圆、点、sin/cos 投影线、tan 切线、角度/弧度/sin/cos/tan 实时读数、`twebSubmit` 按钮，height 360）→ `b3` Markdown 观察与确认说明。
+  - HTML 2491 字符（≤2500），紧凑整条 JSON 3070 字符（<4096）；纯原生 JS、无外部 URL、无 eval/Function、无硬编码产品组件；M3 修复后所有 SVG/HTML 属性加引号、几何元素 `p/ra/co/si/ta` 均为正尺寸 `rect`/`circle`、`getBBox()` 非零、360/720 宽亮/暗主题读数与按钮不裁切（证据 `docs/plugin-intelligentui-m3-fixture-evidence.json`、脚本 `scripts/plugin-intelligentui-m3-fixture-check.mjs`）。
 - **jsdom 真实渲染链测试**（`src/tests/pluginIntelligentUIM1H.test.tsx`，真实 `TwebPluginHost` + 300 内置插件 + `createSolidMessageText` → `PluginMessageMount` → `a2ui`；已加入 `.github/workflows/plugin-ci.yml`）：新增 **10 条**：
   1. `@expr` 算术/优先级/逻辑/三元/函数/弧度制与常量；
   2. `path()`/Repeat 作用域/非法表达式诊断（除零、定义域、未知函数、注入字符串等）；

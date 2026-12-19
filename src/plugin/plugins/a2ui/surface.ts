@@ -738,17 +738,12 @@ export class A2UISurface {
         intelligent: this.intelligent ? '1' : '0'
       }
     });
-    const chrome = el(
-      'div',
-      {class: 'a2ui-chrome'},
-      el('span', {class: 'a2ui-mark'}, this.intelligent ? 'Intelligent UI' : 'A2UI'),
-      el('code', {class: 'a2ui-chrome__id'}, this.surfaceId),
-      el('span', {class: 'a2ui-chrome__live'}, el('i'), this.catalogId || CATALOG_ID)
-    );
     const body = el('div', {class: 'a2ui-body'});
-    surface.append(chrome, body);
+    // Technical chrome (surface id / catalog id) stays out of the user-facing UI:
+    // identifier metadata remains on data-* attributes and the debug service API.
+    surface.append(body);
     this.rootEl = surface;
-    this.legacyChrome = chrome;
+    this.legacyChrome = null;
     this.legacyBody = body;
     this.container.replaceChildren(surface);
   }
@@ -759,8 +754,6 @@ export class A2UISurface {
     this.rootEl.dataset.surfaceId = this.surfaceId;
     this.rootEl.dataset.catalogId = this.catalogId || CATALOG_ID;
     this.rootEl.dataset.intelligent = this.intelligent ? '1' : '0';
-    const live = this.legacyChrome?.querySelector('.a2ui-chrome__live');
-    if(live) live.lastChild && (live.lastChild.textContent = this.catalogId || CATALOG_ID);
   }
 
   render(): void {
