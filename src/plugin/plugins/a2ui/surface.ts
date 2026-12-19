@@ -18,17 +18,26 @@ import {
 
 const MAX_DEPTH = 14;
 const MAX_COMPONENTS = 90;
-const NUMERIC_INPUT_MODES = new Set(['numeric', 'decimal', 'number']);
 const DECIMAL_NUMBER_RE = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i;
 let surfaceInstanceSeq = 0;
 
 /**
- * TextField writes form text into the JSON data model. Keep legacy string
- * fields untouched, but when a field is numeric (its bound value is a JSON
- * number or its inputMode is numeric/decimal/number) store a finite JSON
- * number for numeric text so the data model and action context keep a stable
- * type across "submitted without editing" and "edited then submitted".
- * Empty or non-numeric input stays as the raw string so no user input is lost.
+ * Explicit field type declaration in the catalog/manifest. `inputMode` is only
+ * a keyboard hint (e.g. showing a numeric keypad) and never changes the type
+ * of a value on its own: a postal code like "007" with inputMode="numeric"
+ * must stay a string with its leading zeros.
+ */
+export function isDeclaredNumericField(spec: Record<string, any> | null | undefined): boolean {
+  return spec?.valueType === 'number' || spec?.inputType === 'number';
+}
+
+/**
+ * TextField writes form text into the JSON data model. A field is numeric only
+ * when (1) its bound value currently is a JSON number, or (2) the component
+ * explicitly declares valueType/inputType "number". Valid decimal input for
+ * such a field is stored as a finite JSON number; empty input stays "" and
+ * invalid text stays the raw string, so no user input is lost and clearing a
+ * numeric field never turns it into 0.
  */
 export function coerceTextFieldValue(raw: string, numericIntent: boolean): string | number {
   if(!numericIntent) return raw;
@@ -325,8 +334,7 @@ export class A2UISurface {
         const numericKey = `${id}:${binding ?? ''}`;
         let numericIntent = this.numericFields.get(numericKey);
         if(numericIntent === undefined) {
-          numericIntent = typeof rawValue === 'number' ||
-            NUMERIC_INPUT_MODES.has(String(spec.inputMode ?? '').toLowerCase());
+          numericIntent = typeof rawValue === 'number' || isDeclaredNumericField(spec);
           if(numericIntent) this.numericFields.set(numericKey, true);
         }
         if(binding && numericIntent && typeof rawValue === 'string') {

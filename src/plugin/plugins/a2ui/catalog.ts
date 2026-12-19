@@ -43,8 +43,8 @@ export const BASIC_CATALOG = Object.freeze({
       description: 'Triggers an event action; context supports {"@path": "/pointer"} bindings.'
     },
     TextField: {
-      props: {label: 'string?', placeholder: 'string?', value: 'DynamicString?', inputMode: 'string?', maxLength: 'number?', disabled: 'boolean?'},
-      description: 'Two-way bound via a {"@path": "/..."} value. User input mutates the data model. Numeric fields (bound value is a JSON number, or inputMode is numeric/decimal/number) store a finite JSON number for valid decimal input; empty or non-numeric input stays a string.'
+      props: {label: 'string?', placeholder: 'string?', value: 'DynamicString?', inputMode: 'string?', valueType: '"string"|"number"?', maxLength: 'number?', disabled: 'boolean?'},
+      description: 'Two-way bound via a {"@path": "/..."} value. User input mutates the data model. inputMode is only a keyboard hint and never changes the stored type. A field stores JSON numbers only when its bound value is already a JSON number or it explicitly declares valueType:"number" (inputType:"number" also accepted); valid decimal input becomes a finite number, empty input stays "" (never 0), and invalid input stays a string. Strings such as postal codes or "007" stay strings with leading zeros even with inputMode:"numeric".'
     },
     Divider: {props: {}, description: 'Thin horizontal rule.'},
     Progress: {

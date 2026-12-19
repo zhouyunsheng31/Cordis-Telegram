@@ -1,5 +1,7 @@
 # Intelligent UI M0 客户端回放验证与修复
 
+> 2026-12-19 M1 前回归修复：星指出「不能仅凭 `inputMode` 把字符串强转 number」。已改为仅按 ①绑定原值是 JSON number 或 ②组件显式声明 `valueType:"number"`（兼容 `inputType:"number"`）判定数字字段；`inputMode` 只作为键盘提示。字符串邮编/编号/`"007"` 即使 `inputMode:"numeric"` 仍保持 string 并保留前导零；空值保持 `""`（不会变成 0），非法文本保留 string。详见文末「M1 前回归修复」与 `src/tests/pluginIntelligentUIM0.test.tsx`。
+
 日期：2026-12-19　｜　仓库：`tweb`（fork `zhouyunsheng31/Cordis-Telegram`，分支 `plugin-kernel`，基于 `25b2ad0`）　｜　范围：只做客户端回放、修复与文档；不改协议、不引入 Ark UI、不做新 Bot、不部署 Vercel、不联系方妍或改其他 Bot。
 
 ## 结论
@@ -68,12 +70,12 @@
 ### 1. TextField 数值字段类型不稳定（`src/plugin/plugins/a2ui/surface.ts`）
 
 - **修复前**：`dataModel.dailyMinutes = 30`（number）默认提交是 number；用户编辑一次后 `input.value` 是字符串，写回 `dataModel` 变成 `"45"`（string）。同一个字段「没改就提交」和「改了再提交」类型不同，Bot 无法预期；此外 `inputMode: "numeric"` 但初始值是字符串 `"10"` 时，不改提交仍是 string。
-- **选择的行为**：**数字字段统一为 JSON number；普通字符串字段保持 string。**
-  - 判定为数字字段：绑定路径当前值是 JSON number，**或** `inputMode` 为 `numeric` / `decimal` / `number`。
+- **选择的行为**（M1 前按星的意见修正）：**只有绑定原值是 JSON number 或显式声明 `valueType:"number"` 的字段才是数字字段；普通字符串字段保持 string。**
+  - 判定为数字字段：绑定路径原值是 JSON number，**或** 组件显式声明 `valueType: "number"`（兼容 `inputType: "number"`）。`inputMode` 只是键盘提示，**不参与**类型判定。
   - `coerceTextFieldValue(raw, numericIntent)`：合法十进制有限数（含小数、科学计数法、前后空白）→ `Number`；空串或非数字文本（如 `45abc`）→ 保留原始字符串，不丢用户输入。
-  - 初始值是数字字符串且判定为数字字段时，渲染时将其规范化成 number，使「不改直接提交」和「改后提交」类型一致。
-  - 每个 surface 按字段记住 numeric intent，用户先输入非法值再改回数字时仍按数字写回。
-  - **兼容性**：没有 number 原值且没有 numeric/decimal/number `inputMode` 的普通 `TextField`（如称呼、编码 `007`）完全保持旧行为——始终写 string，不丢前导零。catalog 中 `TextField` 描述已同步说明该规则。
+  - 初始值是数字字符串且判定为数字字段时，渲染时将其规范化成 number，使「不改直接提交」和「改后提交」类型一致（空串/非法文本仍保持 string）。
+  - 每个 surface 按字段记住 numeric intent，用户清空或输入非法值后再改回数字仍按数字写回；清空时写回 `""`，绝不变成 0。
+  - **兼容性**：字符串邮编/编号/`007` 即使 `inputMode:"numeric"` 也保持 string、保留前导零；没有 number 原值且没有显式 `valueType:"number"` 的普通 `TextField` 完全始终写 string。catalog 中 `TextField` 描述已同步说明该规则。
 
 ### 2. 同一 `surfaceId` 的消息隔离加固（`a2ui/index.ts`、`a2ui/surface.ts`）
 
@@ -111,3 +113,14 @@
 - **结构化提交与静默回传**：当前仍回传 `[A2UI:<surfaceId>] <action> <json>` 机器文本；M1/M2 需要人可读摘要或 Bot 适配器（HTTPS/SSE/WebSocket）、动作去重/版本号、提交后原卡更新。
 - **混排与自由 HTML**：正文、A2UI、HTML 按阅读顺序编排的 IntelligentUI 编排插件与沙箱 HTML 渲染器未做；`message.parts` 任意位置插控件未做。
 - **完整 A2UI 1.0**：仅项目自定义子集与现有旧外壳；schema 校验、catalog 协商、函数/RPC、checks、Tabs/List/Modal 等尚未实现，未知/不支持项按错误卡片或文本降级处理。
+
+
+## M1 前回归修复：`inputMode` 不再触发字符串转数字
+
+- **问题**：M0 的实现把 `inputMode: "numeric"` 当作数字字段判定条件，导致字符串邮编 `"02138"`、编号 `"007"`、分钟文本 `"10"` 被强转成 number，前导零丢失；如果用户清空数字字段也容易误写成 0。
+- **修复**（`src/plugin/plugins/a2ui/surface.ts`、`catalog.ts`）：
+  - 移除 `NUMERIC_INPUT_MODES` 判定；新增 `isDeclaredNumericField(spec)`，只认显式 `valueType: "number"` / `inputType: "number"`。
+  - 数字字段判定 = `typeof boundValue === 'number' || isDeclaredNumericField(spec)`；`inputMode` 只保留为 `inputmode` 属性。
+  - `coerceTextFieldValue` 保持「空串 → `""`、非法文本 → 原字符串、合法十进制 → number」；清空数字字段得到 `""` 而非 0。
+  - catalog `TextField` 描述同步：`valueType: "string"|"number"?`，说明 `inputMode` 仅为键盘提示。
+- **测试**（`src/tests/pluginIntelligentUIM0.test.tsx` 第 2 条已更新并扩充）：新增邮编 `"02138"` / 编号 `"007"` + `inputMode:"numeric"` 保持 string 且保留前导零；数字字段清空保持 `""`、之后输入仍为 number；显式 `valueType:"number"` 的初始字符串归一化、清空/小数/非法文本行为；`inputMode:"numeric"` 但绑定值为空字符串的字段保持 string。
