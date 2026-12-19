@@ -21,6 +21,14 @@
 
 import {isPlainObject} from './pointer';
 
+/**
+ * Original sender IDs (Telegram numeric user IDs, compared as strings so
+ * number/string forms both match) allowed to auto-run HTML blocks.
+ * @a2uibot = 9089737807. Any other sender shows the manual gate.
+ * Can be overridden through the a2ui plugin config `trustedHtmlBotIds`.
+ */
+export const TRUSTED_HTML_BOT_IDS: readonly string[] = Object.freeze(['9089737807']);
+
 export const ENVELOPE_LIMITS = Object.freeze({
   maxBlocks: 40,
   maxHtmlChars: 200 * 1024,
@@ -31,7 +39,8 @@ export const ENVELOPE_LIMITS = Object.freeze({
 });
 
 export type EnvelopeTrustReason =
-  | 'trusted'
+  | 'trusted-bot'
+  | 'untrusted-sender'
   | 'forwarded'
   | 'outgoing'
   | 'unknown-origin'
@@ -260,16 +269,29 @@ function truthyFlag(value: any): boolean {
   return value === true || value === 1 || value === '1' || value === 'true';
 }
 
+function senderIdOf(renderContext: any, message: any): string | null {
+  let raw = renderContext?.fromId ?? message?.fromId ?? message?.from_id;
+  if(raw !== null && typeof raw === 'object') {
+    raw = raw.userId ?? raw.user_id ?? raw.id ?? raw.peerId;
+  }
+  if(raw === undefined || raw === null) return null;
+  const text = String(raw).trim();
+  return text ? text : null;
+}
+
 /**
  * Decide whether an HTML block may auto-execute from the available render
- * context. Only non-outgoing, non-forwarded messages with a known sender and
- * not marked as code teaching are trusted. The client cannot inspect peer
- * metadata to prove the sender is a Bot here; M2 can add that check.
+ * context. Auto-run is allowed ONLY when the original sender `fromId`
+ * exactly equals a trusted @a2uibot ID (default 9089737807, number/string
+ * both accepted), and the message is not forwarded/outgoing/teaching.
+ * Every other source (other fromId, unknown sender, forwarded, outgoing,
+ * code teaching) shows the manual gate (title + fallback + reason + button).
  */
 export function classifyHtmlTrust(
   renderContext: any,
   envelope?: IntelligentEnvelope | null,
-  block?: EnvelopeHtmlBlock | null
+  block?: EnvelopeHtmlBlock | null,
+  trustedBotIds?: readonly (string | number)[]
 ): EnvelopeTrust {
   const message = renderContext?.message;
   const forwarded = truthyFlag(renderContext?.forwarded) ||
@@ -300,11 +322,19 @@ export function classifyHtmlTrust(
   if(!message) {
     return {trusted: false, reason: 'unknown-origin', label: '无法确认消息来源，HTML 不会自动运行'};
   }
-  const fromId = renderContext?.fromId ?? message?.fromId ?? message?.from_id ?? message?.viaBotId ?? message?.via_bot_id;
-  if(fromId === undefined || fromId === null || fromId === '') {
+  const senderId = senderIdOf(renderContext, message);
+  if(senderId === null) {
     return {trusted: false, reason: 'unknown-origin', label: '无法确认发送者，HTML 不会自动运行'};
   }
-  return {trusted: true, reason: 'trusted', label: ''};
+  const allowed = new Set(
+    (trustedBotIds ?? TRUSTED_HTML_BOT_IDS)
+      .map((id) => String(id ?? '').trim())
+      .filter(Boolean)
+  );
+  if(!allowed.has(senderId)) {
+    return {trusted: false, reason: 'untrusted-sender', label: '发送者不在 HTML 自动运行白名单（@a2uibot）中，HTML 不会自动运行'};
+  }
+  return {trusted: true, reason: 'trusted-bot', label: ''};
 }
 
 export function htmlBlockContentKey(block: EnvelopeHtmlBlock, trust: EnvelopeTrust): string {
@@ -316,6 +346,6 @@ export function htmlBlockContentKey(block: EnvelopeHtmlBlock, trust: EnvelopeTru
     block.html,
     block.error ?? '',
     String(!!block.sourceOnly),
-    trust.trusted ? 'trusted' : `untrusted:${trust.reason}`
+    trust.trusted ? trust.reason : `untrusted:${trust.reason}`
   ].join('\u0000');
 }

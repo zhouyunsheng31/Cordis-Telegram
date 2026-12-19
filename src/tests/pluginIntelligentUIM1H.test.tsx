@@ -12,7 +12,7 @@ vi.mock('@lib/richTextProcessor/wrapRichText', () => ({
 import {TwebPluginHost} from '@/plugin/host';
 import {BUILTIN_PLUGINS} from '@/plugin/plugins';
 import {resetPluginRuntime, setActivePluginHost} from '@/plugin/runtime';
-import {ENVELOPE_LIMITS, classifyHtmlTrust, htmlBlockContentKey, parseIntelligentEnvelope} from '@/plugin/plugins/a2ui/envelope';
+import {ENVELOPE_LIMITS, TRUSTED_HTML_BOT_IDS, classifyHtmlTrust, htmlBlockContentKey, parseIntelligentEnvelope} from '@/plugin/plugins/a2ui/envelope';
 import {HTML_BRIDGE_CHANNEL, HTML_SANDBOX_CSP, buildSandboxSrcdoc} from '@/plugin/plugins/a2ui/htmlBlock';
 import {getEnvelopeDiagnostics} from '@/plugin/plugins/a2ui/envelopeView';
 import {evaluateExpression, parseExpression} from '@/plugin/plugins/a2ui/expr';
@@ -91,8 +91,10 @@ function updateText(controller: any, text: string, revision = 2) {
   });
 }
 
+const A2UI_BOT_ID = 9089737807;
+
 function trustedMessage(mid: number, extra: Record<string, any> = {}) {
-  return {peerId: 1, mid, fromId: 777, ...extra};
+  return {peerId: 1, mid, fromId: A2UI_BOT_ID, ...extra};
 }
 
 function makeEnvelope(blocks: any[], extra: Record<string, any> = {}) {
@@ -267,7 +269,7 @@ describe('Intelligent UI mixed envelope + HTML sandbox', () => {
     expect(md.textContent).toContain('<b>不解析</b>');
 
     const htmlWrap = blocks[1];
-    expect(htmlWrap.getAttribute('data-html-trust')).toBe('trusted');
+    expect(htmlWrap.getAttribute('data-html-trust')).toBe('trusted-bot');
     const iframe = htmlWrap.querySelector('iframe') as HTMLIFrameElement;
     expect(iframe).toBeTruthy();
     expect(iframe.getAttribute('sandbox')).toBe('allow-scripts');
@@ -498,14 +500,56 @@ describe('Intelligent UI mixed envelope + HTML sandbox', () => {
     expect(teachingView2.element.querySelector('iframe')).toBeNull();
     expect(teachingView2.element.querySelector('[data-role="html-gate"]')?.getAttribute('data-reason')).toBe('teaching');
 
+    // Only the exact original sender @a2uibot ID auto-runs HTML. Another
+    // fromId (even with a viaBotId) must stay manual.
+    const otherSender = await mountText(text, {peerId: 1, mid: 608, fromId: 777});
+    expect(otherSender.element.querySelector('iframe')).toBeNull();
+    expect(otherSender.element.querySelector('[data-role="html-gate"]')?.getAttribute('data-reason')).toBe('untrusted-sender');
+    expect(otherSender.element.querySelector('[data-role="html-fallback"]')?.textContent).toBe('门禁摘要');
+    expect(otherSender.element.querySelector('[data-role="html-title"]')?.textContent).toBe('门禁标题');
+    expect(otherSender.element.querySelector('[data-role="html-gate"]')?.textContent).toContain('白名单');
+    expect(otherSender.element.querySelector('.iui-html-block')?.getAttribute('data-html-trust')).toBe('untrusted-sender');
+
+    const otherWithViaBot = await mountText(text, {peerId: 1, mid: 609, fromId: 777, viaBotId: A2UI_BOT_ID});
+    expect(otherWithViaBot.element.querySelector('iframe')).toBeNull();
+    expect(otherWithViaBot.element.querySelector('[data-role="html-gate"]')?.getAttribute('data-reason')).toBe('untrusted-sender');
+
+    const viaBotWithoutFromId = await mountText(text, {peerId: 1, mid: 610, viaBotId: A2UI_BOT_ID});
+    expect(viaBotWithoutFromId.element.querySelector('iframe')).toBeNull();
+    expect(viaBotWithoutFromId.element.querySelector('[data-role="html-gate"]')?.getAttribute('data-reason')).toBe('unknown-origin');
+
+    // Trusted ID works both as number and string; forwarded/outgoing from the
+    // trusted ID still stay manual.
+    const trustedString = await mountText(text, {peerId: 1, mid: 611, fromId: String(A2UI_BOT_ID)});
+    await waitFor(() => !!trustedString.element.querySelector('iframe'), 3000, 'trusted string fromId auto-run');
+    expect(trustedString.element.querySelector('.iui-html-block')?.getAttribute('data-html-trust')).toBe('trusted-bot');
+    const trustedNumber = await mountText(text, trustedMessage(612));
+    await waitFor(() => !!trustedNumber.element.querySelector('iframe'), 3000, 'trusted number fromId auto-run');
+    expect(trustedNumber.element.querySelector('iframe')?.getAttribute('sandbox')).toBe('allow-scripts');
+
+    const trustedForwarded = await mountText(text, trustedMessage(613, {fwd_from: {from_id: 9}}));
+    expect(trustedForwarded.element.querySelector('iframe')).toBeNull();
+    expect(trustedForwarded.element.querySelector('[data-role="html-gate"]')?.getAttribute('data-reason')).toBe('forwarded');
+    const trustedOutgoing = await mountText(text, trustedMessage(614, {pFlags: {out: true}}));
+    expect(trustedOutgoing.element.querySelector('iframe')).toBeNull();
+    expect(trustedOutgoing.element.querySelector('[data-role="html-gate"]')?.getAttribute('data-reason')).toBe('outgoing');
+
     // No message calls reach sendText; gating is purely local.
     expect(scope.sent).toHaveLength(0);
 
     // Pure classification helper matches the context-derived fields.
-    expect(classifyHtmlTrust({fromId: 1, message: {fromId: 1}}, null, null)).toEqual({trusted: true, reason: 'trusted', label: ''});
-    expect(classifyHtmlTrust({forwarded: true, fromId: 1, message: {fromId: 1}}, null, null).reason).toBe('forwarded');
-    expect(classifyHtmlTrust({fromMe: true, fromId: 1, message: {fromId: 1}}, null, null).reason).toBe('outgoing');
+    expect(TRUSTED_HTML_BOT_IDS).toEqual(['9089737807']);
+    expect(classifyHtmlTrust({fromId: A2UI_BOT_ID, message: {fromId: A2UI_BOT_ID}}, null, null)).toEqual({trusted: true, reason: 'trusted-bot', label: ''});
+    expect(classifyHtmlTrust({fromId: String(A2UI_BOT_ID), message: {fromId: String(A2UI_BOT_ID)}}, null, null)).toEqual({trusted: true, reason: 'trusted-bot', label: ''});
+    expect(classifyHtmlTrust({fromId: 777, message: {fromId: 777}}, null, null).reason).toBe('untrusted-sender');
+    expect(classifyHtmlTrust({fromId: 777, viaBotId: A2UI_BOT_ID, message: {fromId: 777, viaBotId: A2UI_BOT_ID}}, null, null).reason).toBe('untrusted-sender');
+    expect(classifyHtmlTrust({message: {viaBotId: A2UI_BOT_ID}}, null, null).reason).toBe('unknown-origin');
+    expect(classifyHtmlTrust({forwarded: true, fromId: A2UI_BOT_ID, message: {fromId: A2UI_BOT_ID}}, null, null).reason).toBe('forwarded');
+    expect(classifyHtmlTrust({fromMe: true, fromId: A2UI_BOT_ID, message: {fromId: A2UI_BOT_ID}}, null, null).reason).toBe('outgoing');
     expect(classifyHtmlTrust({}, null, null).reason).toBe('unknown-origin');
+    // Config override supports custom trusted bot IDs (number or string).
+    expect(classifyHtmlTrust({fromId: 12345, message: {fromId: 12345}}, null, null, ['12345'])).toEqual({trusted: true, reason: 'trusted-bot', label: ''});
+    expect(classifyHtmlTrust({fromId: A2UI_BOT_ID, message: {fromId: A2UI_BOT_ID}}, null, null, []).reason).toBe('untrusted-sender');
   });
 
   test('envelope limits, truncation, unknown blocks and malformed fallbacks do not white-screen', async() => {
@@ -545,6 +589,7 @@ describe('Intelligent UI mixed envelope + HTML sandbox', () => {
     const sourceConflict = makeEnvelope([
       htmlBlock('both', '<!doctype html><html><body>x</body></html>', {source: {url: 'https://example.com/a.html'}, title: '冲突标题', fallback: '冲突摘要'}),
       htmlBlock('onlySrc', '', {html: undefined, source: {url: '/a.html'}, title: '来源标题', fallback: '来源摘要'}),
+      htmlBlock('emptyInlineSrc', '', {source: {url: '/b.html'}, title: '空内联与来源', fallback: '空内联摘要'}),
       {id: 'after', kind: 'markdown', text: '冲突块之后正常'}
     ]);
     const parsedConflict = parseIntelligentEnvelope(JSON.stringify(sourceConflict));
@@ -557,17 +602,25 @@ describe('Intelligent UI mixed envelope + HTML sandbox', () => {
     expect(sourceBlock.kind).toBe('html');
     expect(sourceBlock.html).toBe('');
     expect(sourceBlock.error).toContain('M2');
+    const emptyInlineSource = parsedConflict!.blocks[2] as any;
+    expect(emptyInlineSource.kind).toBe('html');
+    expect(emptyInlineSource.html).toBe('');
+    expect(emptyInlineSource.error).toContain('同时包含内联 html 与 source');
     const conflictView = await mountText(JSON.stringify(sourceConflict), trustedMessage(706));
     await waitFor(() => !!conflictView.element.querySelector('.intelligent-ui-envelope'), 5000, 'source conflict envelope');
     const conflictBlocks = [...conflictView.element.querySelectorAll('.intelligent-ui-envelope > .iui-block')];
-    expect(conflictBlocks.map((node) => node.getAttribute('data-block-id'))).toEqual(['both', 'onlySrc', 'after']);
-    expect(conflictBlocks[0].querySelector('iframe')).toBeNull();
+    expect(conflictBlocks.map((node) => node.getAttribute('data-block-id'))).toEqual(['both', 'onlySrc', 'emptyInlineSrc', 'after']);
+    for(const index of [0, 1, 2]) {
+      expect(conflictBlocks[index].querySelector('iframe')).toBeNull();
+      expect(conflictBlocks[index].querySelector('[data-role="html-fallback"]')).toBeTruthy();
+    }
     expect(conflictBlocks[0].querySelector('[data-role="html-error"]')?.textContent).toContain('同时包含内联 html 与 source');
     expect(conflictBlocks[0].querySelector('[data-role="html-fallback"]')?.textContent).toBe('冲突摘要');
-    expect(conflictBlocks[1].querySelector('iframe')).toBeNull();
     expect(conflictBlocks[1].querySelector('[data-role="html-error"]')?.textContent).toContain('M2');
     expect(conflictBlocks[1].querySelector('[data-role="html-fallback"]')?.textContent).toBe('来源摘要');
-    expect(conflictBlocks[2].textContent).toContain('冲突块之后正常');
+    expect(conflictBlocks[2].querySelector('[data-role="html-error"]')?.textContent).toContain('同时包含内联 html 与 source');
+    expect(conflictBlocks[2].querySelector('[data-role="html-fallback"]')?.textContent).toBe('空内联摘要');
+    expect(conflictBlocks[3].textContent).toContain('冲突块之后正常');
 
     // Blocks count limit: 42 blocks -> 40 + one limit notice, no crash.
     const many = makeEnvelope(Array.from({length: 42}, (_, i) => ({id: `b${i}`, kind: 'markdown', text: `行 ${i}`})));
@@ -607,6 +660,7 @@ describe('Intelligent UI mixed envelope + HTML sandbox', () => {
     const service = host.getService<any>('a2ui');
     expect(service.parseEnvelope(JSON.stringify(makeEnvelope([{id: 'x', kind: 'markdown', text: 'hi'}])))?.id).toBe('reply-test');
     expect(service.htmlSandboxCsp).toBe(HTML_SANDBOX_CSP);
+    expect(service.trustedHtmlBotIds).toEqual(['9089737807']);
   });
 
   test('revision merge preserves identical HTML iframe state, replaces changed HTML, ignores stale revisions and keeps block ids', async() => {
@@ -771,8 +825,8 @@ describe('Intelligent UI mixed envelope + HTML sandbox', () => {
     expect(fragmentDoc).toContain('Content-Security-Policy');
     expect(fragmentDoc).toContain('<body><div id="f">x</div>');
     expect(fragmentDoc).toContain('tok');
-    expect(htmlBlockContentKey(htmlBlockParsed as any, {trusted: true, reason: 'trusted', label: ''})).toContain('<!doctype html>');
-    expect(htmlBlockContentKey(htmlBlockParsed as any, {trusted: true, reason: 'trusted', label: ''})).toContain('trusted');
+    expect(htmlBlockContentKey(htmlBlockParsed as any, {trusted: true, reason: 'trusted-bot', label: ''})).toContain('<!doctype html>');
+    expect(htmlBlockContentKey(htmlBlockParsed as any, {trusted: true, reason: 'trusted-bot', label: ''})).toContain('trusted-bot');
   });
 });
 

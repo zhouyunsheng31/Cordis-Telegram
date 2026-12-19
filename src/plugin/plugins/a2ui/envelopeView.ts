@@ -102,12 +102,14 @@ class EnvelopeController implements EnvelopeControllerHandle {
   private diagnosticKeys = new Set<string>();
   private disposed = false;
   private sendActionAsMessage: boolean;
+  private trustedHtmlBotIds?: readonly (string | number)[];
 
-  constructor(renderContext: MessageRenderContext, envelope: IntelligentEnvelope, hooks: EnvelopeHooks, options: {sendActionAsMessage?: boolean} = {}) {
+  constructor(renderContext: MessageRenderContext, envelope: IntelligentEnvelope, hooks: EnvelopeHooks, options: {sendActionAsMessage?: boolean; trustedHtmlBotIds?: readonly (string | number)[]} = {}) {
     this.currentContext = renderContext;
     this.envelope = envelope;
     this.hooks = hooks;
     this.sendActionAsMessage = options.sendActionAsMessage !== false;
+    this.trustedHtmlBotIds = options.trustedHtmlBotIds;
     this.node = createEl('div', 'intelligent-ui-envelope');
     this.node.dataset.envelopeId = envelope.id;
     this.node.dataset.envelopeRevision = String(envelope.revision);
@@ -218,6 +220,10 @@ class EnvelopeController implements EnvelopeControllerHandle {
 
   getSendActionAsMessage(): boolean {
     return this.sendActionAsMessage;
+  }
+
+  getTrustedHtmlBotIds(): readonly (string | number)[] | undefined {
+    return this.trustedHtmlBotIds;
   }
 
   emitIntelligentAction(payload: Record<string, any>, renderContext: MessageRenderContext): void {
@@ -341,7 +347,7 @@ class HtmlEntry implements BlockEntry {
   constructor(wrapper: HTMLElement, controller: EntryContext, block: EnvelopeHtmlBlock, renderContext: MessageRenderContext) {
     this.wrapper = wrapper;
     this.controller = controller;
-    const trust = classifyHtmlTrust(renderContext, controller.getCurrentEnvelope(), block);
+    const trust = classifyHtmlTrust(renderContext, controller.getCurrentEnvelope(), block, controller.getTrustedHtmlBotIds());
     this.lastTrust = trust;
     this.view = new HtmlBlockView(block, trust, {
       getRenderContext: () => controller.getContext(),
@@ -357,16 +363,16 @@ class HtmlEntry implements BlockEntry {
       }
     });
     wrapper.appendChild(this.view.node);
-    this.wrapper.dataset.htmlTrust = trust.trusted ? 'trusted' : trust.reason;
+    this.wrapper.dataset.htmlTrust = trust.reason;
   }
 
   update(block: EnvelopeBlock, renderContext: MessageRenderContext, envelope: IntelligentEnvelope): void {
     if(block.kind !== 'html') return;
     const htmlBlock = block as EnvelopeHtmlBlock;
-    const trust = classifyHtmlTrust(renderContext, envelope, htmlBlock);
+    const trust = classifyHtmlTrust(renderContext, envelope, htmlBlock, this.controller.getTrustedHtmlBotIds());
     if(trust.trusted !== (this.lastTrust?.trusted ?? false) || trust.reason !== this.lastTrust?.reason) {
       this.lastTrust = trust;
-      this.wrapper.dataset.htmlTrust = trust.trusted ? 'trusted' : trust.reason;
+      this.wrapper.dataset.htmlTrust = trust.reason;
     }
     this.view.update(htmlBlock, trust);
   }
@@ -557,7 +563,7 @@ export function createEnvelopeController(
   renderContext: MessageRenderContext,
   envelope: IntelligentEnvelope,
   hooks: EnvelopeHooks,
-  options: {sendActionAsMessage?: boolean} = {}
+  options: {sendActionAsMessage?: boolean; trustedHtmlBotIds?: readonly (string | number)[]} = {}
 ): EnvelopeControllerHandle {
   const controller = new EnvelopeController(renderContext, envelope, hooks, options);
   const handle: EnvelopeControllerHandle = {

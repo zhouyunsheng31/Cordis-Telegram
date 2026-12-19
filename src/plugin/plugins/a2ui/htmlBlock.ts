@@ -18,7 +18,8 @@
  *   only user confirmation calls actions.sendText + emits the structured
  *   tweb/intelligent-ui-action event. twebCopy is local clipboard only.
  * - HTML auto-execution is gated by message provenance (see classifyHtmlTrust
- *   in envelope.ts): forwarded/outgoing/unknown/teaching messages show the
+ *   in envelope.ts): only the trusted @a2uibot sender ID (9089737807) runs
+ *   automatically; forwarded/outgoing/unknown/teaching/other senders show the
  *   title + fallback + explicit "run anyway" button instead of an iframe.
  */
 
@@ -222,7 +223,7 @@ export class HtmlBlockView {
     return [
       block.title, block.fallback, String(block.height), block.html, block.error ?? '',
       String(!!block.sourceOnly),
-      trust.trusted ? 'trusted' : `untrusted:${trust.reason}`
+      trust.trusted ? trust.reason : `untrusted:${trust.reason}`
     ].join('\u0000');
   }
 
@@ -243,7 +244,7 @@ export class HtmlBlockView {
     this.trust = trust;
     this.key = this.computeKey(block, trust);
     this.node.replaceChildren();
-    this.node.dataset.htmlTrust = trust.trusted ? 'trusted' : trust.reason;
+    this.node.dataset.htmlTrust = trust.reason;
     this.node.dataset.htmlState = 'idle';
     delete this.node.dataset.htmlReady;
     delete this.node.dataset.htmlUserRan;

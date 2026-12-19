@@ -7,7 +7,7 @@
 - **混排外层**：整条消息 JSON 或 ```` ```intelligentui ```` 围栏，格式 `{"version":"1.0","id":"reply-xxx","revision":1,"blocks":[...]}`；支持 `markdown` / `html` / `a2ui` 块按顺序渲染，未知/非法块显示错误与 fallback，不白屏；无 `blocks`/格式错回落原路径；旧 `{"a2ui":{...}}` 与 ```` ```a2ui ```` 完全兼容。
 - **`block.a2ui` 标准单层**：`{"version":"v1.0","surfaceId":"...","catalogId":"intelligent.ui.v1","messages":[...]}`（兼容双层 `{a2ui:{...}}` 但不是协议）。每个 a2ui 块的嵌套 surface 使用 `messageId = <原 messageId>#<blockId>`，与同消息其他块及旧消息互不冲突；草稿/提交隔离。
 - **自由 HTML 沙箱块**：`<iframe sandbox="allow-scripts" srcdoc="...">`（不设置 `allow`，不授予同源/弹窗/表单/顶层导航），强制 CSP（无 `'unsafe-eval'`），宿主注入最小桥脚本；`twebSubmit(data)` 经宿主确认层后才会 `actions.sendText` 并派发结构化事件，`twebCopy(text)` 仅本地复制；支持 resize/ready 与严格来源/token 校验。
-- **自动执行门禁**：只对可确认 Bot 原发、非转发、非自己发出、非代码教学的消息自动运行 HTML；转发/自己发出/来源不明/教学消息显示标题、fallback、原因提示与显式「仍要运行（沙箱）」按钮。
+- **自动执行门禁**：只有消息直接原发且 `fromId` 精确等于 @a2uibot 数字 ID **`9089737807`** 时才自动运行 HTML；其他 fromId、viaBotId 代替、来源不明、转发、自己发出、代码教学一律手动（显示标题、fallback、原因提示与显式「仍要运行（沙箱）」按钮）。可信 ID 为常量 `TRUSTED_HTML_BOT_IDS = ['9089737807']`（`envelope.ts`），也可通过 a2ui 插件配置 `trustedHtmlBotIds` 覆盖。
 - **通用 A2UI 能力**：任意组件 `visible`（bool/`@path`/`@expr`）为 false 时不渲染且不占位；任意 Dynamic prop 支持 `{"@expr":"..."}` 安全表达式（手写解析器，无 `eval`/`Function`，三角函数弧度制，`path("/...")` 显式读数据）；泛型 `Repeat` 键控列表（`items`/`children`/`keyField`/`emptyText`，`@item`/`@index` 作用域贯穿动态值、Table、action context）。
 - **Catalog**：`intelligent.ui.v1` 增加 `Repeat`、所有组件 `visible` 属性与 `@expr`/`@item`/`@index` 说明；`buildCatalogPromptSummary()` 自动生成给 Bot 的使用摘要。
 - **自包含样例**：`docs/plugin-intelligentui-m1h-trig-example.json`（单位圆可拖角度 SVG，纯原生 JS，HTML 2464 字符，紧凑线格式 2974 字符 < Telegram 4096）。
@@ -98,14 +98,20 @@ default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-s
 - 旧 A2UI `Button` 事件动作行为保持不变（M0/M1 测试继续通过，文本仍 `[A2UI:<surfaceId>] ...`），不经过 HTML 确认层。
 - 未知类型/非法载荷（非对象、token/channel/blockId 不匹配、超大 submit/copy、非有限高度、无法序列化数据）全部忽略并记诊断，不调用 `sendText`。
 
-### 3.3 自动执行门禁（来源可信度）
+### 3.3 自动执行门禁（可信来源 = 精确 @a2uibot ID 9089737807）
 
-`classifyHtmlTrust(renderContext, envelope, block)` 按可获得的 `MessageRenderContext` 字段判定：
+`classifyHtmlTrust(renderContext, envelope, block, trustedBotIds?)` 按可获得的 `MessageRenderContext` 字段判定：
 
-- **不自动运行**：`forwarded`（`message.fwd_from` / `fwdFromId` / `fwd_from_id` / context `forwarded`）；`outgoing`（`message.pFlags.out` / `is_outgoing` / `message.out` / context `isOut` / `fromMe`）；无法确认来源（无 message 或缺少 `fromId`/`from_id`/`viaBotId`）；代码教学（envelope 标记 `teaching:true`、任一 markdown 块含 ```` ```html ```/`svg`/`js`/`css` 围栏、或块 `sourceOnly:true`/`executable:false`/`mode:"source"`）。
-- 未自动运行时**不创建 iframe**，只显示 `title`、`fallback`、原因提示（`data-html-trust` 记录 `forwarded`/`outgoing`/`unknown-origin`/`teaching`）与按钮「仍要运行此交互内容（沙箱）」；用户显式点击后才创建同样的沙箱 iframe（`data-html-user-ran="true"`）。
+- **唯一自动运行条件**：消息对象存在、非转发、非自己发出、非教学/源码展示，且**原发 `fromId` 精确等于 @a2uibot 数字 ID `9089737807`**（`fromId` / `message.fromId` / `message.from_id`；number 或 string 形式都按字符串比较，如 `9089737807` 与 `"9089737807"` 等价）。可信 ID 列表来自常量 `TRUSTED_HTML_BOT_IDS = ['9089737807']`（`src/plugin/plugins/a2ui/envelope.ts`），可通过 a2ui 插件配置 `trustedHtmlBotIds`（字符串/数字数组）覆盖；服务 `a2ui.trustedHtmlBotIds` 也会暴露默认值。
+- **不自动运行（全部手动门禁）**：
+  - `untrusted-sender`：`fromId` 是其他值（哪怕 `viaBotId` 指向 @a2uibot 也不算；**不使用 `viaBotId` 代替 `fromId`**）；
+  - `unknown-origin`：无 message、缺少 `fromId`/`from_id`（即使带 `viaBotId`），或 `fromId` 为空；
+  - `forwarded`：`message.fwd_from` / `fwdFromId` / `fwd_from_id` / context `forwarded`（即使 fromId 是 9089737807 也手动）；
+  - `outgoing`：`message.pFlags.out` / `is_outgoing` / `message.out` / context `isOut` / `fromMe`（即使 fromId 是 9089737807 也手动）；
+  - `teaching`：envelope 标记 `teaching:true`、任一 markdown 块含 ```` ```html ```/`svg`/`js`/`css` 围栏、或块 `sourceOnly:true`/`executable:false`/`mode:"source"`。
+- 未自动运行时**不创建 iframe**，只显示 `title`、`fallback`、原因提示与按钮「仍要运行此交互内容（沙箱）」；用户显式点击后才创建同样的沙箱 iframe（`data-html-user-ran="true"`）。块容器与 `.iui-html-block` 的 `data-html-trust` 记录信任原因：可信为 `trusted-bot`，其余为 `untrusted-sender` / `forwarded` / `outgoing` / `unknown-origin` / `teaching`。
 - 已补充 `MessageRenderContext` 字段：`isOut`、`fromMe`、`forwarded`、`fromId`、`fwdFromId`、`viaBotId`（`buildMessageRenderContext` 从 `message.pFlags.out`、`fwd_from`、`fwdFromId`、`fromId` 等派生，并在 renderer 更新时重新判定）。
-- **已知缺口（文档明确）**：当前客户端只拿到消息对象与渲染上下文，无法查询 peer 元数据确认发送者确实是 Bot；因此「可信」= 非自己发出、非转发、有发送者 id、非教学标记。M2 Bot 适配器可结合账号/Bot 白名单进一步收紧。普通 Markdown/```` ```html ```` 代码围栏永远不会触发 HTML 执行，只有混排外层的结构化 `html` 块才可能自动运行。
+- 普通 Markdown/```` ```html ```` 代码围栏永远不会触发 HTML 执行，只有混排外层的结构化 `html` 块才可能自动运行；测试 Bot 换号或需要多 Bot 白名单时改 `TRUSTED_HTML_BOT_IDS` 或配置 `trustedHtmlBotIds`。
 
 ### 3.4 异常与降级
 
@@ -198,8 +204,8 @@ default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-s
   2. `path()`/Repeat 作用域/非法表达式诊断（除零、定义域、未知函数、注入字符串等）；
   3. 混排 markdown+HTML+单层 a2ui 顺序、markdown 安全（不解析 HTML）、iframe 属性/CSP 无 `unsafe-eval`/桥脚本/fallback、a2ui 块动作与同 surfaceId 旧消息隔离；
   4. HTML 桥：来源/token/channel/blockId 校验、随机 token 不复用、resize 夹取 [80,1600]、ready、copy 仅本地、submit 确认/取消/确认后固定格式发送与结构化事件、超大载荷拒绝、诊断；
-  5. HTML 自动执行门禁：转发/自己发出/来源不明/代码教学/显式 `teaching` 不建 iframe，显示标题+fallback+原因；显式点击后沙箱运行；
-  6. 上限与降级：HTML 超 200KB、缺失 html、title/fallback 截断、未知块、blocks 数量超限、空 blocks/普通 JSON/非法围栏回退、旧 A2UI 兼容、服务元数据；
+  5. HTML 自动执行门禁：只有 `fromId === 9089737807`（number 或 string）自动运行；其他 fromId（777）→ `untrusted-sender`、仅 `viaBotId` 指向可信 ID 而 fromId 为别的值/缺失 → 手动、转发/自己发出（含可信 ID）/来源不明/代码教学/显式 `teaching` 均不建 iframe，显示标题+fallback+原因并记录 `data-html-trust`；显式点击后沙箱运行；`TRUSTED_HTML_BOT_IDS` 与 `classifyHtmlTrust` 第 4 参数自定义白名单有断言；
+  6. 上限与降级：HTML 超 200KB、缺失 html、title/fallback 截断、未知块、blocks 数量超限、空 blocks/普通 JSON/非法围栏回退、旧 A2UI 兼容、服务元数据；**inline+source 回归**：同一块同时有内联 `html` 与 `source`（包括空字符串内联 html）一律格式错误→`html:""`/不创建 iframe/显示错误+fallback，不任选其一；`source`-only 明确 M2 待做→错误+fallback 无 iframe；`source` 相关的 `TRUSTED`/`fromId` 规则见上；
   7. revision 合并：相同 HTML 内容同 revision 更新保留同一 iframe 节点与状态、内容变化只替换该 iframe、旧 revision 忽略、同 revision 内容变更合并、块移除/重排、a2ui 块原地更新、envelope id 变化重挂；
   8. fixture 结构与限制（≤2500 字符 / <4096 握手格式）、真实链渲染、srcdoc 注入顺序与无 `unsafe-eval`；
   9. Repeat/visible/@expr 综合：键控列表 `@item`/`@index`、`keyField`（id 与自定义 code）、空列表 `emptyText`、项内 `visible:{"@item":"done"}`、Table rows `@expr`、Button action context、重排/修改/增删后同 key DOM 节点与子节点复用、旧 key 销毁、模型变更实时重算；
@@ -214,7 +220,7 @@ default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-s
   - 真实渲染链启动 300 插件全部 active；`.tweb-plugin-message[data-plugin-renderer="a2ui"]` 内按序渲染 `b1 markdown → b2 html → b3 markdown`。
   - iframe 属性：`sandbox="allow-scripts"`、无 `allow` 属性、height 320、srcdoc 含 CSP、无 `unsafe-eval`；iframe 内 `parent.document` 访问抛 `SecurityError`；`window.twebSubmit`/`window.twebCopy` 存在。
   - 初始读数 `0° / 0.00 / sin 0.000 / cos 1.000 / tan 0.000`；用真实鼠标从 `(230,140)` 拖到 `(140,50)` 后读数变为 `90° / 1.57 / sin 1.000 / cos 0.000 / tan 未定义`，圆上点与投影线 `d` 同步更新（本地 0 模型调用）。
-  - 点「把当前角度发给助手」先出现确认层（`confirmed` 前 sent=0）；点取消 sent 仍为 0、无提交事件；再次点发送并确认后 `actions.sendText` 收到 `[IntelligentUI:1:8801:b2] submit {"deg":90,"rad":1.571,"sin":1,"cos":0,"tan":null}`，`tweb/intelligent-ui-action` 收到提交事件（`confirmed:true`）。
+  - 回放消息 `fromId = 9089737807`（@a2uibot）；点「把当前角度发给助手」先出现确认层（`confirmed` 前 sent=0）；点取消 sent 仍为 0、无提交事件；再次点发送并确认后 `actions.sendText` 收到 `[IntelligentUI:1:8801:b2] submit {"deg":90,"rad":1.571,"sin":1,"cos":0,"tan":null}`，`tweb/intelligent-ui-action` 收到提交事件（`confirmed:true`）。
   - iframe 内调用 `window.twebCopy('单位圆示例复制')` 仅本地复制（状态「已复制」、`copied:true`、sent 仍 1）；0 console error / 0 page error。
 - **未做的验证（不伪造）**：未接真实 Telegram 测试 Bot / 真实登录聊天页端到端（等星协调 Bot 身份/发送链路）；未向方妍/星发送测试/截图/验收消息。
 

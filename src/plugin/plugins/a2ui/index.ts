@@ -26,7 +26,7 @@ import {
   PROTOCOL_VERSION
 } from './catalog';
 import {parseA2UIPayload, type ParsedA2UI} from './protocol';
-import {parseIntelligentEnvelope, type IntelligentEnvelope} from './envelope';
+import {parseIntelligentEnvelope, TRUSTED_HTML_BOT_IDS, type IntelligentEnvelope} from './envelope';
 import {createEnvelopeController} from './envelopeView';
 import {HTML_SANDBOX_CSP} from './htmlBlock';
 import {A2UISurface, type HostActionPayload} from './surface';
@@ -260,7 +260,8 @@ export function createA2UIRenderer(
   const renderEnvelope = (renderContext: MessageRenderContext, envelope: IntelligentEnvelope) => {
     const container = document.createElement('div');
     container.className = 'a2ui-mount intelligent-ui-mount';
-    const handle = createEnvelopeController(renderContext, envelope, hooks, {sendActionAsMessage});
+    const trustedHtmlBotIds = Array.isArray(config.trustedHtmlBotIds) ? config.trustedHtmlBotIds : undefined;
+    const handle = createEnvelopeController(renderContext, envelope, hooks, {sendActionAsMessage, trustedHtmlBotIds});
     container.appendChild(handle.node);
     return {
       node: container,
@@ -390,6 +391,7 @@ export function apply(ctx: Context, config: Record<string, any> = {}): void {
     parse: parseA2UIPayload,
     parseEnvelope: parseIntelligentEnvelope,
     htmlSandboxCsp: HTML_SANDBOX_CSP,
+    trustedHtmlBotIds: TRUSTED_HTML_BOT_IDS,
     listSurfaces(): A2UISurfaceSummary[] {
       return [...surfaces.values()].map((surface) => ({
         surfaceId: surface.surfaceId,
@@ -496,7 +498,7 @@ export const manifest = {
   visibility: 'external' as const,
   provides: ['a2ui'],
   tags: ['message-renderer', 'a2ui', 'intelligent-ui', 'interactive'],
-  defaultConfig: {priority: 100, sendActionAsMessage: true}
+  defaultConfig: {priority: 100, sendActionAsMessage: true, trustedHtmlBotIds: [...TRUSTED_HTML_BOT_IDS]}
 };
 
 export const a2uiPlugin: BuiltinPlugin = {

@@ -1,7 +1,8 @@
 {
-  "at": "2026-12-19T11:59:02.987Z",
+  "at": "2026-12-19T12:11:46.932Z",
   "url": "http://127.0.0.1:5299/m1h-replay.html",
   "chromium": "/root/.cache/ms-playwright/chromium-1259/chrome-linux64/chrome",
+  "trustedFromId": 9089737807,
   "checks": {
     "boot": {
       "pluginCount": 300,
@@ -28,6 +29,7 @@
       "sandbox": "allow-scripts",
       "allow": null,
       "height": "320px",
+      "trust": "trusted-bot",
       "hasSrcdoc": true,
       "noUnsafeEval": true
     },
@@ -41,7 +43,7 @@
         "230.0",
         "140.0"
       ],
-      "circleD": "M140 140H230.0",
+      "cosD": "M140 140H230.0",
       "sinD": "M230.0 140V140.0",
       "tanD": "M230 140V140.0"
     },
@@ -60,7 +62,7 @@
         "140.0",
         "50.0"
       ],
-      "circleD": "M140 140H140.0",
+      "cosD": "M140 140H140.0",
       "sinD": "M140.0 140V50.0",
       "tanD": "M230 140V140.0"
     },
@@ -98,7 +100,7 @@
           "json": "{\"deg\":90,\"rad\":1.571,\"sin\":1,\"cos\":0,\"tan\":null}",
           "text": "[IntelligentUI:1:8801:b2] submit {\"deg\":90,\"rad\":1.571,\"sin\":1,\"cos\":0,\"tan\":null}",
           "confirmed": true,
-          "at": 1797681549892
+          "at": 1797682325490
         }
       ],
       "panel": false,
