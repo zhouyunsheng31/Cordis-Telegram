@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "org.example.word-count",
+  "name": "字数统计",
+  "version": "1.0.0",
+  "apiVersion": "^1.0.0",
+  "runtime": "quickjs",
+  "entry": "dist/main.js",
+  "description": "选中文字后点击工具栏「字数统计」按钮，在宿主中显示声明式统计卡片；只接收选中文字快照。",
+  "author": "Cordis-Telegram",
+  "license": "MIT",
+  "permissions": [
+    "commands.register",
+    "ui.render:message",
+    "ui.slot:toolbar",
+    "message.read:selected",
+    "settings.read"
+  ],
+  "optionalPermissions": [],
+  "contributes": {
+    "commands": [
+      {
+        "id": "wordCount",
+        "title": "字数统计",
+        "description": "统计当前选中的文字（字符/词/行数）",
+        "input": "selection"
+      }
+    ],
+    "ui": [
+      {
+        "slot": "composer.toolbar.extra",
+        "id": "word-count-button",
+        "priority": 50,
+        "schema": {
+          "type": "host",
+          "component": "externalCommandButton",
+          "props": {
+            "command": "wordCount",
+            "label": "字数统计",
+            "title": "统计选中文字"
+          }
+        }
+      }
+    ],
+    "settings": {
+      "title": "字数统计设置",
+      "fields": [
+        {
+          "key": "previewLength",
+          "title": "选中预览长度",
+          "type": "number",
+          "default": 60
+        }
+      ]
+    }
+  },
+  "defaultConfig": {
+    "previewLength": 60
+  },
+  "configSchema": {
+    "type": "object",
+    "properties": {
+      "previewLength": {
+        "type": "number",
+        "default": 60,
+        "title": "选中预览长度"
+      }
+    }
+  }
+}

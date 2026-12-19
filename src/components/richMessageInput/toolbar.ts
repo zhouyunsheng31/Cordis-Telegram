@@ -26,6 +26,7 @@ import captureInputContent from '@components/chat/inputEditor/captureInputConten
 import preserveEditorSelectionOnToolbarButton from '@components/chat/inputEditor/toolbarButton';
 import showRichMessageLocationPicker from '@components/popups/richMessageLocation';
 import {appendToolbarSlotButtons} from '@components/richMessageInput/toolbarSlots';
+import {runExternalToolbarCommand} from '@/plugin/tweb/externalRuntimeBridge';
 
 type MessageInputCodeLanguageOption = {
   custom?: boolean,
@@ -732,6 +733,9 @@ export default class EditorToolbar {
       'message-input-editor-toolbar-actions',
       'message-input-editor-toolbar-actions-bottom'
     );
+    const externalResult = document.createElement('div');
+    externalResult.classList.add('tweb-external-command-result');
+    externalResult.hidden = true;
     appendToolbarSlotButtons(bottomActions, {
       buttons: {
         ai: aiButton,
@@ -741,9 +745,18 @@ export default class EditorToolbar {
         link: linkButton,
         code: codeButton,
         math: mathButton
-      }
+      },
+      getSelectionText: () => {
+        try {
+          return this.editor?.getSelectedText?.() ?? '';
+        } catch {
+          return '';
+        }
+      },
+      runExternalCommand: (request) => runExternalToolbarCommand(request),
+      resultContainer: externalResult
     });
-    this.bottom.append(bottomActions);
+    this.bottom.append(bottomActions, externalResult);
     queueMicrotask(() => void updatePremiumIndicators());
   }
 }

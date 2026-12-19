@@ -8,6 +8,7 @@
 
 import type {Component} from 'cordis';
 import type {PluginContributes} from './ui/types';
+import type {ExternalRuntimeOptions} from './sdk/external/types';
 
 export type PluginConfig = Record<string, any>;
 
@@ -261,4 +262,12 @@ export type PluginHostOptions = {
   defaultPluginVisibility?: ServiceVisibility;
   /** Host plugin API version used for manifest apiVersion checks. */
   hostVersion?: string;
+  /** P2b external plugin runtime (sandbox limits, engine mode, verification hook). */
+  externalRuntime?: ExternalRuntimeOptions;
+  /** Optional local external packages installed after the built-in boot loop. */
+  externalPlugins?: Array<{
+    package: any;
+    grantedPermissions?: string[];
+    origin?: any;
+  }>;
 };

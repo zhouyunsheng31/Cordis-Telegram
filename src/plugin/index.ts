@@ -9,6 +9,8 @@ export * from './ui';
 export * from './plan';
 export * from './semver';
 export * from './services/defs';
+export * from './sdk/external';
+export * from './runtime/external';
 export {TwebPluginHost} from './host';
 export {MessageRendererRegistry} from './services/messageRenderers';
 export {

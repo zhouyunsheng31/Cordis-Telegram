@@ -63,6 +63,7 @@ import type {
   ServiceVisibility
 } from './types';
 import type {PluginHostLike} from './hostLike';
+import {ExternalPluginRuntime} from './runtime/external';
 
 const CORE_SERVICE_PROPERTIES = new Set<string>([
   'get', 'set', 'provide', 'runtime', 'effect', 'inject', 'use', 'plugin',
@@ -149,6 +150,7 @@ export class TwebPluginHost implements PluginHostLike {
   private planDirty = true;
   private cachedPlan: ResolvedPluginPlan | undefined;
   readonly uiSlots: UISlotRegistry;
+  readonly externalRuntime: ExternalPluginRuntime;
 
   constructor(options: PluginHostOptions = {}) {
     this.options = options;
@@ -163,7 +165,15 @@ export class TwebPluginHost implements PluginHostLike {
         info.pluginId
       );
     });
-    this.uiSlots.setActionDispatcher((payload) => this.emit('session/ui-action', payload));
+    this.externalRuntime = new ExternalPluginRuntime(this, this.options.externalRuntime ?? {});
+    this.uiSlots.setActionDispatcher((payload) => {
+      this.emit('session/ui-action', payload);
+      try {
+        this.externalRuntime.handleUISlotAction(payload);
+      } catch (error) {
+        this.log('warn', 'external UI action forwarding failed', error);
+      }
+    });
 
     this.registry.subscribe(() => this.notify());
     this.uiSlots.subscribe(() => this.notify());
@@ -204,6 +214,33 @@ export class TwebPluginHost implements PluginHostLike {
       const components = (this.root as any)[(Context as any).components];
       components?.on?.('status', onStatus);
     } catch {/* observe only; never block host creation */}
+  }
+
+  isBooted(): boolean {
+    return this.booted;
+  }
+
+  getHostVersion(): string {
+    return this.options.hostVersion ?? PLUGIN_API_VERSION;
+  }
+
+  getExternalRuntime(): ExternalPluginRuntime {
+    return this.externalRuntime;
+  }
+
+  async unregisterPlugin(id: string): Promise<boolean> {
+    const record = this.plugins.get(id);
+    if(!record) return false;
+    if(record.fiber) {
+      try {
+        await this.disable(id);
+      } catch {}
+    }
+    this.deactivateUIContributions(record);
+    this.plugins.delete(id);
+    this.invalidatePlan();
+    this.notify();
+    return true;
   }
 
   /* ---------------------------------------------------------------------- */
@@ -680,6 +717,22 @@ export class TwebPluginHost implements PluginHostLike {
       record.config = this.resolveConfigFor(record, plan);
       await this.enable(id);
     }
+
+    // P2b: optional local external packages are installed after the built-in
+    // plan is up; each still obeys the same plan/config lifecycle and starts
+    // with explicit permissions only (default deny).
+    if(Array.isArray(this.options.externalPlugins)) {
+      for(const entry of this.options.externalPlugins) {
+        try {
+          await this.externalRuntime.installPackage(entry.package, {
+            grantedPermissions: entry.grantedPermissions ?? [],
+            origin: entry.origin
+          });
+        } catch(error) {
+          this.log('error', `external plugin install failed: ${error instanceof Error ? error.message : String(error)}`);
+        }
+      }
+    }
   }
 
   private markActive(record: PluginRecord): void {
@@ -841,6 +894,9 @@ export class TwebPluginHost implements PluginHostLike {
     }
     try {
       await (this.root as any).fiber?.dispose?.();
+    } catch {}
+    try {
+      await this.externalRuntime.dispose();
     } catch {}
     this.log('info', 'plugin host disposed');
     this.notify();
@@ -1101,6 +1157,7 @@ export class TwebPluginHost implements PluginHostLike {
       slot: (name?: string) => (name ? this.uiSlots.listContributions(name) : this.uiSlots.listSlotInfo()),
       contributions: (slot?: string) => this.uiSlots.listContributions(slot),
       uiContributor: (pluginId: string) => this.createUIContributor(pluginId),
+      external: this.externalRuntime.createDebugApi(),
       services: (name?: string) => (name ? this.getService(name) : this.listServices()),
       listServices: () => this.listServices(),
       logs: (limit?: number) => this.getLogs().slice(-(limit ?? 100)),
@@ -1123,6 +1180,7 @@ export class TwebPluginHost implements PluginHostLike {
         '  .plan() .diagnostics()      resolved plan, sources and diagnostics\n' +
         '  .visibility(tok) .eventDomains() service/event visibility policy\n' +
         '  .canAccessService(id, tok)  visibility check for a plugin\n' +
+        '  .external.install/add/list   external plugin runtime (QuickJS sandbox)\n' +
         '  .logs(n?)                   recent kernel log lines\n' +
         '  .emit(name, ...args)        dispatch a Cordis event'
       );

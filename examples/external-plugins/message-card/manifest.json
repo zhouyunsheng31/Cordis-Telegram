@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "org.example.message-card",
+  "name": "待办消息卡片",
+  "version": "1.0.0",
+  "apiVersion": "^1.0.0",
+  "runtime": "quickjs",
+  "entry": "dist/main.js",
+  "description": "宿主按 /todo 前缀匹配消息后，把最小文本 DTO 交给外部插件返回声明式卡片；按钮动作只派发事件，不自动发消息。",
+  "author": "Cordis-Telegram",
+  "license": "MIT",
+  "permissions": [
+    "ui.render:message",
+    "message.read:matched",
+    "storage.private",
+    "settings.read",
+    "events.subscribe:external"
+  ],
+  "optionalPermissions": [],
+  "contributes": {
+    "renderers": [
+      {
+        "id": "todo",
+        "title": "Todo Card",
+        "priority": 70,
+        "match": {
+          "textPrefix": "/todo "
+        }
+      }
+    ],
+    "settings": {
+      "title": "待办卡片设置",
+      "fields": [
+        {
+          "key": "cardTitle",
+          "title": "卡片标题",
+          "type": "text",
+          "default": "待办"
+        }
+      ]
+    }
+  },
+  "defaultConfig": {
+    "cardTitle": "待办"
+  },
+  "configSchema": {
+    "type": "object",
+    "properties": {
+      "cardTitle": {
+        "type": "string",
+        "default": "待办",
+        "title": "卡片标题"
+      }
+    }
+  }
+}

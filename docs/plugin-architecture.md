@@ -1,8 +1,8 @@
-# tweb 插件化架构蓝图（DSH 式细粒度、一切皆插件）
+# Cordis-Telegram（插件化 Telegram）插件化架构蓝图（DSH 式细粒度、一切皆插件）
 
-> 仓库：`zhouyunsheng31/tweb`（fork 自 `morethanwords/tweb`，GPL-3.0）
+> 仓库：`zhouyunsheng31/Cordis-Telegram`（原 `zhouyunsheng31/tweb`，fork 自 `morethanwords/tweb`，GPL-3.0）
 > 分支：`plugin-kernel`
-> 阶段：P0 已落地（Cordis 4 内核脚手架 + 20 个 app 服务桥 + 消息渲染扩展点 + Markdown/LaTeX/A2UI 三个示例插件 + 单元测试）；P1 服务缝已落地（9 个领域 Service Definition + 独立 `svc.*` Provider 插件 + `app-bridge` 兼容别名，详见 `docs/plugin-p1-services.md`）；P1.5 已落地（服务可见性三级 internal/trusted/external + Profile/Bundles/Patch 分层配置与 ResolvedPluginPlan + 事件三域，详见 `docs/plugin-p1.5-config-visibility.md`）；P2a 已落地（UI slot 协议/注册表/权限/Solid 绑定 + 12 个内置 UI 插件 + 测试，详见 `docs/plugin-p2a-ui-slots.md`）
+> 阶段：P0 已落地（Cordis 4 内核脚手架 + 20 个 app 服务桥 + 消息渲染扩展点 + Markdown/LaTeX/A2UI 三个示例插件 + 单元测试）；P1 服务缝已落地（9 个领域 Service Definition + 独立 `svc.*` Provider 插件 + `app-bridge` 兼容别名，详见 `docs/plugin-p1-services.md`）；P1.5 已落地（服务可见性三级 internal/trusted/external + Profile/Bundles/Patch 分层配置与 ResolvedPluginPlan + 事件三域，详见 `docs/plugin-p1.5-config-visibility.md`）；P2a 已落地（UI slot 协议/注册表/权限/Solid 绑定 + 12 个内置 UI 插件 + 测试，详见 `docs/plugin-p2a-ui-slots.md`）；P2b 已落地（外部插件最小运行时 P4a MVP：Host Adapter + Capability Broker + Worker/QuickJS 沙箱、外部 SDK v0、两个本地包示例与测试，详见 `docs/plugin-p2b-external-runtime.md`）
 > 参考：DeepSeek Harness（DSH，`deepseek-harness`，Cordis 4，约 440 个 package）、opencode（约 33 个 package，仅 transform/runtime hooks）
 
 ---
@@ -75,7 +75,23 @@ UI slot 协议/注册表套在 P1.5 可见性分级上，完整机制、slot/插
 | `src/helpers/themeController.ts` | `applyTheme` 末尾应用 `theme.tokens` 贡献（禁用/重载后下一次应用移除旧键） |
 | `src/tests/pluginUI.test.tsx` / `pluginUIToolbar.test.ts` / `bubbleImportedForward.test.ts` | P2a 新增 19 + 2 + 2 条测试（slot 排序/启停/失败回落/权限/声明式安全/Solid 热更新/主题变量/真实 `MessageRender`+`ChatBubbles` 集成） |
 
-验证（2026-12-19）：`pluginUI` 19/19 + `pluginUIToolbar` 2/2 + `pluginKernel` 24/24 + `pluginServices` 9/9 + `pluginP15` 27/27 + `solidMessageText`/`solidMessageBody` 53/53 + `bubbleImportedForward` 4/4 = **138/138 通过**；隔离 `tsc --noEmit` **0 error**。P2b 外部插件沙箱运行时尚未开始（声明式 schema/host 组件/action 边界已预留）。
+验证（2026-12-19）：`pluginUI` 19/19 + `pluginUIToolbar` 2/2 + `pluginKernel` 24/24 + `pluginServices` 9/9 + `pluginP15` 27/27 + `solidMessageText`/`solidMessageBody` 53/53 + `bubbleImportedForward` 4/4 = **138/138 通过**；隔离 `tsc --noEmit` **0 error**。P2b 外部插件沙箱运行时已在其后落地（见下）。
+
+### P2b 已落地：外部插件最小运行时 P4a MVP（2026-12-19）
+
+外部插件以 `external` visibility 的 Host Adapter 插件接入同一 Cordis 装配系统，但代码只在 QuickJS（优先专用 Worker）中运行；完整架构图、manifest/SDK、权限模型、限额、示例加载、安全边界与验证记录见 **`docs/plugin-p2b-external-runtime.md`**。
+
+| 路径 | 作用 |
+|---|---|
+| `src/plugin/sdk/external/*` | 外部 manifest/package/SDK 类型、封闭 capability 目录（resource/operation/scope + 永久禁止表）、声明式 UI schema 严格校验、manifest 校验（拒绝信任字段/`native`/regex/未声明贡献权限） |
+| `src/plugin/runtime/external/*` | `ExternalPluginRuntime`、Host Adapter（Cordis 生命周期/权限门控贡献/渲染器/最小 DTO/降级）、Capability Broker（逐次重检 + grant epoch + 禁止方法）、限额 KV、QuickJS-in-Worker 引擎（`@telegram/widget-sandbox-quickjs`）、Worker 协议与主线程硬杀、本地包与 P4b 验签扩展位 |
+| `src/plugin/host.ts` / `types.ts` / `hostLike.ts` / `index.ts` | `externalRuntime` 选项、`externalPlugins` 启动加载、`getExternalRuntime()`、`unregisterPlugin`、UI slot action 转发、调试 API `__twebPlugins.external`、导出外部 SDK/runtime |
+| `src/plugin/tweb/externalRuntimeBridge.ts`、`src/components/richMessageInput/toolbarSlots.ts` / `toolbar.ts` | 工具栏外部命令桥：`externalCommandButton` host 组件、`ChatInputEditor.getSelectedText()` 选中快照、`tweb-external-command-result` 声明式卡片容器 |
+| `examples/external-plugins/word-count/`、`message-card/`、`README.md` | 两个本地包示例：选中文字→工具栏动作→字数统计卡片；命中 `/todo ` 消息→声明式卡片（按钮只派发事件，不自动发消息） |
+| `src/tests/pluginExternalSdk.test.ts`、`pluginExternalRuntime.test.tsx` | 11 条 SDK/权限/配额/校验单测 + 15 条运行时/示例/Worker/隔离/超时崩溃 OOM/降级/加载集成测试 |
+| `docs/plugin-p2b-external-runtime.md` | 本文档 |
+
+验证（2026-12-19）：`pluginExternalSdk` 11/11 + `pluginExternalRuntime` 15/15 + 既有 7 个回归文件 134/134 = **160/160 通过**；隔离 `tsc --noEmit` **0 error**。
 
 ---
 
@@ -401,7 +417,7 @@ renderers / ui.* (ui.chat.*, ui.composer.*, ui.sidebar.*, ui.popups.*, ...)
 
 ### P2 — Composer / Sidebar / Settings / Popups 插件化
 - [x] P2a：UI slot 协议/权限/声明式渲染/Solid 绑定 + 12 个内置 UI 插件（气泡尾部元数据、工具栏按钮、设置行/帮助分区、主题变量），默认全开与原 UI 一致、禁用/失败回落原实现；文档 `docs/plugin-p2a-ui-slots.md`。
-- [ ] P2b：外部插件沙箱运行时（Worker + QuickJS / Host Adapter + Capability Broker），复用 P2a 声明式 schema/host 组件/`session/ui-action` 协议与 `VISIBILITY_UI_DENIED` 权限校验。
+- [x] P2b：外部插件最小运行时（P4a MVP：Host Adapter + Capability Broker + Worker/QuickJS 沙箱、外部 SDK v0、本地包示例与测试），复用 P2a 声明式 schema/host 组件/`session/ui-action` 协议与 `VISIBILITY_UI_DENIED` 权限校验；文档 `docs/plugin-p2b-external-runtime.md`。市场/后端签名索引（P4b）留后续。
 - `ui.composer.*`（编辑器、工具栏、附件、命令/自动补全、语音、AI 编辑）按服务 + slot 拆（工具栏按钮已由 `composer.toolbar` slot 承接）。
 - `ui.sidebar-left.*`（文件夹、会话列表、搜索）、`ui.sidebar-right.*`、`ui.settings.*`、`ui.popups.manager` 与弹窗按需懒加载插件。
 - 完成 `messages` 子域拆分（ids/drafts/reactions/polls/translations/streaming/search/scheduled/replies/rich）。
@@ -412,11 +428,11 @@ renderers / ui.* (ui.chat.*, ui.composer.*, ui.sidebar.*, ui.popups.*, ...)
 - UI：`mediaViewer/mediaEditor/pdfViewer/mediaPeek`、`stories` viewer、`calls` UI、`emoticonsDropdown`、`folderTags/forumTab/communities/news`、`wallet/stars/gifts/premium`、`widgetSandbox`。
 - 每个 UI 插件提供 Solid root 生命周期挂点（`createRoot`/`dispose` 由 fiber 驱动）。
 
-### P4 — 第三方插件生态（沙箱 / 权限 / manifest / market）
-- 外部插件 manifest（id/version/来源/inject/permissions/contributes slots/renderers/commands）；`dsh plugin add` 式安装与版本/完整性校验。
-- 权限模型：网络域白名单、消息发送/读取权限、storage 命名空间、UI slot 权限；敏感动作（发消息、支付、删除）需用户确认或显式授权。
-- 运行隔离：Worker/QuickJS 沙箱（复用 tweb 已有 `widget-sandbox-quickjs` 经验）或 iframe；禁止直接 DOM 访问第三方 UI 插件，改 slot 渲染代理。
-- 市场/签名/审核、遥测开关、故障隔离与回滚；GPL 合规与 Telegram ToS 审查。
+### P4 — 第三方插件生态（External Plugin Runtime & SDK）
+- [x] P4a/P2b：外部插件最小运行时 MVP（manifest/SDK v0、默认拒绝的 capability 权限模型、Worker + QuickJS 沙箱、私有限额 KV/settings/少量事件、声明式 UI 边界、本地包安装、两个示例插件与 26 条新测试），详见 `docs/plugin-p2b-external-runtime.md`。
+- [ ] P4b：外部 SDK 稳定化、静态 HTTPS 签名索引（Ed25519/SHA-256、`origin/integrity/signature` + `verifyPackage` 扩展位已预留）、权限审批/安装 UI、KV 持久化与版本回滚。
+- [ ] P4c（可选）：市场/审核/配置同步后端、遥测开关；GPL 合规与 Telegram ToS 审查。
+- 未开放且 v0 永久禁止：任意网络、消息发送、聊天历史、联系人、账号 session、DOM 访问、插件互调/动态安装。
 
 ---
 

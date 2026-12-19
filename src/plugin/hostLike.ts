@@ -23,6 +23,8 @@ export interface PluginHostLike {
   getService<T = any>(name: string): T | undefined;
   /** Guarded narrow API (P1.5); optional for lightweight fakes. */
   getPluginApi?(pluginId: string): any;
+  /** P2b external plugin runtime; optional for lightweight fakes. */
+  getExternalRuntime?(): any;
   getMessageRenderers(): MessageRendererRegistryLike | undefined;
   listRenderers(): MessageRenderer[];
   getConfig(): PluginConfigEntry[];
