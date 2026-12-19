@@ -44,7 +44,7 @@ export const BASIC_CATALOG = Object.freeze({
     },
     TextField: {
       props: {label: 'string?', placeholder: 'string?', value: 'DynamicString?', inputMode: 'string?', maxLength: 'number?', disabled: 'boolean?'},
-      description: 'Two-way bound via a {"@path": "/..."} value. User input mutates the data model.'
+      description: 'Two-way bound via a {"@path": "/..."} value. User input mutates the data model. Numeric fields (bound value is a JSON number, or inputMode is numeric/decimal/number) store a finite JSON number for valid decimal input; empty or non-numeric input stays a string.'
     },
     Divider: {props: {}, description: 'Thin horizontal rule.'},
     Progress: {

@@ -18,6 +18,25 @@ import {
 
 const MAX_DEPTH = 14;
 const MAX_COMPONENTS = 90;
+const NUMERIC_INPUT_MODES = new Set(['numeric', 'decimal', 'number']);
+const DECIMAL_NUMBER_RE = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i;
+let surfaceInstanceSeq = 0;
+
+/**
+ * TextField writes form text into the JSON data model. Keep legacy string
+ * fields untouched, but when a field is numeric (its bound value is a JSON
+ * number or its inputMode is numeric/decimal/number) store a finite JSON
+ * number for numeric text so the data model and action context keep a stable
+ * type across "submitted without editing" and "edited then submitted".
+ * Empty or non-numeric input stays as the raw string so no user input is lost.
+ */
+export function coerceTextFieldValue(raw: string, numericIntent: boolean): string | number {
+  if(!numericIntent) return raw;
+  const trimmed = String(raw ?? '').trim();
+  if(!trimmed || !DECIMAL_NUMBER_RE.test(trimmed)) return raw;
+  const parsed = Number(trimmed);
+  return Number.isFinite(parsed) ? parsed : raw;
+}
 
 function clampNumber(value: any, fallback: number, min: number, max: number): number {
   const number = Number(value);
@@ -95,10 +114,13 @@ export class A2UISurface {
   supportedCatalog: boolean;
   rootEl: HTMLElement | null = null;
   renderCount = 0;
+  instanceId: number;
+  private numericFields = new Map<string, boolean>();
 
   constructor(options: A2UISurfaceOptions) {
     this.parsed = options.parsed;
     this.messageId = options.messageId;
+    this.instanceId = ++surfaceInstanceSeq;
     this.container = options.container;
     this.catalog = options.catalog ?? BASIC_CATALOG;
     this.onAction = options.onAction;
@@ -299,8 +321,22 @@ export class A2UISurface {
         const binding = isPlainObject(spec.value) && Object.prototype.hasOwnProperty.call(spec.value, '@path') ?
           spec.value['@path'] as string :
           null;
-        const rawValue = binding ? getByPointer(data, binding) : resolveValue(spec.value, data);
-        const inputId = `a2ui-${this.messageId ?? 'm'}-${id}`;
+        let rawValue = binding ? getByPointer(data, binding) : resolveValue(spec.value, data);
+        const numericKey = `${id}:${binding ?? ''}`;
+        let numericIntent = this.numericFields.get(numericKey);
+        if(numericIntent === undefined) {
+          numericIntent = typeof rawValue === 'number' ||
+            NUMERIC_INPUT_MODES.has(String(spec.inputMode ?? '').toLowerCase());
+          if(numericIntent) this.numericFields.set(numericKey, true);
+        }
+        if(binding && numericIntent && typeof rawValue === 'string') {
+          const normalized = coerceTextFieldValue(rawValue, true);
+          if(typeof normalized === 'number') {
+            setByPointer(this.dataModel, binding, normalized);
+            rawValue = normalized;
+          }
+        }
+        const inputId = `a2ui-${this.messageId ?? `m${this.instanceId}`}-${id}`;
         const input = el('input', {
           class: 'a2ui-input',
           id: inputId,
@@ -316,8 +352,9 @@ export class A2UISurface {
         }) as HTMLInputElement;
         input.value = rawValue === null || rawValue === undefined ? '' : String(rawValue);
         if(binding) {
+          const fieldNumericIntent = numericIntent === true;
           input.addEventListener('input', () => {
-            setByPointer(this.dataModel, binding, input.value);
+            setByPointer(this.dataModel, binding, coerceTextFieldValue(input.value, fieldNumericIntent));
           });
         }
         const labelText = spec.label ? el('span', {class: 'a2ui-field__label'}, String(spec.label)) : null;

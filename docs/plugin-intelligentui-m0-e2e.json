@@ -1,0 +1,109 @@
+{
+  "at": "2026-12-19T09:43:35.576Z",
+  "url": "http://127.0.0.1:5199/m0-replay.html",
+  "chromium": "/root/.cache/ms-playwright/chromium-1259/chrome-linux64/chrome",
+  "checks": {
+    "boot": {
+      "pluginCount": 300,
+      "activeCount": 300,
+      "surfaces": 3,
+      "renderer": [
+        "a2ui",
+        "a2ui",
+        "a2ui",
+        "markdown"
+      ]
+    },
+    "initial": {
+      "aName": "",
+      "aMinutes": "30",
+      "bName": "",
+      "bMinutes": "30",
+      "aTitle": "登记学习偏好",
+      "aButton": "提交"
+    },
+    "afterSubmit": {
+      "aName": "小明",
+      "aMinutes": "45",
+      "bName": "小红",
+      "bMinutes": "60"
+    },
+    "unknown": {
+      "hasSurface": true,
+      "heading": "已知组件仍渲染",
+      "error": "⚠未注册组件：AlienWidget",
+      "text": "未知组件 · mid 103A2UIunknown-e2eloom.basic.v1已知组件仍渲染⚠未注册组件：AlienWidget未知组件显示错误卡片，不白屏"
+    },
+    "badJson": {
+      "hasSurface": false,
+      "renderer": "markdown",
+      "hasPre": true,
+      "text": "非法 ```a2ui JSON · mid 104（回落 Markdown）{\"a2ui\": {\"surfaceId\": \"x\", \"messages\": ["
+    },
+    "plain": {
+      "hasSurface": false,
+      "hasPluginMessage": false,
+      "text": "普通文本 · mid 105（原文本路径）这是一条普通文本消息，不应被误判为 A2UI。"
+    },
+    "disabled": {
+      "hasSurface": false,
+      "fallbackHasDailyMinutes": true,
+      "text": "消息 1 · learning-prefs · mid 101{\"a2ui\":{\"version\":\"v1.0\",\"surfaceId\":\"learning-prefs\",\"messages\":[{\"createSurface\":{\"surfaceId\":\"learning-prefs\",\"catalogId\":\"loom.basic.v1\",\"dataMo"
+    },
+    "enabled": {
+      "hasSurface": true
+    }
+  },
+  "actions": [
+    {
+      "surfaceId": "learning-prefs",
+      "catalogId": "loom.basic.v1",
+      "name": "submit_preferences",
+      "context": {
+        "name": "小明",
+        "dailyMinutes": 45
+      },
+      "origin": "user",
+      "messageId": "1:101"
+    },
+    {
+      "surfaceId": "learning-prefs",
+      "catalogId": "loom.basic.v1",
+      "name": "submit_preferences",
+      "context": {
+        "name": "小红",
+        "dailyMinutes": 60
+      },
+      "origin": "user",
+      "messageId": "1:102"
+    },
+    {
+      "surfaceId": "learning-prefs",
+      "catalogId": "loom.basic.v1",
+      "name": "submit_preferences",
+      "context": {
+        "name": "小明",
+        "dailyMinutes": 45
+      },
+      "origin": "user",
+      "messageId": "1:101"
+    }
+  ],
+  "sent": [
+    {
+      "peerId": 1,
+      "text": "[A2UI:learning-prefs] submit_preferences {\"name\":\"小明\",\"dailyMinutes\":45}"
+    },
+    {
+      "peerId": 1,
+      "text": "[A2UI:learning-prefs] submit_preferences {\"name\":\"小红\",\"dailyMinutes\":60}"
+    },
+    {
+      "peerId": 1,
+      "text": "[A2UI:learning-prefs] submit_preferences {\"name\":\"小明\",\"dailyMinutes\":45}"
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "ok": true
+}

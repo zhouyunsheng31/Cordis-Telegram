@@ -325,7 +325,7 @@ P0 三个插件：
 
 | 插件 id | priority | 匹配 | 实现要点 |
 |---|---|---|---|
-| `a2ui` | 100 | ```a2ui 围栏或 `{...a2ui...}` JSON | 解析 `createSurface/updateComponents/updateDataModel/deleteSurface`；组件子集 `Column/Row/Card/Heading/Text/Badge/Button/TextField/Divider/Progress`；JSON Pointer 数据绑定；按钮发 `tweb/a2ui-action` 并 `actions.sendText` 回传 `[A2UI:<surfaceId>] <name> <json>`；`a2ui` 服务（`listSurfaces/getSurface/updateSurfaceData/triggerSurfaceAction`）；上限 90 组件、深度 14；纯 DOM API，无 innerHTML |
+| `a2ui` | 100 | ```a2ui 围栏或 `{...a2ui...}` JSON | 解析 `createSurface/updateComponents/updateDataModel/deleteSurface`；组件子集 `Column/Row/Card/Heading/Text/Badge/Button/TextField/Divider/Progress`；JSON Pointer 数据绑定；按钮发 `tweb/a2ui-action` 并 `actions.sendText` 回传 `[A2UI:<surfaceId>] <name> <json>`；`a2ui` 服务（`listSurfaces/getSurface/updateSurfaceData/triggerSurfaceAction`）；上限 90 组件、深度 14；纯 DOM API，无 innerHTML；TextField 数字字段（原值 number 或 inputMode numeric/decimal/number）写回 JSON number，空/非法输入保留字符串；surface 按 messageId:surfaceId 隔离，缺 messageId 时按实例唯一 key/DOM id |
 | `latex` | 80 | `$...$`、`$$...$$`、`\(...\)`、`\[...\]`、```latex/tex``` | 自定义分段器；用 tweb 既有 `loadTemml`（`window.temml` 或动态 import），传入 `throwOnError:false`、`maxExpandTokens:100000`、`maxNodes:4000`；加载前/失败保留源码显示 |
 | `markdown` | 60 | 常见 Markdown 块/行内语法 | 自研行解析 + 行内扫描，全部 `createTextNode`/DOM API；原始 HTML 当文本；链接只允许 `http/https/mailto/tg`，外链 `target=_blank rel="noopener noreferrer nofollow"`；图片不加载远程资源；支持标题/粗斜体/删除线/代码/代码块/引用/列表/表格/分隔线/自动链接 |
 

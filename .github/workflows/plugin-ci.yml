@@ -55,6 +55,7 @@ jobs:
             src/tests/pluginP3b.test.tsx \
             src/tests/pluginP3a.test.tsx \
             src/tests/pluginKernel.test.tsx \
+            src/tests/pluginIntelligentUIM0.test.tsx \
             src/tests/pluginServices.test.tsx \
             src/tests/pluginP15.test.tsx \
             src/tests/pluginUI.test.tsx \

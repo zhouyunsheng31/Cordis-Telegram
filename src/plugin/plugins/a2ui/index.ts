@@ -166,7 +166,11 @@ export function apply(ctx: Context, config: Record<string, any> = {}): void {
   injectPluginStyle(ctx, 'a2ui', STYLE);
 
   const surfaces = new Map<string, A2UISurface>();
+  const surfaceKeys = new WeakMap<A2UISurface, string>();
   const keyOf = (surfaceId: string, messageId?: string) => `${messageId ?? 'message'}:${surfaceId}`;
+  const keyForSurface = (surface: A2UISurface) => surface.messageId !== undefined ?
+    keyOf(surface.surfaceId, surface.messageId) :
+    `#${surface.instanceId}:${surface.surfaceId}`;
 
   const service = {
     protocolVersion: PROTOCOL_VERSION,
@@ -214,11 +218,14 @@ export function apply(ctx: Context, config: Record<string, any> = {}): void {
 
   const renderer = createA2UIRenderer(config, {
     onSurfaceCreated: (surface) => {
-      surfaces.set(keyOf(surface.surfaceId, surface.messageId), surface);
+      const key = keyForSurface(surface);
+      surfaceKeys.set(surface, key);
+      surfaces.set(key, surface);
     },
     onSurfaceDisposed: (surface) => {
-      const key = keyOf(surface.surfaceId, surface.messageId);
+      const key = surfaceKeys.get(surface) ?? keyForSurface(surface);
       if(surfaces.get(key) === surface) surfaces.delete(key);
+      surfaceKeys.delete(surface);
     },
     onAction: (payload) => {
       ctx.emit('tweb/a2ui-action', payload);
