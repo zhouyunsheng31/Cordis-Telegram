@@ -77,7 +77,7 @@ jobs:
       - name: Coverage report and validation (full P5 blueprint 300 rows)
         run: node scripts/plugin-coverage.mjs --strict
 
-      - name: Shell / business residual scan (gate: plugin boundary clean)
+      - name: "Shell / business residual scan (gate: plugin boundary clean)"
         run: |
           node scripts/plugin-shell-scan.mjs
           node -e "const r=require('./docs/plugin-p5-shell-scan.json'); if(!r.directImports.pluginBoundaryOk) process.exit(1)"
