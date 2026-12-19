@@ -83,7 +83,15 @@ export function createKeyedSlotAccessor<Ctx extends Record<string, any>>(
 export function renderSolidSlotNode(factory: () => JSX.Element): {node: Node; dispose: () => void} {
   const host = document.createElement('div');
   const dispose = render(() => factory() as any, host);
-  const node = (host.firstElementChild ?? host.firstChild ?? host) as Node;
+  let node: Node;
+  if(host.childNodes.length > 1) {
+    // Keep every root node of a fragment/reactive list; `display: contents`
+    // leaves layout to the children, matching a direct render into a parent.
+    host.style.display = 'contents';
+    node = host;
+  } else {
+    node = (host.firstElementChild ?? host.firstChild ?? host) as Node;
+  }
   return {node, dispose};
 }
 

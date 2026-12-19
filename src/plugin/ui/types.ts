@@ -287,6 +287,39 @@ export type BubbleMediaSlotContext = BubblePartDecisionSlotContext & {
   groupedMids?: number[];
 };
 
+export type SidebarTabSlotContext = UISlotContextBase & {
+  title?: string;
+  tab?: any;
+  payload?: any;
+};
+
+export type PopupBodySlotContext = UISlotContextBase & {
+  popup?: string;
+};
+
+export type ComposerAttachMenuSlotContext = UISlotContextBase & {
+  key: string;
+  chat?: any;
+  original?: any;
+};
+
+export type MediaViewerToolbarSlotContext = UISlotContextBase & {
+  key: string;
+  viewer?: string;
+};
+
+export type EmoticonsTabContentSlotContext = UISlotContextBase & {
+  key: string;
+  tab?: any;
+};
+
+export type ChatContextMenuItemSlotContext = UISlotContextBase & {
+  key: string;
+  chat?: any;
+  message?: any;
+  original?: any;
+};
+
 /**
  * Typed map of built-in slot contexts. Declaration merging can add custom
  * slots; `UISlotName` stays the union of built-in names for autocompletion.
@@ -341,6 +374,12 @@ export interface UISlotContexts {
   'bubble.pinnedBadge': BubblePartDecisionSlotContext & {pinned?: boolean};
   'message.parts': BubblePartDecisionSlotContext;
   'message.shell': MessageShellSlotContext;
+  'sidebar.tab': SidebarTabSlotContext;
+  'popup.body': PopupBodySlotContext;
+  'composer.attachMenu': ComposerAttachMenuSlotContext;
+  'mediaViewer.toolbar': MediaViewerToolbarSlotContext;
+  'emoticons.tabContent': EmoticonsTabContentSlotContext;
+  'chat.contextMenu.item': ChatContextMenuItemSlotContext;
 }
 
 export type UISlotName = keyof UISlotContexts;
@@ -699,5 +738,47 @@ export const BUILTIN_UI_SLOT_DEFINITIONS: readonly UISlotDefinition[] = [
     description: '消息外壳接管入口（first：命中即接管整条消息气泡外壳；默认无内置插件，未命中回落原 renderMessage）。',
     kind: 'first',
     contextFields: ['message', 'messageId', 'peerId', 'mid', 'chatType', 'previewOnly']
+  },
+  {
+    name: 'sidebar.tab',
+    description: '侧栏/设置子页内容宿主（keyed first：按 tab 标题 LangPackKey 命中；默认 host 委托原 scaffold 标签组件；禁用回落；show:false 隐藏内容）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['title', 'tab', 'payload']
+  },
+  {
+    name: 'popup.body',
+    description: '弹窗主体内容区域（keyed first：按 popupKey 命中；默认 host 委托原弹窗 children；禁用回落；show:false 隐藏主体）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['popup']
+  },
+  {
+    name: 'composer.attachMenu',
+    description: '输入栏附件菜单项（keyed first：media/audio/document/music/location/article/collage/slideshow/editMedia/giftPremium/sendMoney/poll/checklist；host 返回菜单选项对象）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key', 'chat']
+  },
+  {
+    name: 'mediaViewer.toolbar',
+    description: '媒体查看器工具栏按钮（keyed first：edit/delete/forward/copy/download/rotate/zoomin/close；默认 host 委托原 ButtonIcon；禁用回落；show:false 隐藏）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key', 'viewer']
+  },
+  {
+    name: 'emoticons.tabContent',
+    description: '表情/贴纸/GIF 面板内容区（keyed first：emoji/stickers/gifs；默认 host 委托原 tab.container；禁用回落；show:false 隐藏）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key', 'tab']
+  },
+  {
+    name: 'chat.contextMenu.item',
+    description: '消息上下文菜单操作项（keyed first：reply/quote/edit/copy/save/translate/pin/unpin/download/forward/report/delete/select；host 返回菜单选项对象）。',
+    kind: 'first',
+    keyed: true,
+    contextFields: ['key', 'chat', 'message']
   }
 ];

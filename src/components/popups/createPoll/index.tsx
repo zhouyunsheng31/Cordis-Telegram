@@ -68,6 +68,7 @@ export const CreatePollPopup = (props: CreatePollPopupProps) => {
     <PopupElement
       show
       class={styles.popup}
+      popupKey="createPoll"
       containerClass={styles.container}
       isConfirmationNeededOnClose={isConfirmationNeededOnClose}
     >

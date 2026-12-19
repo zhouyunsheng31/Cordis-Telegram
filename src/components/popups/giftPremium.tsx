@@ -52,7 +52,7 @@ export default async function showGiftPremiumPopup(peerId: PeerId, giftOptions: 
     };
 
     return (
-      <PopupElement managers={managers} class={className} closable show={show()}>
+      <PopupElement managers={managers} class={className} popupKey="giftPremium" closable show={show()}>
         <PopupElement.Header floating>
           <PopupElement.CloseButton />
         </PopupElement.Header>

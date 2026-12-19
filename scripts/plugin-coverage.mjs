@@ -128,6 +128,18 @@ for(const slot of p5bSlots) {
   if(!referenced) warnings.push(`P5.2 slot "${slot}" is not referenced by any coverage row`);
 }
 
+const p5cSource = read('src/plugin/plugins/ui/p5c.ts');
+const p5cPluginIds = [...new Set([...p5cSource.matchAll(/id:\s*'([^']+)'/g)].map((match) => match[1]))];
+const p5cSlots = [...new Set([...p5cSource.matchAll(/slot:\s*'([^']+)'/g)].map((match) => match[1]))];
+for(const id of p5cPluginIds) {
+  const referenced = rows.some((row) => (row.plugins || []).includes(id));
+  if(!referenced) warnings.push(`P5.3 plugin "${id}" is not referenced by any coverage row`);
+}
+for(const slot of p5cSlots) {
+  const referenced = rows.some((row) => (row.slots || []).includes(slot));
+  if(!referenced) warnings.push(`P5.3 slot "${slot}" is not referenced by any coverage row`);
+}
+
 const counts = {
   builtinPlugins: 1 + knownServicePlugins.length + baseRendererIds.length + extraRendererIds.length + uiPluginIds.length,
   servicePlugins: knownServicePlugins.length,
@@ -148,7 +160,7 @@ const report = {ok: errors.length === 0, errors, warnings, counts};
 if(asJson) {
   console.log(JSON.stringify(report, null, 2));
 } else {
-  console.log(`Cordis-Telegram plugin coverage (P5.2 slice)`);
+  console.log(`Cordis-Telegram plugin coverage (P5.2 + P5.3 UI area slices)`);
   console.log(`  built-in active plugins : ${counts.builtinPlugins}`);
   console.log(`    service plugins       : ${counts.servicePlugins} (tokens: ${counts.services})`);
   console.log(`    message renderers     : ${counts.rendererPlugins}`);

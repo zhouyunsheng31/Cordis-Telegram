@@ -1173,6 +1173,7 @@ export default async function showSendGiftPopup(options: {
     <PopupElement
       managers={managers}
       class={styles.popup}
+      popupKey="sendGift"
       closable
       show={show()}
       containerProps={{ref: (element) => containerEl = element}}

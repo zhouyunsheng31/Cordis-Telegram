@@ -395,6 +395,7 @@ export default async function showForwardPopup(
 
   let btnRef: HTMLElement, copyLinkRef: HTMLElement, inputField: InputFieldAnimated;
   handle = showPickUserPopup({
+    popupKey: 'forward',
     peerType: ['dialogs', 'contacts'],
     onSelect,
     onChange: () => {

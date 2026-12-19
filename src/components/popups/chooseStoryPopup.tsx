@@ -84,6 +84,7 @@ export default function showChooseStoryPopup(options: {
     return (
       <PopupElement
         class={styles.popup}
+        popupKey="chooseStory"
         closable
         onClose={() => !finished && options.onFinish(null)}
       >

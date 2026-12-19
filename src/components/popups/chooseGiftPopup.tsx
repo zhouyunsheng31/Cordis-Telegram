@@ -40,6 +40,7 @@ export default function showChooseGiftPopup(options: {
     return (
       <PopupElement
         class={styles.popup}
+        popupKey="chooseGift"
         closable
         onClose={() => !finished && options.onFinish(null)}
       >

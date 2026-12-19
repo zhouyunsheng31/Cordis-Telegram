@@ -802,6 +802,7 @@ export default function showStarsPopup(options: PopupStarsOptions = {}) {
         <PopupElement
           managers={managers}
           class="popup-stars"
+          popupKey="stars"
           kind={STARS_POPUP_KIND}
           closable
           show={show()}

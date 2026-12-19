@@ -290,6 +290,7 @@ export default function showPaymentPopup(options: PopupPaymentOptions): PopupPay
       return (
         <PopupElement
           class={'popup-payment' + (loading() ? ' is-loading' : '')}
+          popupKey="payment"
           closable
           show={show()}
           onShow={onShow}

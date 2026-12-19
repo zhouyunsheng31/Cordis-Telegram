@@ -1,17 +1,17 @@
 {
-  "at": "2026-12-19T07:28:59.412Z",
+  "at": "2026-12-19T07:55:20.109Z",
   "node": "v24.24.0",
   "chromium": "/root/.cache/ms-playwright/chromium-1259/chrome-linux64/chrome",
-  "baseUrl": "http://127.0.0.1:44949",
+  "baseUrl": "http://127.0.0.1:42243",
   "build": {
     "distIndexBytes": 34437
   },
   "checks": {
     "boot": {
       "version": "0.2.0",
-      "total": 128,
-      "enabled": 128,
-      "active": 128,
+      "total": 197,
+      "enabled": 197,
+      "active": 197,
       "kernelEnabled": true,
       "profile": "standard",
       "hasBubbleTime": true,
@@ -26,7 +26,10 @@
         "placeholder"
       ],
       "hasP5bPlugins": true,
-      "slots": 49,
+      "p5cActiveCount": 69,
+      "hasP5cPlugins": true,
+      "p5cSlots": 6,
+      "slots": 55,
       "indexApi": true,
       "persistenceEnabled": true,
       "bodyTitle": "Telegram Web"
@@ -50,7 +53,7 @@
       "record": {
         "pluginId": "org.example.word-count",
         "version": "1.0.0",
-        "installedAt": 1797665342803,
+        "installedAt": 1797666922850,
         "packageHash": "65def785ebb3f397ca683cb805f6bca2a763a99914879131a0bd23bac27539f6",
         "origin": {
           "kind": "local"
@@ -84,10 +87,10 @@
       ],
       "status": {
         "loaded": true,
-        "indexUrl": "http://127.0.0.1:44949/__e2e__/index.json",
-        "baseUrl": "http://127.0.0.1:44949/__e2e__/",
+        "indexUrl": "http://127.0.0.1:42243/__e2e__/index.json",
+        "baseUrl": "http://127.0.0.1:42243/__e2e__/",
         "indexId": "e2e-static",
-        "updatedAt": "2026-12-19T07:28:58.573Z",
+        "updatedAt": "2026-12-19T07:55:19.429Z",
         "sequence": 1,
         "entryCount": 1,
         "trustedKeyIds": [
@@ -129,12 +132,12 @@
         "record": {
           "pluginId": "org.e2e.signed",
           "version": "1.0.0",
-          "installedAt": 1797665345229,
+          "installedAt": 1797666925028,
           "packageHash": "5a2ff810bb6f86e4403e280e0ee39c2c908c2b3b5d6bbb42047e0ba7e9fa258d",
           "packageSha256": "c33e9cbc0e1b721767076d2eab0005cb1f34980b5c2d087ccc6f64288f127645",
           "origin": {
             "kind": "static-index",
-            "url": "http://127.0.0.1:44949/__e2e__/packages/signed.json",
+            "url": "http://127.0.0.1:42243/__e2e__/packages/signed.json",
             "indexEntryId": "org.e2e.signed@1.0.0"
           },
           "verification": {
@@ -163,8 +166,8 @@
     "pluginCenter": {
       "overlay": true,
       "root": true,
-      "summary": "kernel enabled · profile standard · layers manifestDefaults → buildDefaults → profile → localPatch → securityPolicy · 131/131 enabled · 3 external",
-      "builtinRows": 128,
+      "summary": "kernel enabled · profile standard · layers manifestDefaults → buildDefaults → profile → localPatch → securityPolicy · 200/200 enabled · 3 external",
+      "builtinRows": 197,
       "externalRows": 3,
       "externalIds": [
         "org.example.word-count",
@@ -180,8 +183,8 @@
       "disabledReason": "config:url",
       "bubbleTimeContributions": 0,
       "bubbleViewsEnabled": true,
-      "enabledCount": 127,
-      "totalCount": 128
+      "enabledCount": 196,
+      "totalCount": 197
     },
     "p5bUrlFilter": {
       "pollEnabled": false,
@@ -199,6 +202,26 @@
       ],
       "replyEnabled": true
     },
+    "p5cUrlFilter": {
+      "generalEnabled": false,
+      "privacyEnabled": true,
+      "starsEnabled": false,
+      "mediaEnabled": false,
+      "downloadEnabled": false,
+      "emojiEnabled": false,
+      "contextReplyEnabled": false,
+      "sidebarTabContributions": 18,
+      "sidebarTabHasGeneral": false,
+      "sidebarTabHasPrivacy": true,
+      "popupBodyContributions": 12,
+      "popupBodyHasStars": false,
+      "attachContributions": 12,
+      "toolbarContributions": 7,
+      "emoticonsContributions": 2,
+      "contextMenuContributions": 12,
+      "slots": 55,
+      "activeCount": 191
+    },
     "pluginsOff": {
       "hasApi": false,
       "title": "Telegram Web"
@@ -213,6 +236,9 @@
     },
     {
       "label": "p5b-url-filter"
+    },
+    {
+      "label": "p5c-url-filter"
     },
     {
       "label": "plugins-off"

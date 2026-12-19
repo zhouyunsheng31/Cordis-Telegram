@@ -206,6 +206,7 @@ import {setPeerColorToElement} from '@components/peerColors';
 import getMainGroupedMessage from '@lib/appManagers/utils/messages/getMainGroupedMessage';
 import AttachMenuButton from './attachMenuButton';
 import {resolveKeyedSlotNode} from '@/plugin/tweb/uiPanelSlots';
+import {applyAttachMenuSlots} from '@/plugin/tweb/p5cIntegrations';
 import appDownloadManager, {DownloadBlob} from '@lib/appDownloadManager';
 import {canEditMessageMediaWithEditor, getEditMediaLangKey, getOpenMediaPayload, getSourceSize} from './editMessageMedia';
 import pause from '@helpers/schedulers/pause';
@@ -1747,6 +1748,11 @@ export default class ChatInput {
       },
       verify: () => !this.editMsgId && !this.chat.isMonoforum && !this.ephemeralComposer && !this.isWelcomeComposer
     }];
+
+    // * P5.3 UI slot `composer.attachMenu`: each attachment menu entry can be
+    // * owned, replaced or hidden by a plugin; disabled/missing plugins keep
+    // * the original entry below.
+    this.attachMenuButtons = applyAttachMenuSlots(this.attachMenuButtons, this.chat);
 
     const attachMenuButtons = this.attachMenuButtons.slice();
     this.attachMenu = new AttachMenuButton;

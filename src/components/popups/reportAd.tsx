@@ -341,6 +341,7 @@ export default function showReportAdPopup(
       <PopupElement
         managers={managers}
         class="popup-report-ad"
+        popupKey="reportAd"
         closable
         old
         show

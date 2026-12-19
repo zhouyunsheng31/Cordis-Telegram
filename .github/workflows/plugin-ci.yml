@@ -63,9 +63,11 @@ jobs:
             src/tests/pluginExternalRuntime.test.tsx \
             src/tests/solidMessageText.test.tsx \
             src/tests/solidMessageBody.test.tsx \
-            src/tests/bubbleImportedForward.test.ts
+            src/tests/bubbleImportedForward.test.ts \
+            src/tests/pluginP5c.test.tsx \
+            src/tests/pluginP5cUI.test.tsx
 
-      - name: Coverage report and validation (P5.2 slice)
+      - name: Coverage report and validation (P5.2 + P5.3 slices)
         run: node scripts/plugin-coverage.mjs --strict
 
       - name: Production build (vite)

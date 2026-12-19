@@ -72,6 +72,7 @@ import createReactionContextMenu from '@components/chat/reactionContextMenu';
 import InputField from '@components/inputField';
 import getMainGroupedMessage from '@appManagers/utils/messages/getMainGroupedMessage';
 import SolidJSHotReloadGuardProvider, {hotReloadGuard} from '@lib/solidjs/hotReloadGuardProvider';
+import {applyContextMenuItemSlots} from '@/plugin/tweb/p5cIntegrations';
 import getRichSelection from '@helpers/dom/getRichSelection';
 import {getSingleTextSelection} from '@components/chat/messageTextCopy';
 import cancelSelection from '@helpers/dom/cancelSelection';
@@ -139,7 +140,9 @@ type ChatContextMenuButton = ButtonMenuItemOptions & {
   withSelection?: true,
   isSponsored?: true,
   welcome?: true,
-  localName?: 'views' | 'emojis' | 'sponsorInfo' | 'sponsorAdditionalInfo'
+  localName?: 'views' | 'emojis' | 'sponsorInfo' | 'sponsorAdditionalInfo' |
+    'reply' | 'quote' | 'edit' | 'copy' | 'save' | 'translate' | 'pin' | 'unpin' |
+    'download' | 'forward' | 'report' | 'delete' | 'select'
 };
 
 export function getSponsoredMessageButtons(options: {
@@ -1089,6 +1092,7 @@ export default class ChatContextMenu {
     }, {
       icon: 'message_quote',
       text: 'Quote',
+      localName: 'quote',
       onClick: this.onQuoteClick,
       verify: async() =>
         !isEphemeralMessage(this.message) &&
@@ -1112,6 +1116,7 @@ export default class ChatContextMenu {
     }, {
       icon: 'reply',
       text: 'Reply',
+      localName: 'reply',
       onClick: this.onReplyClick,
       verify: async() => !this.isLegacy &&
         canReplyToMessage(this.message) &&
@@ -1153,6 +1158,7 @@ export default class ChatContextMenu {
     }, {
       icon: isGif ? 'gifs' : 'favourites',
       text: isGif ? 'SaveToGIFs' : 'AddToFavorites',
+      localName: 'save',
       onClick: this.onFaveStickerClick.bind(this, false),
       verify: () => verifyFavoriteSticker(true)
     }, {
@@ -1163,6 +1169,7 @@ export default class ChatContextMenu {
     }, {
       icon: 'edit',
       text: 'Edit',
+      localName: 'edit',
       welcome: true,
       onClick: this.onEditClick,
       verify: async() => (await this.managers.appMessagesManager.canEditMessage(this.message, 'text')) &&
@@ -1192,6 +1199,7 @@ export default class ChatContextMenu {
     }, {
       icon: 'copy',
       text: 'Copy',
+      localName: 'copy',
       welcome: true,
       onClick: this.onCopyClick,
       verify: () => this.canCopyText() &&
@@ -1287,6 +1295,7 @@ export default class ChatContextMenu {
     }, {
       icon: 'premium_translate',
       text: 'TranslateMessage',
+      localName: 'translate',
       onClick: async() => {
         // save values as they're removed immediately (while the promise is awaited)
         const peerId = this.peerId;
@@ -1346,6 +1355,7 @@ export default class ChatContextMenu {
     }, {
       icon: 'pin',
       text: 'Message.Context.Pin',
+      localName: 'pin',
       onClick: this.onPinClick,
       verify: async() => !isEphemeralMessage(this.message) &&
         !isAnchoredEphemeralMessage(this.message) &&
@@ -1360,6 +1370,7 @@ export default class ChatContextMenu {
     }, {
       icon: 'unpin',
       text: 'Message.Context.Unpin',
+      localName: 'unpin',
       onClick: this.onUnpinClick,
       verify: async() => !isEphemeralMessage(this.message) &&
         !isAnchoredEphemeralMessage(this.message) &&
@@ -1369,6 +1380,7 @@ export default class ChatContextMenu {
     }, {
       icon: 'download',
       text: 'MediaViewer.Context.Download',
+      localName: 'download',
       welcome: true,
       onClick: () => this.richMedia ?
         appDownloadManager.downloadToDisc({media: this.richMedia}) :
@@ -1439,6 +1451,7 @@ export default class ChatContextMenu {
     }, {
       icon: 'forward',
       text: 'Forward',
+      localName: 'forward',
       onClick: this.onForwardClick,
       verify: () => !isAnchoredEphemeralMessage(this.message) &&
         !this.noForwards &&
@@ -1472,6 +1485,7 @@ export default class ChatContextMenu {
     }, {
       icon: 'flag',
       text: 'ReportChat',
+      localName: 'report',
       onClick: () => {
         const {selection} = this.chat;
         const selectedMids = selection.isSelecting && this.isSelected ? selection.selectedMids.get(this.messagePeerId) : undefined;
@@ -1502,6 +1516,7 @@ export default class ChatContextMenu {
     }, {
       icon: 'select',
       text: 'Message.Context.Select',
+      localName: 'select',
       onClick: this.onSelectClick,
       verify: () => !this.isSelected && this.isSelectable,
       notDirect: () => true,
@@ -1549,6 +1564,7 @@ export default class ChatContextMenu {
         });
         return content;
       },
+      localName: 'delete',
       welcome: true,
       onClick: this.onDeleteClick,
       verify: async() => !isAnchoredEphemeralMessage(this.message) &&
@@ -1609,6 +1625,10 @@ export default class ChatContextMenu {
       notDirect: () => true,
       localName: 'emojis'
     }, this.createNoForwardsInfoButton(), this.createMessageAuthorButton()];
+
+    // * P5.3 UI slot `chat.contextMenu.item`: keyed plugin ownership of the
+    // * main message actions; disabled/missing plugins keep the original item.
+    this.buttons = applyContextMenuItemSlots(this.buttons, {chat: this.chat, message: this.message});
   }
 
   private getMessageDocument() {

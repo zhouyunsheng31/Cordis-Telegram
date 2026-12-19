@@ -62,7 +62,8 @@ export type PopupPickUserOptions = Modify<ConstructorParameters<typeof AppSelect
   autoHeight?: boolean,
   showTopPeers?: boolean,
   btnConfirmOnEnter?: Parameters<typeof PopupElement>[0]['btnConfirmOnEnter'],
-  containerProps?: Parameters<typeof PopupElement>[0]['containerProps']
+  containerProps?: Parameters<typeof PopupElement>[0]['containerProps'],
+  popupKey?: string
 }>;
 
 async function wrapTopicRow({
@@ -590,6 +591,7 @@ export default function showPickUserPopup(options: PopupPickUserOptions) {
     return (
       <PopupElement
         class="popup-forward selector-picker"
+        popupKey={options.popupKey ?? 'pickUser'}
         managers={options.managers}
         containerClass={options.autoHeight ? 'popup-forward-auto-height' : undefined}
         containerProps={options.containerProps}

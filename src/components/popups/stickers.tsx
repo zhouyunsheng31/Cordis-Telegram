@@ -406,6 +406,7 @@ export default function showStickersPopup(
   createPopup(() => (
     <PopupElement
       class="popup-stickers"
+      popupKey="stickers"
       closable
       show={show()}
       kind={STICKERS_POPUP_KIND}

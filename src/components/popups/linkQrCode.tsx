@@ -77,6 +77,7 @@ export default function showLinkQrCodePopup(options: LinkQrCodePopupOptions) {
   createPopup(() => (
     <PopupElement
       class={styles.popup}
+      popupKey="linkQrCode"
       show={show()}
       closable
       old

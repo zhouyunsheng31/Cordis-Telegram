@@ -45,6 +45,7 @@ import {getChatInputEditor} from '@components/chat/inputEditor/registry';
 import {hotReloadGuard} from '@lib/solidjs/hotReloadGuardProvider';
 import {EMOJI_TEXT_COLOR, EMOTICONSSTICKERGROUP} from '@components/emoticonsDropdown/constants';
 import {collectKeyedSlotNodes} from '@/plugin/tweb/uiPanelSlots';
+import {resolveEmoticonsTabContent} from '@/plugin/tweb/p5cIntegrations';
 
 
 export interface EmoticonsTab {
@@ -307,7 +308,17 @@ export class EmoticonsDropdown extends DropdownHover {
     });
 
     this.container = this.element.querySelector('.emoji-container .tabs-container') as HTMLDivElement;
-    this.container.prepend(...this.tabsToRender.map((tab) => (tab as EmojiTab).container));
+    // * P5.3 UI slot `emoticons.tabContent`: keyed ownership of the emoji /
+    // * stickers / gifs panel containers; disabled plugins keep tab.container.
+    const tabContentNodes = this.tabsToRender.map((tab) => {
+      const tabContainer = (tab as EmojiTab).container;
+      const key = tab instanceof EmojiTab ? 'emoji' :
+        tab instanceof StickersTab ? 'stickers' :
+          tab instanceof GifsTab ? 'gifs' : undefined;
+      if(!key) return tabContainer;
+      return resolveEmoticonsTabContent(key, tab, tabContainer, () => tabContainer);
+    }).filter(Boolean);
+    this.container.prepend(...tabContentNodes);
     this.tabsEl = this.element.querySelector('.emoji-tabs') as HTMLUListElement;
 
     this.selectTab = horizontalMenu(this.tabsEl, this.container, this.onSelectTabClick, () => {

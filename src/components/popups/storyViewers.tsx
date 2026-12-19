@@ -597,6 +597,7 @@ function StoryViewers(props: StoryViewersPopupOptions & {
   return (
     <PopupElement
       class={styles.popup}
+      popupKey="storyViewers"
       containerClass={styles.container}
       managers={managers}
       closable

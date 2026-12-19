@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "scope": "P5.2 message render pipeline slice of the blueprint (ui.chat.* 24 + renderer.* 12 + P5.2 extra slots/renderers)",
+  "scope": "P5.2 message render pipeline slice (ui.chat.* 24 + renderer.* 12 + P5.2 extra 10) + P5.3 UI area slice (settings tabs, popups, attach menu, media viewer toolbar, emoticons content, context menu items)",
   "groups": {
     "ui.chat": {
       "total": 24
@@ -10,6 +10,9 @@
     },
     "p5b-extra": {
       "total": 10
+    },
+    "p5c-ui": {
+      "total": 8
     }
   },
   "rows": [
@@ -221,11 +224,27 @@
     {
       "blueprintId": "ui.chat.context-menu",
       "group": "ui.chat",
-      "status": "merged",
-      "plugins": [],
-      "slots": [],
+      "status": "implemented",
+      "plugins": [
+        "ui.chat.contextMenu.item.reply",
+        "ui.chat.contextMenu.item.quote",
+        "ui.chat.contextMenu.item.edit",
+        "ui.chat.contextMenu.item.copy",
+        "ui.chat.contextMenu.item.save",
+        "ui.chat.contextMenu.item.translate",
+        "ui.chat.contextMenu.item.pin",
+        "ui.chat.contextMenu.item.unpin",
+        "ui.chat.contextMenu.item.download",
+        "ui.chat.contextMenu.item.forward",
+        "ui.chat.contextMenu.item.report",
+        "ui.chat.contextMenu.item.delete",
+        "ui.chat.contextMenu.item.select"
+      ],
+      "slots": [
+        "chat.contextMenu.item"
+      ],
       "services": [],
-      "note": "contextMenu.ts remains upstream host; P5.3 UI panels batch."
+      "note": "P5.3: 13 high-value message context menu actions are now keyed declarative plugins (slot chat.contextMenu.item); disabled falls back to original item, show:false hides it. Remaining submenu/selection items stay upstream."
     },
     {
       "blueprintId": "ui.chat.actions",
@@ -608,6 +627,158 @@
       ],
       "services": [],
       "note": "Pinned/reaction state already covered by dedicated slots."
+    },
+    {
+      "blueprintId": "p5c.settings.tab.core",
+      "group": "p5c-ui",
+      "status": "implemented",
+      "plugins": [
+        "ui.settings.tab.general",
+        "ui.settings.tab.language",
+        "ui.settings.tab.chatBackground",
+        "ui.settings.tab.powerSaving",
+        "ui.settings.tab.quickReaction"
+      ],
+      "slots": [
+        "sidebar.tab"
+      ],
+      "services": [],
+      "note": "Settings sub-pages (general/language/chat background/power saving/quick reaction) exposed through the keyed sidebar.tab slot in scaffoldSolidJSTab; default host renders original tab component, disabled falls back, show:false hides content."
+    },
+    {
+      "blueprintId": "p5c.settings.tab.account",
+      "group": "p5c-ui",
+      "status": "implemented",
+      "plugins": [
+        "ui.settings.tab.notifications",
+        "ui.settings.tab.data",
+        "ui.settings.tab.privacy",
+        "ui.settings.tab.activeSessions",
+        "ui.settings.tab.webSessions",
+        "ui.settings.tab.passkeys",
+        "ui.settings.tab.twoStep",
+        "ui.settings.tab.editProfile"
+      ],
+      "slots": [
+        "sidebar.tab"
+      ],
+      "services": [],
+      "note": "Account settings sub-pages (notifications/data/privacy/sessions/passkeys/2FA/edit profile) exposed through sidebar.tab; same fallback semantics."
+    },
+    {
+      "blueprintId": "p5c.settings.tab.content",
+      "group": "p5c-ui",
+      "status": "implemented",
+      "plugins": [
+        "ui.settings.tab.experimental",
+        "ui.settings.tab.shortcuts",
+        "ui.settings.tab.stickers",
+        "ui.settings.tab.speakers",
+        "ui.settings.tab.folders",
+        "ui.settings.tab.privacyMessages"
+      ],
+      "slots": [
+        "sidebar.tab"
+      ],
+      "services": [],
+      "note": "Content settings sub-pages (experimental/shortcuts/stickers/speakers/folders/privacy messages) exposed through sidebar.tab; same fallback semantics."
+    },
+    {
+      "blueprintId": "p5c.popups.gift-wallet",
+      "group": "p5c-ui",
+      "status": "implemented",
+      "plugins": [
+        "ui.popup.body.chooseGift",
+        "ui.popup.body.linkQrCode",
+        "ui.popup.body.payment",
+        "ui.popup.body.stars",
+        "ui.popup.body.sendGift",
+        "ui.popup.body.giftPremium"
+      ],
+      "slots": [
+        "popup.body"
+      ],
+      "services": [],
+      "note": "Wallet/Stars/Premium/gift popup bodies owned by popup.body keyed plugins via PopupElement popupKey; default host delegates original children, disabled falls back, show:false hides body."
+    },
+    {
+      "blueprintId": "p5c.popups.forward-picker",
+      "group": "p5c-ui",
+      "status": "implemented",
+      "plugins": [
+        "ui.popup.body.forward",
+        "ui.popup.body.pickUser",
+        "ui.popup.body.chooseStory",
+        "ui.popup.body.stickers",
+        "ui.popup.body.createPoll",
+        "ui.popup.body.reportAd",
+        "ui.popup.body.storyViewers"
+      ],
+      "slots": [
+        "popup.body"
+      ],
+      "services": [],
+      "note": "Forward/picker/stories/poll/report popup bodies owned by popup.body keyed plugins; default host delegates original children."
+    },
+    {
+      "blueprintId": "p5c.composer.attachMenu",
+      "group": "p5c-ui",
+      "status": "implemented",
+      "plugins": [
+        "ui.composer.attachMenu.media",
+        "ui.composer.attachMenu.audio",
+        "ui.composer.attachMenu.document",
+        "ui.composer.attachMenu.music",
+        "ui.composer.attachMenu.location",
+        "ui.composer.attachMenu.article",
+        "ui.composer.attachMenu.collage",
+        "ui.composer.attachMenu.slideshow",
+        "ui.composer.attachMenu.editMedia",
+        "ui.composer.attachMenu.giftPremium",
+        "ui.composer.attachMenu.sendMoney",
+        "ui.composer.attachMenu.poll",
+        "ui.composer.attachMenu.checklist"
+      ],
+      "slots": [
+        "composer.attachMenu"
+      ],
+      "services": [],
+      "note": "13 composer attachment menu entry options keyed through composer.attachMenu; host returns original ButtonMenuItemOptions, disabled falls back, show:false hides entry."
+    },
+    {
+      "blueprintId": "p5c.mediaViewer.toolbar",
+      "group": "p5c-ui",
+      "status": "implemented",
+      "plugins": [
+        "ui.mediaViewer.toolbar.edit",
+        "ui.mediaViewer.toolbar.delete",
+        "ui.mediaViewer.toolbar.forward",
+        "ui.mediaViewer.toolbar.copy",
+        "ui.mediaViewer.toolbar.download",
+        "ui.mediaViewer.toolbar.rotate",
+        "ui.mediaViewer.toolbar.zoomin",
+        "ui.mediaViewer.toolbar.close"
+      ],
+      "slots": [
+        "mediaViewer.toolbar"
+      ],
+      "services": [],
+      "note": "8 media viewer toolbar buttons keyed through mediaViewer.toolbar in AppMediaViewerBase; default host builds original ButtonIcon, disabled falls back, show:false hides button."
+    },
+    {
+      "blueprintId": "p5c.emoticons.tabContent",
+      "group": "p5c-ui",
+      "status": "implemented",
+      "plugins": [
+        "ui.emoticons.tabContent.emoji",
+        "ui.emoticons.tabContent.stickers",
+        "ui.emoticons.tabContent.gifs"
+      ],
+      "slots": [
+        "emoticons.tabContent"
+      ],
+      "services": [],
+      "note": "Emoji/stickers/GIF dropdown panel containers keyed through emoticons.tabContent; default host returns original tab.container, disabled falls back, show:false hides."
     }
   ]
 }

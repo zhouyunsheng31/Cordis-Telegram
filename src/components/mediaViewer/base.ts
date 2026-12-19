@@ -104,6 +104,7 @@ import {bindManagersToSession, getSessionOf} from '@lib/accounts/bindManagersToA
 import {isSessionLeaving} from '@lib/accounts/getCurrentAccount';
 import {hotReloadGuard} from '@lib/solidjs/hotReloadGuardProvider';
 import {SVG_NS} from '@helpers/dom/namespaces';
+import {resolveMediaViewerToolbarButton} from '@/plugin/tweb/p5cIntegrations';
 
 const ZOOM_STEP = 0.5;
 const ZOOM_INITIAL_VALUE = 1;
@@ -379,7 +380,11 @@ export default class AppMediaViewerBase<
     topButtons.concat(['download', 'rotate', 'zoomin', 'close']).forEach((name) => {
       // the rotate button turns counterclockwise (as Telegram Desktop), so it wears the left glyph while keeping the plain `rotate` key
       const icon: Icon = name === 'rotate' ? 'rotate_left' : name as Icon;
-      const button = ButtonIcon(icon, {noRipple: true, ariaLabel: name === 'rotate' ? 'MediaEditor.RotateLeft' : undefined});
+      const buildButton = () => ButtonIcon(icon, {noRipple: true, ariaLabel: name === 'rotate' ? 'MediaEditor.RotateLeft' : undefined});
+      // * P5.3 UI slot `mediaViewer.toolbar`: keyed plugin ownership of each
+      // * toolbar button; disabled/missing plugins keep the original icon.
+      const button = resolveMediaViewerToolbarButton(name, 'mediaViewer', buildButton);
+      if(!button) return;
       this.buttons[name] = button;
       buttonsDiv.append(button);
     });

@@ -340,6 +340,21 @@ async function main() {
           'ui.date.separator', 'ui.bubble.scheduledBadge', 'ui.bubble.comments', 'ui.bubble.pinnedBadge',
           'renderer.code-highlight', 'renderer.instant-view', 'renderer.quote', 'renderer.placeholder'
         ].every((id) => list.some((plugin) => plugin.id === id && plugin.enabled && plugin.state === 'active')),
+        p5cActiveCount: list.filter((plugin) =>
+          /^ui\.(settings\.tab\.|popup\.body\.|composer\.attachMenu\.|mediaViewer\.toolbar\.|emoticons\.tabContent\.|chat\.contextMenu\.item\.)/.test(plugin.id) &&
+          plugin.enabled && plugin.state === 'active'
+        ).length,
+        hasP5cPlugins: [
+          'ui.settings.tab.general', 'ui.settings.tab.privacy', 'ui.settings.tab.experimental',
+          'ui.popup.body.stars', 'ui.popup.body.payment', 'ui.popup.body.forward',
+          'ui.composer.attachMenu.media', 'ui.composer.attachMenu.poll',
+          'ui.mediaViewer.toolbar.download', 'ui.mediaViewer.toolbar.close',
+          'ui.emoticons.tabContent.emoji', 'ui.emoticons.tabContent.stickers',
+          'ui.chat.contextMenu.item.reply', 'ui.chat.contextMenu.item.delete'
+        ].every((id) => list.some((plugin) => plugin.id === id && plugin.enabled && plugin.state === 'active')),
+        p5cSlots: api.slots().filter((slot) =>
+          ['sidebar.tab', 'popup.body', 'composer.attachMenu', 'mediaViewer.toolbar', 'emoticons.tabContent', 'chat.contextMenu.item'].includes(slot.name)
+        ).length,
         slots: api.slots().length,
         indexApi: typeof api.external?.index?.loadUrl === 'function',
         persistenceEnabled: api.external?.persistence?.().enabled === true,
@@ -347,17 +362,22 @@ async function main() {
       };
     });
     results.checks.boot = bootInfo;
-    assert(bootInfo.total >= 45, `expected >=45 builtin plugins, got ${bootInfo.total}`);
+    assert(bootInfo.total >= 197, `expected >=197 builtin plugins, got ${bootInfo.total}`);
+    assert(bootInfo.total === 197, `expected 197 builtin plugins at P5.3, got ${bootInfo.total}`);
     assert(bootInfo.enabled === bootInfo.total, `expected all enabled, got ${bootInfo.enabled}/${bootInfo.total}`);
-    assert(bootInfo.active >= 45, `expected active plugins, got ${bootInfo.active}`);
+    assert(bootInfo.active === 197, `expected 197 active plugins at P5.3, got ${bootInfo.active}`);
     assert(bootInfo.kernelEnabled === true, 'kernel should be enabled');
     assert(bootInfo.hasBubbleTime, 'ui.bubble.time should be enabled');
     assert(bootInfo.hasPluginCenterEntry, 'ui.settings.pluginCenter should be enabled');
     assert(bootInfo.indexApi, 'external.index debug API should exist');
     assert(bootInfo.persistenceEnabled, 'browser boot should enable external persistence');
     assert(bootInfo.hasP5bPlugins, 'all P5.2 message render plugins should be active');
-    assert(bootInfo.slots >= 49, `expected >=49 UI slots, got ${bootInfo.slots}`);
+    assert(bootInfo.slots >= 55, `expected >=55 UI slots, got ${bootInfo.slots}`);
+    assert(bootInfo.slots === 55, `expected 55 UI slots at P5.3, got ${bootInfo.slots}`);
     assert(bootInfo.hasRendererIds.includes('code-highlight') && bootInfo.hasRendererIds.includes('quote'), 'P5.2 renderer ids should be registered');
+    assert(bootInfo.hasP5cPlugins, 'representative P5.3 UI area plugins should be active');
+    assert(bootInfo.p5cActiveCount === 69, `expected 69 active P5.3 UI area plugins, got ${bootInfo.p5cActiveCount}`);
+    assert(bootInfo.p5cSlots === 6, `expected 6 P5.3 UI slots, got ${bootInfo.p5cSlots}`);
 
     // Dynamic disable -> reload persistence -> re-enable.
     const toggled = await page.evaluate(async () => {
@@ -641,6 +661,48 @@ async function main() {
     assert(p5bUrlFilter.replyEnabled === true, 'other P5.2 plugins should stay enabled');
     await p5bContext.close();
 
+    /* 2c. P5.3 UI area URL filter: disabling one keyed plugin per new slot removes its contribution. */
+    const p5cContext = await browser.newContext({viewport: {width: 1024, height: 720}});
+    const p5cPage = await newPage(p5cContext, 'p5c-url-filter');
+    await p5cPage.goto(baseUrl + '/?plugins=-ui.settings.tab.general,-ui.popup.body.stars,-ui.composer.attachMenu.media,-ui.mediaViewer.toolbar.download,-ui.emoticons.tabContent.emoji,-ui.chat.contextMenu.item.reply', {waitUntil: 'domcontentloaded', timeout: 60000});
+    await p5cPage.waitForFunction(() => !!window.__twebPlugins, undefined, {timeout: 30000});
+    const p5cUrlFilter = await p5cPage.evaluate(() => {
+      const api = window.__twebPlugins;
+      const contribIds = (slot) => api.contributions(slot).map((c) => c.pluginId);
+      return {
+        generalEnabled: api.inspect('ui.settings.tab.general')?.enabled,
+        privacyEnabled: api.inspect('ui.settings.tab.privacy')?.enabled,
+        starsEnabled: api.inspect('ui.popup.body.stars')?.enabled,
+        mediaEnabled: api.inspect('ui.composer.attachMenu.media')?.enabled,
+        downloadEnabled: api.inspect('ui.mediaViewer.toolbar.download')?.enabled,
+        emojiEnabled: api.inspect('ui.emoticons.tabContent.emoji')?.enabled,
+        contextReplyEnabled: api.inspect('ui.chat.contextMenu.item.reply')?.enabled,
+        sidebarTabContributions: contribIds('sidebar.tab').length,
+        sidebarTabHasGeneral: contribIds('sidebar.tab').includes('ui.settings.tab.general'),
+        sidebarTabHasPrivacy: contribIds('sidebar.tab').includes('ui.settings.tab.privacy'),
+        popupBodyContributions: contribIds('popup.body').length,
+        popupBodyHasStars: contribIds('popup.body').includes('ui.popup.body.stars'),
+        attachContributions: contribIds('composer.attachMenu').length,
+        toolbarContributions: contribIds('mediaViewer.toolbar').length,
+        emoticonsContributions: contribIds('emoticons.tabContent').length,
+        contextMenuContributions: contribIds('chat.contextMenu.item').length,
+        slots: api.slots().length,
+        activeCount: api.list().filter((p) => p.enabled && p.state === 'active').length
+      };
+    });
+    results.checks.p5cUrlFilter = p5cUrlFilter;
+    assert(p5cUrlFilter.generalEnabled === false && p5cUrlFilter.starsEnabled === false && p5cUrlFilter.mediaEnabled === false, 'P5.3 plugins should be disabled by URL');
+    assert(p5cUrlFilter.downloadEnabled === false && p5cUrlFilter.emojiEnabled === false && p5cUrlFilter.contextReplyEnabled === false, 'all six P5.3 slot sample plugins should be disabled by URL');
+    assert(p5cUrlFilter.sidebarTabContributions === 18 && !p5cUrlFilter.sidebarTabHasGeneral && p5cUrlFilter.sidebarTabHasPrivacy, 'sidebar.tab should lose only the disabled plugin contribution');
+    assert(p5cUrlFilter.popupBodyContributions === 12 && !p5cUrlFilter.popupBodyHasStars, 'popup.body should lose the disabled plugin contribution');
+    assert(p5cUrlFilter.attachContributions === 12, 'composer.attachMenu should lose the disabled plugin contribution');
+    assert(p5cUrlFilter.toolbarContributions === 7, 'mediaViewer.toolbar should lose the disabled plugin contribution');
+    assert(p5cUrlFilter.emoticonsContributions === 2, 'emoticons.tabContent should lose the disabled plugin contribution');
+    assert(p5cUrlFilter.contextMenuContributions === 12, 'chat.contextMenu.item should lose the disabled plugin contribution');
+    assert(p5cUrlFilter.slots === 55, `expected 55 slots in URL-filtered P5.3 page, got ${p5cUrlFilter.slots}`);
+    assert(p5cUrlFilter.activeCount === 191, `expected 191 active plugins after disabling 6, got ${p5cUrlFilter.activeCount}`);
+    await p5cContext.close();
+
     /* ------------------------------------------------------------------ */
     /* 3. Safe mode: ?plugins=0 never loads the kernel.                    */
     /* ------------------------------------------------------------------ */
@@ -672,6 +734,7 @@ async function main() {
       signedIndex: {status: signedFlow.status, install: signedFlow.install, command: signedFlow.command, slotText: signedFlow.slotText},
       pluginCenter: center,
       urlFilter,
+      p5cUrlFilter,
       pluginsOff,
       screenshots: results.screenshots,
       consoleErrorCount: allConsoleErrors.length,

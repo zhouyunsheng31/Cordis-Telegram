@@ -111,6 +111,7 @@ export type PopupContextValue = {
   element: HTMLElement | undefined,
   container: HTMLElement | undefined,
   kind: symbol | undefined,
+  popupKey?: string,
   keepOnAccountSwitch: boolean,
   pressHold?: PressHold,
   old?: boolean
@@ -190,7 +191,9 @@ const PopupElement = (props: {
   show?: boolean,
   kind?: symbol,
   animationGroup?: AnimationItemGroup, // the popup's OWN content group - excluded from the on-show pause sweep
-  keepOnAccountSwitch?: boolean
+  keepOnAccountSwitch?: boolean,
+  /** Optional key for the P5.3 `popup.body` UI slot (e.g. 'stars', 'payment'). */
+  popupKey?: string
 } & PopupOptions) => {
   const [shown, setShown] = createSignal(false);
   const [store, setStore] = createStore<PopupContextValue['store']>({});
@@ -447,6 +450,7 @@ const PopupElement = (props: {
     get element() { return popupElement(); },
     get container() { return containerElement(); },
     kind: props.kind,
+    popupKey: props.popupKey,
     keepOnAccountSwitch: !!props.keepOnAccountSwitch,
     pressHold,
     old: props.old
@@ -679,9 +683,27 @@ PopupElement.Body = (props: {
   class?: string,
   ref?: (element: HTMLDivElement) => void
 }) => {
-  return useContext(PopupContext).register('body', (
+  const context = useContext(PopupContext);
+
+  // * P5.3 UI slot `popup.body`: keyed by the popup's `popupKey`; the default
+  // * plugin delegates to the original children through `popupBody`; disabled
+  // * plugins fall back to the original body and `show:false` hides it.
+  const bodySlot = createSlotFirstAccessor('popup.body', () => ({
+    popup: context.popupKey,
+    hostComponents: {
+      popupBody: () => renderSolidSlotNode(() => (
+        <PopupContext.Provider value={context}>
+          {props.children}
+        </PopupContext.Provider>
+      ))
+    }
+  }), context.popupKey);
+
+  return context.register('body', (
     <div ref={props.ref} class={classNames('popup-body', props.class)}>
-      {props.children}
+      <Show when={context.popupKey ? bodySlot() : undefined} keyed fallback={props.children}>
+        {(entry: any) => entry.node}
+      </Show>
     </div>
   ));
 };
