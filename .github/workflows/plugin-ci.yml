@@ -38,6 +38,29 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Set up pinned P6 TypeScript AST API
+        # The product uses the native TS7 CLI. The read-only scanner needs the
+        # JS compiler API; keep the tool outside the product tree and lockfile.
+        run: |
+          tool_dir="$(mktemp -d "$RUNNER_TEMP/p6-typescript.XXXXXX")"
+          archive="$tool_dir/typescript-5.9.3.tgz"
+          curl --fail --silent --show-error --retry 3 --max-time 30 'https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz' -o "$archive"
+          node -e 'const {createHash}=require("node:crypto"); const {readFileSync}=require("node:fs"); if (createHash("sha512").update(readFileSync(process.argv[1])).digest("base64") !== "jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==") throw Error("P6 TypeScript tool integrity mismatch")' "$archive"
+          tar -xzf "$archive" -C "$tool_dir"
+          echo "P6_TYPESCRIPT_PATH=$tool_dir/package" >> "$GITHUB_ENV"
+
+      - name: P6-A frozen boundary and ownership ratchets
+        run: |
+          node scripts/p6-boundary-scan.mjs --check
+          node scripts/p6-ownership-scan.mjs --check --strict
+          node scripts/p6-shell-scan.mjs --check
+          node scripts/p6-a-ledger.mjs --check
+
+      - name: P6-A negative fixture tests (isolated)
+        run: |
+          node --test scripts/p6-boundary-scan.test.mjs scripts/p6-shell-scan.test.mjs
+          node scripts/p6-ownership-scan.mjs --self-test
+
       - name: Generate SCSS types
         run: node scss-types.js
 

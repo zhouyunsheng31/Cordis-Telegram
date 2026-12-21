@@ -1,0 +1,535 @@
+{
+  "version": 1,
+  "phase": "P6-A",
+  "profile": "P5 + Intelligent UI M0–M3 (unchanged production profile)",
+  "release": {
+    "commit": "831bf7d451d11baac6194ca4e9dd87d9a89d13e0",
+    "tree": "18e796ddddc9e2f2829cb8e347614b109e50e173",
+    "commitAt": "2026-12-21T00:24:28Z",
+    "lock": {
+      "path": "pnpm-lock.yaml",
+      "sha256": "ef485d46e9b7df7daf9320d185ebe0f9d69842e2bc82cb0efc0463114cd2f4e2",
+      "bytes": 286636
+    }
+  },
+  "designReference": {
+    "commit": "015def64212d45169bbd2943482941fbb1771035",
+    "ciRunId": 50480369815,
+    "unchangedCoverage": true,
+    "delta": [
+      {
+        "path": ".github/workflows/plugin-ci.yml",
+        "owner": "release-ci",
+        "batch": "A",
+        "note": "Intelligent UI added M1-H/M2 hosted tests; retain P5 suite"
+      },
+      {
+        "path": "README.md",
+        "owner": "repository-maintainers",
+        "batch": "A",
+        "note": "Shared product docs; Intelligent UI M2 section"
+      },
+      {
+        "path": "docs/plugin-intelligentui-color-fix-evidence.json",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "docs/plugin-intelligentui-color-fix.md",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "docs/plugin-intelligentui-m1h-e2e.json",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "docs/plugin-intelligentui-m1h-e2e.png",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "docs/plugin-intelligentui-m1h-trig-example.json",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "docs/plugin-intelligentui-m1h.md",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "docs/plugin-intelligentui-m2-client.md",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "docs/plugin-intelligentui-m2-e2e-result.json",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "docs/plugin-intelligentui-m2-e2e.md",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "docs/plugin-intelligentui-m2-inline-example.json",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "docs/plugin-intelligentui-m2-mixed-example.json",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "docs/plugin-intelligentui-m3-fixture-360-dark.png",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "docs/plugin-intelligentui-m3-fixture-360-light.png",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "docs/plugin-intelligentui-m3-fixture-720-dark.png",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "docs/plugin-intelligentui-m3-fixture-720-light.png",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "docs/plugin-intelligentui-m3-fixture-evidence.json",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "docs/plugin-intelligentui-m3-fixture-fix.md",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "scripts/plugin-intelligentui-color-fix-check.mjs",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "scripts/plugin-intelligentui-m3-fixture-check.mjs",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "src/plugin/events.ts",
+        "owner": "kernel:events",
+        "batch": "B",
+        "note": "Intelligent UI adds events; kernel defines event contract"
+      },
+      {
+        "path": "src/plugin/plugins/a2ui/catalog.ts",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "src/plugin/plugins/a2ui/dynamic.ts",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "src/plugin/plugins/a2ui/envelope.ts",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "src/plugin/plugins/a2ui/envelopeView.ts",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "src/plugin/plugins/a2ui/expr.ts",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "src/plugin/plugins/a2ui/htmlBlock.ts",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "src/plugin/plugins/a2ui/index.ts",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "src/plugin/plugins/a2ui/intelligent/solidSurface.tsx",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "src/plugin/plugins/a2ui/m2Adapter.ts",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "src/plugin/plugins/a2ui/m2Client.ts",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "src/plugin/plugins/a2ui/m2Source.ts",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "src/plugin/plugins/a2ui/m2Sse.ts",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "src/plugin/plugins/a2ui/pointer.ts",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "src/plugin/plugins/a2ui/protocol.ts",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "src/plugin/plugins/a2ui/stateStore.ts",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "src/plugin/plugins/a2ui/surface.ts",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "src/plugin/tweb/messagePartSlots.ts",
+        "owner": "chat-message-render / 妍",
+        "batch": "E2",
+        "note": "One host integration; M2 context additions"
+      },
+      {
+        "path": "src/plugin/types.ts",
+        "owner": "kernel:contracts",
+        "batch": "B",
+        "note": "Intelligent UI adds message context types"
+      },
+      {
+        "path": "src/tests/pluginIntelligentUIM1H.test.tsx",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "src/tests/pluginIntelligentUIM2.test.tsx",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      },
+      {
+        "path": "src/tests/pluginIntelligentUIM2Adapter.test.tsx",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "note": "Intelligent UI M0–M3 client and evidence"
+      }
+    ]
+  },
+  "ci": {
+    "runId": 50700631705,
+    "jobId": 156448420498,
+    "runAttempt": 1,
+    "runUrl": "https://github.com/zhouyunsheng31/Cordis-Telegram/actions/runs/50700631705",
+    "result": "success",
+    "completedAt": "2026-12-21T00:26:34Z",
+    "workflow": ".github/workflows/plugin-ci.yml",
+    "workflowSha256": "e396b796b929e94bf39f1f24d2f4be7a550008160b425db44e18440f5bf8cde1",
+    "vitest": {
+      "filesPassed": 28,
+      "testsPassed": 345,
+      "files": [
+        {
+          "path": "src/tests/pluginP5b.test.tsx",
+          "passed": 30,
+          "owner": "chat-message-render",
+          "origin": "P5.2",
+          "batch": "E2"
+        },
+        {
+          "path": "src/tests/pluginP5bRenderers.test.ts",
+          "passed": 12,
+          "owner": "message-renderer-registry",
+          "origin": "P5.2",
+          "batch": "E2"
+        },
+        {
+          "path": "src/tests/pluginP5aUI.test.tsx",
+          "passed": 6,
+          "owner": "composer/sidebar/settings",
+          "origin": "P5.1",
+          "batch": "E1/E2"
+        },
+        {
+          "path": "src/tests/pluginP5a.test.tsx",
+          "passed": 13,
+          "owner": "fine-domain-services",
+          "origin": "P5.1",
+          "batch": "D1–D4"
+        },
+        {
+          "path": "src/tests/pluginP4b.test.tsx",
+          "passed": 11,
+          "owner": "external-ecosystem",
+          "origin": "P4b",
+          "batch": "B"
+        },
+        {
+          "path": "src/tests/pluginP3b.test.tsx",
+          "passed": 7,
+          "owner": "plugin-center/ui-panels",
+          "origin": "P3b",
+          "batch": "E1"
+        },
+        {
+          "path": "src/tests/pluginP3a.test.tsx",
+          "passed": 19,
+          "owner": "domain-services",
+          "origin": "P3a",
+          "batch": "D1–D4"
+        },
+        {
+          "path": "src/tests/pluginKernel.test.tsx",
+          "passed": 24,
+          "owner": "kernel",
+          "origin": "P1",
+          "batch": "B"
+        },
+        {
+          "path": "src/tests/pluginIntelligentUIM0.test.tsx",
+          "passed": 4,
+          "owner": "a2ui / 妍",
+          "origin": "Intelligent UI M0",
+          "batch": "E2"
+        },
+        {
+          "path": "src/tests/pluginIntelligentUIM1.test.tsx",
+          "passed": 6,
+          "owner": "a2ui / 妍",
+          "origin": "Intelligent UI M1",
+          "batch": "E2"
+        },
+        {
+          "path": "src/tests/pluginIntelligentUIM1H.test.tsx",
+          "passed": 13,
+          "owner": "a2ui / 妍",
+          "origin": "Intelligent UI M1-H",
+          "batch": "E2"
+        },
+        {
+          "path": "src/tests/pluginIntelligentUIM2.test.tsx",
+          "passed": 12,
+          "owner": "a2ui / 妍",
+          "origin": "Intelligent UI M2",
+          "batch": "E2"
+        },
+        {
+          "path": "src/tests/pluginServices.test.tsx",
+          "passed": 9,
+          "owner": "service-contracts",
+          "origin": "P1",
+          "batch": "B/C"
+        },
+        {
+          "path": "src/tests/pluginP15.test.tsx",
+          "passed": 27,
+          "owner": "config/visibility",
+          "origin": "P1.5",
+          "batch": "B"
+        },
+        {
+          "path": "src/tests/pluginUI.test.tsx",
+          "passed": 19,
+          "owner": "ui-slot-registry",
+          "origin": "P2a",
+          "batch": "B/E"
+        },
+        {
+          "path": "src/tests/pluginUIToolbar.test.ts",
+          "passed": 2,
+          "owner": "composer-toolbar",
+          "origin": "P2a",
+          "batch": "E2"
+        },
+        {
+          "path": "src/tests/pluginExternalSdk.test.ts",
+          "passed": 11,
+          "owner": "external-sdk",
+          "origin": "P5.5",
+          "batch": "B"
+        },
+        {
+          "path": "src/tests/pluginExternalRuntime.test.tsx",
+          "passed": 15,
+          "owner": "external-runtime",
+          "origin": "P2b",
+          "batch": "B"
+        },
+        {
+          "path": "src/tests/solidMessageText.test.tsx",
+          "passed": 39,
+          "owner": "chat-message-render",
+          "origin": "P5.2",
+          "batch": "E2"
+        },
+        {
+          "path": "src/tests/solidMessageBody.test.tsx",
+          "passed": 14,
+          "owner": "chat-message-render",
+          "origin": "P5.2",
+          "batch": "E2"
+        },
+        {
+          "path": "src/tests/bubbleImportedForward.test.ts",
+          "passed": 4,
+          "owner": "chat-message-render",
+          "origin": "P5.2",
+          "batch": "E2"
+        },
+        {
+          "path": "src/tests/pluginP5c.test.tsx",
+          "passed": 6,
+          "owner": "sidebar/media/settings",
+          "origin": "P5.3",
+          "batch": "E1/E3"
+        },
+        {
+          "path": "src/tests/pluginP5cUI.test.tsx",
+          "passed": 3,
+          "owner": "sidebar/media/settings",
+          "origin": "P5.3",
+          "batch": "E1/E3"
+        },
+        {
+          "path": "src/tests/pluginP5d.test.tsx",
+          "passed": 9,
+          "owner": "remaining-ui/stories/calls",
+          "origin": "P5.4",
+          "batch": "E4"
+        },
+        {
+          "path": "src/tests/pluginP5dUI.test.tsx",
+          "passed": 2,
+          "owner": "remaining-ui/stories/calls",
+          "origin": "P5.4",
+          "batch": "E4"
+        },
+        {
+          "path": "src/tests/pluginP5e.test.ts",
+          "passed": 19,
+          "owner": "remaining-domain-services",
+          "origin": "P5.5",
+          "batch": "D1–D4"
+        },
+        {
+          "path": "src/tests/pluginP5eUI.test.tsx",
+          "passed": 5,
+          "owner": "remaining-ui",
+          "origin": "P5.5",
+          "batch": "E1–E4"
+        },
+        {
+          "path": "src/tests/pluginP5eSecurity.test.ts",
+          "passed": 4,
+          "owner": "external-slot-policy",
+          "origin": "P5.5",
+          "batch": "B"
+        }
+      ]
+    },
+    "localOnlyTests": [
+      {
+        "path": "src/tests/pluginIntelligentUIM2Adapter.test.tsx",
+        "owner": "a2ui / 妍",
+        "batch": "E2",
+        "evidence": "docs/plugin-intelligentui-m2-client.md",
+        "recordedPassed": 1,
+        "cloudBaseline": false
+      }
+    ]
+  },
+  "deployment": {
+    "artifact": {
+      "name": "cordis-telegram-dist",
+      "id": 17396495735,
+      "archiveBytes": 58754531,
+      "sha256": "33fdcd25670c908ad3cace5b3005ff8bc2f9b7c05d11422274338a61cf54cfc0"
+    },
+    "productionUrl": "https://cordis-telegram.vercel.app/",
+    "deploymentUrl": "https://cordis-telegram-krw6a53qr-shadow-b686.vercel.app",
+    "aliasAssignedAt": "2026-12-21T00:26:31Z"
+  },
+  "blueprint": {
+    "path": "docs/plugin-p5-coverage.json",
+    "sha256": "081a3e0735fd5782f6444e1ad50b776231f50ff937f3e93e6e3a7015a03daa64",
+    "rows": 300,
+    "p5Statuses": {
+      "implemented": 176,
+      "merged": 117,
+      "dropped": 7
+    },
+    "activePlugins": 300,
+    "slots": 78,
+    "serviceTokens": 62,
+    "mergedAnnex": {
+      "source": "星 workspace/p6-plan/merged-117.json",
+      "sourceCommitObserved": "015def64212d45169bbd2943482941fbb1771035",
+      "path": "docs/plugin-p6-merged-117.json",
+      "rows": 117,
+      "sha256": "6cbc2289eaccf1898d707d13df0d613d823359a3b4c0138ef9d79abc4b7381df"
+    },
+    "p6ExtensionIdPrefix": "p6.ext:",
+    "p6ExtensionsInP5Denominator": false
+  }
+}

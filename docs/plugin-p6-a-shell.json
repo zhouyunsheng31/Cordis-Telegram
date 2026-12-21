@@ -1,0 +1,456 @@
+{
+  "schemaVersion": 1,
+  "commit": "831bf7d451d11baac6194ca4e9dd87d9a89d13e0",
+  "budget": 500,
+  "fileLines": 2880,
+  "inlineLines": 98,
+  "lines": 2978,
+  "overBudget": 2478,
+  "files": [
+    {
+      "path": "src/config/flags.ts",
+      "lines": 62,
+      "bytes": 2071,
+      "reasons": [
+        "esbuild inline input: src/lib/bootSnapshot/reader.inline.ts"
+      ]
+    },
+    {
+      "path": "src/config/pdfTabPage.ts",
+      "lines": 13,
+      "bytes": 598,
+      "reasons": [
+        "esbuild inline input: src/lib/bootSnapshot/reader.inline.ts"
+      ]
+    },
+    {
+      "path": "src/helpers/bootTheme.inline.ts",
+      "lines": 13,
+      "bytes": 514,
+      "reasons": [
+        "esbuild inline input: src/helpers/bootTheme.inline.ts"
+      ]
+    },
+    {
+      "path": "src/helpers/bootTheme.ts",
+      "lines": 26,
+      "bytes": 928,
+      "reasons": [
+        "esbuild inline input: src/helpers/bootTheme.inline.ts",
+        "esbuild inline input: src/lib/bootSnapshot/reader.inline.ts"
+      ]
+    },
+    {
+      "path": "src/helpers/dom/htmlToDocumentFragment.ts",
+      "lines": 11,
+      "bytes": 546,
+      "reasons": [
+        "esbuild inline input: src/lib/bootSnapshot/reader.inline.ts"
+      ]
+    },
+    {
+      "path": "src/helpers/dom/isDocumentRTL.ts",
+      "lines": 16,
+      "bytes": 727,
+      "reasons": [
+        "esbuild inline input: src/lib/bootSnapshot/reader.inline.ts"
+      ]
+    },
+    {
+      "path": "src/helpers/dom/namespaces.ts",
+      "lines": 2,
+      "bytes": 107,
+      "reasons": [
+        "esbuild inline input: src/lib/bootSnapshot/reader.inline.ts"
+      ]
+    },
+    {
+      "path": "src/helpers/dom/previewRaf.ts",
+      "lines": 40,
+      "bytes": 1658,
+      "reasons": [
+        "early preview RAF shim"
+      ]
+    },
+    {
+      "path": "src/helpers/dom/previewUnfreeze.ts",
+      "lines": 93,
+      "bytes": 3751,
+      "reasons": [
+        "early preview timer patch with inline Blob worker"
+      ]
+    },
+    {
+      "path": "src/helpers/dom/toViewportUnit.ts",
+      "lines": 4,
+      "bytes": 214,
+      "reasons": [
+        "esbuild inline input: src/lib/bootSnapshot/reader.inline.ts"
+      ]
+    },
+    {
+      "path": "src/helpers/number/roundToHundredths.ts",
+      "lines": 3,
+      "bytes": 101,
+      "reasons": [
+        "esbuild inline input: src/lib/bootSnapshot/reader.inline.ts"
+      ]
+    },
+    {
+      "path": "src/helpers/object/isObject.ts",
+      "lines": 7,
+      "bytes": 279,
+      "reasons": [
+        "esbuild inline input: src/helpers/bootTheme.inline.ts",
+        "esbuild inline input: src/lib/bootSnapshot/reader.inline.ts"
+      ]
+    },
+    {
+      "path": "src/helpers/schedulers/withTimeout.ts",
+      "lines": 24,
+      "bytes": 965,
+      "reasons": [
+        "esbuild inline input: src/lib/bootSnapshot/reader.inline.ts"
+      ]
+    },
+    {
+      "path": "src/helpers/sidebarLeftWidthKey.ts",
+      "lines": 3,
+      "bytes": 272,
+      "reasons": [
+        "esbuild inline input: src/lib/bootSnapshot/reader.inline.ts"
+      ]
+    },
+    {
+      "path": "src/helpers/storedChoice.ts",
+      "lines": 46,
+      "bytes": 1140,
+      "reasons": [
+        "esbuild inline input: src/helpers/bootTheme.inline.ts",
+        "esbuild inline input: src/lib/bootSnapshot/reader.inline.ts"
+      ]
+    },
+    {
+      "path": "src/index.ts",
+      "lines": 663,
+      "bytes": 25892,
+      "reasons": [
+        "P5 five-file continuity"
+      ]
+    },
+    {
+      "path": "src/lib/accounts/constants.ts",
+      "lines": 38,
+      "bytes": 1614,
+      "reasons": [
+        "esbuild inline input: src/lib/bootSnapshot/reader.inline.ts"
+      ]
+    },
+    {
+      "path": "src/lib/accounts/getCurrentAccountFromURL.ts",
+      "lines": 7,
+      "bytes": 332,
+      "reasons": [
+        "esbuild inline input: src/lib/bootSnapshot/reader.inline.ts"
+      ]
+    },
+    {
+      "path": "src/lib/accounts/getValidatedAccount.ts",
+      "lines": 6,
+      "bytes": 235,
+      "reasons": [
+        "esbuild inline input: src/lib/bootSnapshot/reader.inline.ts"
+      ]
+    },
+    {
+      "path": "src/lib/accounts/redirectedStart.ts",
+      "lines": 39,
+      "bytes": 1252,
+      "reasons": [
+        "esbuild inline input: src/lib/bootSnapshot/reader.inline.ts"
+      ]
+    },
+    {
+      "path": "src/lib/appManagers/utils/peers/isUser.ts",
+      "lines": 11,
+      "bytes": 324,
+      "reasons": [
+        "esbuild inline input: src/lib/bootSnapshot/reader.inline.ts"
+      ]
+    },
+    {
+      "path": "src/lib/bootSnapshot/common.ts",
+      "lines": 273,
+      "bytes": 11229,
+      "reasons": [
+        "esbuild inline input: src/lib/bootSnapshot/reader.inline.ts"
+      ]
+    },
+    {
+      "path": "src/lib/bootSnapshot/pageMarks.ts",
+      "lines": 5,
+      "bytes": 177,
+      "reasons": [
+        "esbuild inline input: src/lib/bootSnapshot/reader.inline.ts"
+      ]
+    },
+    {
+      "path": "src/lib/bootSnapshot/reader.inline.ts",
+      "lines": 318,
+      "bytes": 14194,
+      "reasons": [
+        "esbuild inline input: src/lib/bootSnapshot/reader.inline.ts"
+      ]
+    },
+    {
+      "path": "src/lib/bootSnapshot/sanitize.ts",
+      "lines": 237,
+      "bytes": 10415,
+      "reasons": [
+        "esbuild inline input: src/lib/bootSnapshot/reader.inline.ts"
+      ]
+    },
+    {
+      "path": "src/lib/getChatRoutePeer.ts",
+      "lines": 8,
+      "bytes": 414,
+      "reasons": [
+        "esbuild inline input: src/lib/bootSnapshot/reader.inline.ts"
+      ]
+    },
+    {
+      "path": "src/lib/mainWorker/index.worker.ts",
+      "lines": 597,
+      "bytes": 23159,
+      "reasons": [
+        "early concrete main worker entry (not its transitive application graph)"
+      ]
+    },
+    {
+      "path": "src/lib/mainWorker/startMainWorker.ts",
+      "lines": 31,
+      "bytes": 1646,
+      "reasons": [
+        "starts dedicated/shared MTProto worker during module evaluation"
+      ]
+    },
+    {
+      "path": "src/pages/bootstrapIm.ts",
+      "lines": 80,
+      "bytes": 3180,
+      "reasons": [
+        "start-only authenticated app bootstrap with product behavior"
+      ]
+    },
+    {
+      "path": "src/plugin/boot.ts",
+      "lines": 86,
+      "bytes": 2855,
+      "reasons": [
+        "P5 five-file continuity"
+      ]
+    },
+    {
+      "path": "src/plugin/hostLike.ts",
+      "lines": 38,
+      "bytes": 1375,
+      "reasons": [
+        "P5 five-file continuity"
+      ]
+    },
+    {
+      "path": "src/plugin/index.ts",
+      "lines": 37,
+      "bytes": 1176,
+      "reasons": [
+        "P5 five-file continuity"
+      ]
+    },
+    {
+      "path": "src/plugin/runtime.ts",
+      "lines": 43,
+      "bytes": 1139,
+      "reasons": [
+        "P5 five-file continuity"
+      ]
+    }
+  ],
+  "historicalP5": {
+    "lines": 867,
+    "files": [
+      "src/index.ts",
+      "src/plugin/boot.ts",
+      "src/plugin/index.ts",
+      "src/plugin/runtime.ts",
+      "src/plugin/hostLike.ts"
+    ],
+    "currentSameFiveLines": 867
+  },
+  "html": {
+    "path": "index.html",
+    "lines": 301,
+    "bytes": 19748,
+    "entries": [
+      {
+        "kind": "generated-inline",
+        "line": 26,
+        "lastLine": 26,
+        "input": "src/helpers/bootTheme.inline.ts",
+        "lines": 0,
+        "bytes": 0
+      },
+      {
+        "kind": "css",
+        "line": 27,
+        "lastLine": 98,
+        "lines": 70,
+        "bytes": 2080
+      },
+      {
+        "kind": "inline",
+        "line": 99,
+        "lastLine": 198,
+        "lines": 98,
+        "bytes": 4730
+      },
+      {
+        "kind": "generated-inline",
+        "line": 297,
+        "lastLine": 297,
+        "input": "src/lib/bootSnapshot/reader.inline.ts",
+        "lines": 0,
+        "bytes": 0
+      },
+      {
+        "kind": "external",
+        "line": 299,
+        "lastLine": 299,
+        "src": "src/index.ts",
+        "lines": 0,
+        "bytes": 0
+      }
+    ],
+    "localAssetRefs": [
+      {
+        "attribute": "meta.content",
+        "url": "assets/img/mstile-144x144.png?v=jw3mK7G9Ry",
+        "path": "public/assets/img/mstile-144x144.png",
+        "line": 21
+      },
+      {
+        "attribute": "meta.content",
+        "url": "browserconfig.xml?v=jw3mK7G9Ry",
+        "path": "public/browserconfig.xml",
+        "line": 22
+      },
+      {
+        "attribute": "script.data-inline",
+        "url": "src/helpers/bootTheme.inline.ts",
+        "path": "src/helpers/bootTheme.inline.ts",
+        "line": 26
+      },
+      {
+        "attribute": "meta.content",
+        "url": "assets/img/android-chrome-192x192.png?v=jw3mK7G9Ry",
+        "path": "public/assets/img/android-chrome-192x192.png",
+        "line": 205
+      },
+      {
+        "attribute": "meta.content",
+        "url": "assets/img/android-chrome-192x192.png?v=jw3mK7G9Ry",
+        "path": "public/assets/img/android-chrome-192x192.png",
+        "line": 211
+      },
+      {
+        "attribute": "link.href",
+        "url": "assets/img/apple-touch-icon.png?v=jw3mK7G9Ry",
+        "path": "public/assets/img/apple-touch-icon.png",
+        "line": 213
+      },
+      {
+        "attribute": "link.href",
+        "url": "assets/img/favicon-16x16.png?v=jw3mK7G9Ry",
+        "path": "public/assets/img/favicon-16x16.png",
+        "line": 214
+      },
+      {
+        "attribute": "link.href",
+        "url": "assets/img/favicon-32x32.png?v=jw3mK7G9Ry",
+        "path": "public/assets/img/favicon-32x32.png",
+        "line": 215
+      },
+      {
+        "attribute": "link.href",
+        "url": "assets/img/android-chrome-192x192.png?v=jw3mK7G9Ry",
+        "path": "public/assets/img/android-chrome-192x192.png",
+        "line": 216
+      },
+      {
+        "attribute": "link.href",
+        "url": "assets/img/favicon.ico?v=jw3mK7G9Ry",
+        "path": "public/assets/img/favicon.ico",
+        "line": 217
+      },
+      {
+        "attribute": "script.data-inline",
+        "url": "src/lib/bootSnapshot/reader.inline.ts",
+        "path": "src/lib/bootSnapshot/reader.inline.ts",
+        "line": 297
+      },
+      {
+        "attribute": "script.src",
+        "url": "src/index.ts",
+        "path": "src/index.ts",
+        "line": 299
+      }
+    ]
+  },
+  "inline": {
+    "generator": "scripts/inline-scripts-plugin.ts",
+    "profile": {
+      "minify": true,
+      "testDc": false,
+      "devVersion": ""
+    },
+    "inputsByEntry": [
+      {
+        "entry": "src/helpers/bootTheme.inline.ts",
+        "inputs": [
+          "src/helpers/bootTheme.inline.ts",
+          "src/helpers/bootTheme.ts",
+          "src/helpers/object/isObject.ts",
+          "src/helpers/storedChoice.ts"
+        ],
+        "outputBytes": 791
+      },
+      {
+        "entry": "src/lib/bootSnapshot/reader.inline.ts",
+        "inputs": [
+          "src/config/flags.ts",
+          "src/config/pdfTabPage.ts",
+          "src/helpers/bootTheme.ts",
+          "src/helpers/dom/htmlToDocumentFragment.ts",
+          "src/helpers/dom/isDocumentRTL.ts",
+          "src/helpers/dom/namespaces.ts",
+          "src/helpers/dom/toViewportUnit.ts",
+          "src/helpers/number/roundToHundredths.ts",
+          "src/helpers/object/isObject.ts",
+          "src/helpers/schedulers/withTimeout.ts",
+          "src/helpers/sidebarLeftWidthKey.ts",
+          "src/helpers/storedChoice.ts",
+          "src/lib/accounts/constants.ts",
+          "src/lib/accounts/getCurrentAccountFromURL.ts",
+          "src/lib/accounts/getValidatedAccount.ts",
+          "src/lib/accounts/redirectedStart.ts",
+          "src/lib/appManagers/utils/peers/isUser.ts",
+          "src/lib/bootSnapshot/common.ts",
+          "src/lib/bootSnapshot/pageMarks.ts",
+          "src/lib/bootSnapshot/reader.inline.ts",
+          "src/lib/bootSnapshot/sanitize.ts",
+          "src/lib/getChatRoutePeer.ts"
+        ],
+        "outputBytes": 14337
+      }
+    ]
+  }
+}
