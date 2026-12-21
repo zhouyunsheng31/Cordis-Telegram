@@ -123,18 +123,15 @@ export const HOST_DARK_LUMINANCE = 0.45;
  *
  * Such documents are never given a forced `color-scheme` (they keep the UA
  * default light rendering, so explicitly styled light cards keep dark text).
- * When the model left BOTH `html` and `body` backgrounds effectively
- * transparent, the document would otherwise show the host theme through the
- * transparent iframe: default black text on a dark host is unreadable
- * (q1 measured 1.12:1). We therefore pick a background from the document's
- * own text color: dark text gets a light `#ffffff` canvas, light text gets a
- * dark `#111111` canvas. We never touch text colors and we bail out as soon
- * as the model declared any effective background, so explicit model styling
- * (e.g. q1's `.c{background:#eee}` cards) is never overridden.
+ * Only when BOTH `html` and `body` have fully transparent background colors
+ * and neither has a background image (gradients included) do we add a canvas.
+ * Otherwise we keep the model's background. Without a canvas, default black
+ * text over a dark host can be unreadable (q1 measured 1.12:1).
+ * Dark body text gets `#ffffff` and light body text gets `#111111`.
+ * We never change text colors or backgrounds of descendant elements.
  *
- * Runs after DOM ready and again at `load` so late-applied styles are seen;
- * later model changes (e.g. a script that paints a background) simply paint
- * over this default.
+ * Checks at DOM ready and again at `load`; once the fallback is in place
+ * the canvas is no longer transparent, so the second check leaves it alone.
  */
 function defaultReadableScript(): string {
   return `
@@ -149,14 +146,21 @@ function twebColorLum(c){
   function lin(v){v=v/255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);}
   return 0.2126*lin(c.r)+0.7152*lin(c.g)+0.0722*lin(c.b);
 }
+function twebHasBackgroundColor(v){
+  // Only treat known zero-alpha computed colors as transparent. A modern CSS
+  // color can fail the RGB text parser without being transparent.
+  return v!=='transparent'&&!/^rgba\\([^,]+,[^,]+,[^,]+,\\s*0\\)$/.test(v)&&!/\\/\\s*0\\)$/.test(v);
+}
 function twebApplyDefaultReadable(){
   try{
     var html=document.documentElement,body=document.body;
     if(!html||!body)return;
-    var hb=twebParseColor(getComputedStyle(html).backgroundColor);
-    var bb=twebParseColor(getComputedStyle(body).backgroundColor);
-    if(!hb||!bb)return;
-    var tc=twebParseColor(getComputedStyle(body).color)||{r:0,g:0,b:0,a:1};
+    var hs=getComputedStyle(html),bs=getComputedStyle(body);
+    if(hs.backgroundImage!=='none'||bs.backgroundImage!=='none')return;
+    var hb=twebHasBackgroundColor(hs.backgroundColor);
+    var bb=twebHasBackgroundColor(bs.backgroundColor);
+    if(hb||bb)return;
+    var tc=twebParseColor(bs.color)||{r:0,g:0,b:0,a:1};
     var bg=twebColorLum(tc)>0.5?'#111111':'#ffffff';
     html.style.backgroundColor=bg;
     body.style.backgroundColor=bg;

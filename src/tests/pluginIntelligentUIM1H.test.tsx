@@ -855,6 +855,9 @@ describe('Intelligent UI mixed envelope + HTML sandbox', () => {
     const undeclaredDoc = buildSandboxSrcdoc('<html><head></head><body>x</body></html>', 'tok2', 'b2', undefined, true);
     expect(undeclaredDoc).not.toContain('colorScheme=');
     expect(undeclaredDoc).toContain('twebApplyDefaultReadable');
+    expect(undeclaredDoc).toContain('if(hb||bb)return;');
+    expect(undeclaredDoc).not.toContain('if(!hb||!bb)return;');
+    expect(undeclaredDoc).toContain("if(hs.backgroundImage!=='none'||bs.backgroundImage!=='none')return;");
     expect(undeclaredDoc).toContain("twebColorLum(tc)>0.5?'#111111':'#ffffff'");
     expect(undeclaredDoc).toContain('DOMContentLoaded');
     // With a host theme AND the default-readable flag the bridge carries

@@ -1,0 +1,1667 @@
+{
+  "at": "2026-12-21T00:08:07.716Z",
+  "script": "scripts/plugin-intelligentui-color-fix-check.mjs",
+  "engine": "Chromium",
+  "harness": "TwebPluginHost → createSolidMessageText → a2ui → envelopeView → HtmlBlockView",
+  "sample": {
+    "sha256": "1b5f60eda3c05ba9f32f72d19f495e3529758b4b83c77411dc0906f6e8f0debb",
+    "bytes": 4284,
+    "chars": 3696
+  },
+  "runs": {
+    "360-dark": {
+      "consoleErrors": [],
+      "pageErrors": [],
+      "externalRequests": [],
+      "host": {
+        "bg": "rgb(11, 18, 32)",
+        "meta": false,
+        "night": false
+      },
+      "activePlugins": 300,
+      "samples": {
+        "white-no-bg": {
+          "html": {
+            "backgroundColor": "rgb(17, 17, 17)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)"
+          },
+          "body": {
+            "backgroundColor": "rgb(17, 17, 17)",
+            "backgroundImage": "none",
+            "color": "rgb(255, 255, 255)"
+          },
+          "scheme": "normal",
+          "contrast": 18.88
+        },
+        "both-colored": {
+          "html": {
+            "backgroundColor": "rgb(9, 63, 74)",
+            "backgroundImage": "none",
+            "color": "rgb(255, 255, 255)"
+          },
+          "body": {
+            "backgroundColor": "rgb(9, 63, 74)",
+            "backgroundImage": "none",
+            "color": "rgb(255, 255, 255)"
+          },
+          "scheme": "normal"
+        },
+        "body-colored": {
+          "html": {
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)"
+          },
+          "body": {
+            "backgroundColor": "rgb(9, 63, 74)",
+            "backgroundImage": "none",
+            "color": "rgb(255, 255, 255)"
+          },
+          "scheme": "normal"
+        },
+        "html-colored": {
+          "html": {
+            "backgroundColor": "rgb(9, 63, 74)",
+            "backgroundImage": "none",
+            "color": "rgb(255, 255, 255)"
+          },
+          "body": {
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "color": "rgb(255, 255, 255)"
+          },
+          "scheme": "normal"
+        },
+        "body-gradient": {
+          "html": {
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)"
+          },
+          "body": {
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "linear-gradient(rgb(9, 63, 74), rgb(4, 22, 41))",
+            "color": "rgb(255, 255, 255)"
+          },
+          "scheme": "normal"
+        },
+        "html-gradient": {
+          "html": {
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "linear-gradient(rgb(9, 63, 74), rgb(4, 22, 41))",
+            "color": "rgb(255, 255, 255)"
+          },
+          "body": {
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "color": "rgb(255, 255, 255)"
+          },
+          "scheme": "normal"
+        },
+        "body-translucent": {
+          "html": {
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)"
+          },
+          "body": {
+            "backgroundColor": "rgba(9, 63, 74, 0.03)",
+            "backgroundImage": "none",
+            "color": "rgb(255, 255, 255)"
+          },
+          "scheme": "normal"
+        },
+        "body-modern-color": {
+          "html": {
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)"
+          },
+          "body": {
+            "backgroundColor": "oklch(0.4 0.1 200)",
+            "backgroundImage": "none",
+            "color": "rgb(255, 255, 255)"
+          },
+          "scheme": "normal"
+        },
+        "body-modern-transparent": {
+          "html": {
+            "backgroundColor": "rgb(17, 17, 17)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)"
+          },
+          "body": {
+            "backgroundColor": "rgb(17, 17, 17)",
+            "backgroundImage": "none",
+            "color": "rgb(255, 255, 255)"
+          },
+          "scheme": "normal"
+        }
+      },
+      "q1": {
+        "html": {
+          "backgroundColor": "rgb(255, 255, 255)",
+          "backgroundImage": "none",
+          "color": "rgb(0, 0, 0)"
+        },
+        "body": {
+          "backgroundColor": "rgb(255, 255, 255)",
+          "backgroundImage": "none",
+          "color": "rgb(0, 0, 0)"
+        },
+        "scheme": "normal",
+        "innerWidth": 336,
+        "innerHeight": 520,
+        "scrollWidth": 336,
+        "scrollHeight": 520,
+        "items": [
+          {
+            "selector": "body",
+            "index": 0,
+            "backgroundColor": "rgb(255, 255, 255)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(255, 255, 255)",
+            "fits": true,
+            "contrast": 21
+          },
+          {
+            "selector": "h3",
+            "index": 0,
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(255, 255, 255)",
+            "fits": true,
+            "contrast": 21
+          },
+          {
+            "selector": ".c",
+            "index": 0,
+            "backgroundColor": "rgb(238, 238, 238)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(238, 238, 238)",
+            "fits": true,
+            "contrast": 18.1
+          },
+          {
+            "selector": ".c",
+            "index": 1,
+            "backgroundColor": "rgb(238, 238, 238)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(238, 238, 238)",
+            "fits": true,
+            "contrast": 18.1
+          },
+          {
+            "selector": ".c",
+            "index": 2,
+            "backgroundColor": "rgb(238, 238, 238)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(238, 238, 238)",
+            "fits": true,
+            "contrast": 18.1
+          },
+          {
+            "selector": ".c",
+            "index": 3,
+            "backgroundColor": "rgb(238, 238, 238)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(238, 238, 238)",
+            "fits": true,
+            "contrast": 18.1
+          },
+          {
+            "selector": ".c .v",
+            "index": 0,
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "color": "rgb(187, 68, 0)",
+            "effectiveBg": "rgb(238, 238, 238)",
+            "fits": true,
+            "contrast": 4.59
+          },
+          {
+            "selector": ".c .v",
+            "index": 1,
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 85, 170)",
+            "effectiveBg": "rgb(238, 238, 238)",
+            "fits": true,
+            "contrast": 6.28
+          },
+          {
+            "selector": ".c .v",
+            "index": 2,
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 119, 102)",
+            "effectiveBg": "rgb(238, 238, 238)",
+            "fits": true,
+            "contrast": 4.73
+          },
+          {
+            "selector": ".c .v",
+            "index": 3,
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(238, 238, 238)",
+            "fits": true,
+            "contrast": 18.1
+          },
+          {
+            "selector": "#nt",
+            "index": 0,
+            "backgroundColor": "rgb(221, 255, 238)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(221, 255, 238)",
+            "fits": true,
+            "contrast": 19.61
+          },
+          {
+            "selector": "button",
+            "index": 0,
+            "backgroundColor": "rgb(239, 239, 239)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(239, 239, 239)",
+            "fits": true,
+            "contrast": 18.26
+          },
+          {
+            "selector": "button",
+            "index": 1,
+            "backgroundColor": "rgb(239, 239, 239)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(239, 239, 239)",
+            "fits": true,
+            "contrast": 18.26
+          },
+          {
+            "selector": "button",
+            "index": 2,
+            "backgroundColor": "rgb(239, 239, 239)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(239, 239, 239)",
+            "fits": true,
+            "contrast": 18.26
+          },
+          {
+            "selector": "button",
+            "index": 3,
+            "backgroundColor": "rgb(239, 239, 239)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(239, 239, 239)",
+            "fits": true,
+            "contrast": 18.26
+          },
+          {
+            "selector": "button",
+            "index": 4,
+            "backgroundColor": "rgb(239, 239, 239)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(239, 239, 239)",
+            "fits": true,
+            "contrast": 18.26
+          }
+        ],
+        "shapes": {
+          "s": {
+            "bbox": [
+              2.5361459255218506,
+              2.564000129699707
+            ],
+            "rect": [
+              300,
+              300
+            ],
+            "visible": true
+          },
+          "a": {
+            "bbox": [
+              0.13500002026557922,
+              0.2338268756866455
+            ],
+            "rect": [
+              14.46429443359375,
+              25.052886962890625
+            ],
+            "visible": true
+          },
+          "g": {
+            "bbox": [
+              0.5,
+              0.866025447845459
+            ],
+            "rect": [
+              53.57142639160156,
+              92.78843688964844
+            ],
+            "visible": true
+          },
+          "hx": {
+            "bbox": [
+              0.5,
+              0
+            ],
+            "rect": [
+              53.57142639160156,
+              0
+            ],
+            "visible": true
+          },
+          "hy": {
+            "bbox": [
+              0,
+              0.8660253882408142
+            ],
+            "rect": [
+              0,
+              92.78843688964844
+            ],
+            "visible": true
+          },
+          "pg": {
+            "bbox": [
+              1.0750000476837158,
+              0.15000000596046448
+            ],
+            "rect": [
+              71.50755310058594,
+              107.78327941894531
+            ],
+            "visible": true
+          }
+        }
+      },
+      "trig": {
+        "html": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "color": "rgb(255, 255, 255)"
+        },
+        "body": {
+          "backgroundColor": "rgb(17, 17, 17)",
+          "backgroundImage": "none",
+          "color": "rgb(238, 238, 238)"
+        },
+        "scheme": "dark",
+        "innerWidth": 336,
+        "innerHeight": 360,
+        "scrollWidth": 336,
+        "scrollHeight": 360,
+        "items": [
+          {
+            "selector": "body",
+            "index": 0,
+            "backgroundColor": "rgb(17, 17, 17)",
+            "backgroundImage": "none",
+            "color": "rgb(238, 238, 238)",
+            "effectiveBg": "rgb(17, 17, 17)",
+            "fits": true
+          },
+          {
+            "selector": "#send",
+            "index": 0,
+            "backgroundColor": "rgb(85, 170, 255)",
+            "backgroundImage": "none",
+            "color": "rgb(17, 17, 17)",
+            "effectiveBg": "rgb(85, 170, 255)",
+            "fits": true
+          }
+        ],
+        "shapes": {
+          "p": {
+            "bbox": [
+              16,
+              16
+            ],
+            "rect": [
+              11.714279174804688,
+              11.714279174804688
+            ],
+            "visible": true
+          },
+          "ra": {
+            "bbox": [
+              90,
+              3
+            ],
+            "rect": [
+              65.89285278320312,
+              2.1964263916015625
+            ],
+            "visible": true
+          },
+          "si": {
+            "bbox": [
+              4,
+              4
+            ],
+            "rect": [
+              2.9285736083984375,
+              2.9285736083984375
+            ],
+            "visible": true
+          },
+          "co": {
+            "bbox": [
+              90,
+              4
+            ],
+            "rect": [
+              65.89285278320312,
+              2.9285736083984375
+            ],
+            "visible": true
+          },
+          "ta": {
+            "bbox": [
+              4,
+              4
+            ],
+            "rect": [
+              2.9285736083984375,
+              2.9285736083984375
+            ],
+            "visible": true
+          }
+        },
+        "contrast": 16.28
+      }
+    },
+    "360-light": {
+      "consoleErrors": [],
+      "pageErrors": [],
+      "externalRequests": [],
+      "host": {
+        "bg": "rgb(255, 255, 255)",
+        "meta": false,
+        "night": false
+      },
+      "activePlugins": 300,
+      "samples": {
+        "white-no-bg": {
+          "html": {
+            "backgroundColor": "rgb(17, 17, 17)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)"
+          },
+          "body": {
+            "backgroundColor": "rgb(17, 17, 17)",
+            "backgroundImage": "none",
+            "color": "rgb(255, 255, 255)"
+          },
+          "scheme": "normal",
+          "contrast": 18.88
+        },
+        "both-colored": {
+          "html": {
+            "backgroundColor": "rgb(9, 63, 74)",
+            "backgroundImage": "none",
+            "color": "rgb(255, 255, 255)"
+          },
+          "body": {
+            "backgroundColor": "rgb(9, 63, 74)",
+            "backgroundImage": "none",
+            "color": "rgb(255, 255, 255)"
+          },
+          "scheme": "normal"
+        },
+        "body-colored": {
+          "html": {
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)"
+          },
+          "body": {
+            "backgroundColor": "rgb(9, 63, 74)",
+            "backgroundImage": "none",
+            "color": "rgb(255, 255, 255)"
+          },
+          "scheme": "normal"
+        },
+        "html-colored": {
+          "html": {
+            "backgroundColor": "rgb(9, 63, 74)",
+            "backgroundImage": "none",
+            "color": "rgb(255, 255, 255)"
+          },
+          "body": {
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "color": "rgb(255, 255, 255)"
+          },
+          "scheme": "normal"
+        },
+        "body-gradient": {
+          "html": {
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)"
+          },
+          "body": {
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "linear-gradient(rgb(9, 63, 74), rgb(4, 22, 41))",
+            "color": "rgb(255, 255, 255)"
+          },
+          "scheme": "normal"
+        },
+        "html-gradient": {
+          "html": {
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "linear-gradient(rgb(9, 63, 74), rgb(4, 22, 41))",
+            "color": "rgb(255, 255, 255)"
+          },
+          "body": {
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "color": "rgb(255, 255, 255)"
+          },
+          "scheme": "normal"
+        },
+        "body-translucent": {
+          "html": {
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)"
+          },
+          "body": {
+            "backgroundColor": "rgba(9, 63, 74, 0.03)",
+            "backgroundImage": "none",
+            "color": "rgb(255, 255, 255)"
+          },
+          "scheme": "normal"
+        },
+        "body-modern-color": {
+          "html": {
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)"
+          },
+          "body": {
+            "backgroundColor": "oklch(0.4 0.1 200)",
+            "backgroundImage": "none",
+            "color": "rgb(255, 255, 255)"
+          },
+          "scheme": "normal"
+        },
+        "body-modern-transparent": {
+          "html": {
+            "backgroundColor": "rgb(17, 17, 17)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)"
+          },
+          "body": {
+            "backgroundColor": "rgb(17, 17, 17)",
+            "backgroundImage": "none",
+            "color": "rgb(255, 255, 255)"
+          },
+          "scheme": "normal"
+        }
+      },
+      "q1": {
+        "html": {
+          "backgroundColor": "rgb(255, 255, 255)",
+          "backgroundImage": "none",
+          "color": "rgb(0, 0, 0)"
+        },
+        "body": {
+          "backgroundColor": "rgb(255, 255, 255)",
+          "backgroundImage": "none",
+          "color": "rgb(0, 0, 0)"
+        },
+        "scheme": "normal",
+        "innerWidth": 336,
+        "innerHeight": 520,
+        "scrollWidth": 336,
+        "scrollHeight": 520,
+        "items": [
+          {
+            "selector": "body",
+            "index": 0,
+            "backgroundColor": "rgb(255, 255, 255)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(255, 255, 255)",
+            "fits": true,
+            "contrast": 21
+          },
+          {
+            "selector": "h3",
+            "index": 0,
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(255, 255, 255)",
+            "fits": true,
+            "contrast": 21
+          },
+          {
+            "selector": ".c",
+            "index": 0,
+            "backgroundColor": "rgb(238, 238, 238)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(238, 238, 238)",
+            "fits": true,
+            "contrast": 18.1
+          },
+          {
+            "selector": ".c",
+            "index": 1,
+            "backgroundColor": "rgb(238, 238, 238)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(238, 238, 238)",
+            "fits": true,
+            "contrast": 18.1
+          },
+          {
+            "selector": ".c",
+            "index": 2,
+            "backgroundColor": "rgb(238, 238, 238)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(238, 238, 238)",
+            "fits": true,
+            "contrast": 18.1
+          },
+          {
+            "selector": ".c",
+            "index": 3,
+            "backgroundColor": "rgb(238, 238, 238)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(238, 238, 238)",
+            "fits": true,
+            "contrast": 18.1
+          },
+          {
+            "selector": ".c .v",
+            "index": 0,
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "color": "rgb(187, 68, 0)",
+            "effectiveBg": "rgb(238, 238, 238)",
+            "fits": true,
+            "contrast": 4.59
+          },
+          {
+            "selector": ".c .v",
+            "index": 1,
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 85, 170)",
+            "effectiveBg": "rgb(238, 238, 238)",
+            "fits": true,
+            "contrast": 6.28
+          },
+          {
+            "selector": ".c .v",
+            "index": 2,
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 119, 102)",
+            "effectiveBg": "rgb(238, 238, 238)",
+            "fits": true,
+            "contrast": 4.73
+          },
+          {
+            "selector": ".c .v",
+            "index": 3,
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(238, 238, 238)",
+            "fits": true,
+            "contrast": 18.1
+          },
+          {
+            "selector": "#nt",
+            "index": 0,
+            "backgroundColor": "rgb(221, 255, 238)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(221, 255, 238)",
+            "fits": true,
+            "contrast": 19.61
+          },
+          {
+            "selector": "button",
+            "index": 0,
+            "backgroundColor": "rgb(239, 239, 239)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(239, 239, 239)",
+            "fits": true,
+            "contrast": 18.26
+          },
+          {
+            "selector": "button",
+            "index": 1,
+            "backgroundColor": "rgb(239, 239, 239)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(239, 239, 239)",
+            "fits": true,
+            "contrast": 18.26
+          },
+          {
+            "selector": "button",
+            "index": 2,
+            "backgroundColor": "rgb(239, 239, 239)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(239, 239, 239)",
+            "fits": true,
+            "contrast": 18.26
+          },
+          {
+            "selector": "button",
+            "index": 3,
+            "backgroundColor": "rgb(239, 239, 239)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(239, 239, 239)",
+            "fits": true,
+            "contrast": 18.26
+          },
+          {
+            "selector": "button",
+            "index": 4,
+            "backgroundColor": "rgb(239, 239, 239)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(239, 239, 239)",
+            "fits": true,
+            "contrast": 18.26
+          }
+        ],
+        "shapes": {
+          "s": {
+            "bbox": [
+              2.5361459255218506,
+              2.564000129699707
+            ],
+            "rect": [
+              300,
+              300
+            ],
+            "visible": true
+          },
+          "a": {
+            "bbox": [
+              0.13500002026557922,
+              0.2338268756866455
+            ],
+            "rect": [
+              14.46429443359375,
+              25.052886962890625
+            ],
+            "visible": true
+          },
+          "g": {
+            "bbox": [
+              0.5,
+              0.866025447845459
+            ],
+            "rect": [
+              53.57142639160156,
+              92.78843688964844
+            ],
+            "visible": true
+          },
+          "hx": {
+            "bbox": [
+              0.5,
+              0
+            ],
+            "rect": [
+              53.57142639160156,
+              0
+            ],
+            "visible": true
+          },
+          "hy": {
+            "bbox": [
+              0,
+              0.8660253882408142
+            ],
+            "rect": [
+              0,
+              92.78843688964844
+            ],
+            "visible": true
+          },
+          "pg": {
+            "bbox": [
+              1.0750000476837158,
+              0.15000000596046448
+            ],
+            "rect": [
+              71.50755310058594,
+              107.78327941894531
+            ],
+            "visible": true
+          }
+        }
+      },
+      "trig": {
+        "html": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "color": "rgb(0, 0, 0)"
+        },
+        "body": {
+          "backgroundColor": "rgb(255, 255, 255)",
+          "backgroundImage": "none",
+          "color": "rgb(17, 17, 17)"
+        },
+        "scheme": "light",
+        "innerWidth": 336,
+        "innerHeight": 360,
+        "scrollWidth": 336,
+        "scrollHeight": 360,
+        "items": [
+          {
+            "selector": "body",
+            "index": 0,
+            "backgroundColor": "rgb(255, 255, 255)",
+            "backgroundImage": "none",
+            "color": "rgb(17, 17, 17)",
+            "effectiveBg": "rgb(255, 255, 255)",
+            "fits": true
+          },
+          {
+            "selector": "#send",
+            "index": 0,
+            "backgroundColor": "rgb(0, 102, 204)",
+            "backgroundImage": "none",
+            "color": "rgb(255, 255, 255)",
+            "effectiveBg": "rgb(0, 102, 204)",
+            "fits": true
+          }
+        ],
+        "shapes": {
+          "p": {
+            "bbox": [
+              16,
+              16
+            ],
+            "rect": [
+              11.714279174804688,
+              11.714279174804688
+            ],
+            "visible": true
+          },
+          "ra": {
+            "bbox": [
+              90,
+              3
+            ],
+            "rect": [
+              65.89285278320312,
+              2.1964263916015625
+            ],
+            "visible": true
+          },
+          "si": {
+            "bbox": [
+              4,
+              4
+            ],
+            "rect": [
+              2.9285736083984375,
+              2.9285736083984375
+            ],
+            "visible": true
+          },
+          "co": {
+            "bbox": [
+              90,
+              4
+            ],
+            "rect": [
+              65.89285278320312,
+              2.9285736083984375
+            ],
+            "visible": true
+          },
+          "ta": {
+            "bbox": [
+              4,
+              4
+            ],
+            "rect": [
+              2.9285736083984375,
+              2.9285736083984375
+            ],
+            "visible": true
+          }
+        },
+        "contrast": 18.88
+      }
+    },
+    "720-dark": {
+      "consoleErrors": [],
+      "pageErrors": [],
+      "externalRequests": [],
+      "host": {
+        "bg": "rgb(11, 18, 32)",
+        "meta": false,
+        "night": false
+      },
+      "activePlugins": 300,
+      "q1": {
+        "html": {
+          "backgroundColor": "rgb(255, 255, 255)",
+          "backgroundImage": "none",
+          "color": "rgb(0, 0, 0)"
+        },
+        "body": {
+          "backgroundColor": "rgb(255, 255, 255)",
+          "backgroundImage": "none",
+          "color": "rgb(0, 0, 0)"
+        },
+        "scheme": "normal",
+        "innerWidth": 696,
+        "innerHeight": 520,
+        "scrollWidth": 696,
+        "scrollHeight": 520,
+        "items": [
+          {
+            "selector": "body",
+            "index": 0,
+            "backgroundColor": "rgb(255, 255, 255)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(255, 255, 255)",
+            "fits": true,
+            "contrast": 21
+          },
+          {
+            "selector": "h3",
+            "index": 0,
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(255, 255, 255)",
+            "fits": true,
+            "contrast": 21
+          },
+          {
+            "selector": ".c",
+            "index": 0,
+            "backgroundColor": "rgb(238, 238, 238)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(238, 238, 238)",
+            "fits": true,
+            "contrast": 18.1
+          },
+          {
+            "selector": ".c",
+            "index": 1,
+            "backgroundColor": "rgb(238, 238, 238)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(238, 238, 238)",
+            "fits": true,
+            "contrast": 18.1
+          },
+          {
+            "selector": ".c",
+            "index": 2,
+            "backgroundColor": "rgb(238, 238, 238)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(238, 238, 238)",
+            "fits": true,
+            "contrast": 18.1
+          },
+          {
+            "selector": ".c",
+            "index": 3,
+            "backgroundColor": "rgb(238, 238, 238)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(238, 238, 238)",
+            "fits": true,
+            "contrast": 18.1
+          },
+          {
+            "selector": ".c .v",
+            "index": 0,
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "color": "rgb(187, 68, 0)",
+            "effectiveBg": "rgb(238, 238, 238)",
+            "fits": true,
+            "contrast": 4.59
+          },
+          {
+            "selector": ".c .v",
+            "index": 1,
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 85, 170)",
+            "effectiveBg": "rgb(238, 238, 238)",
+            "fits": true,
+            "contrast": 6.28
+          },
+          {
+            "selector": ".c .v",
+            "index": 2,
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 119, 102)",
+            "effectiveBg": "rgb(238, 238, 238)",
+            "fits": true,
+            "contrast": 4.73
+          },
+          {
+            "selector": ".c .v",
+            "index": 3,
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(238, 238, 238)",
+            "fits": true,
+            "contrast": 18.1
+          },
+          {
+            "selector": "#nt",
+            "index": 0,
+            "backgroundColor": "rgb(221, 255, 238)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(221, 255, 238)",
+            "fits": true,
+            "contrast": 19.61
+          },
+          {
+            "selector": "button",
+            "index": 0,
+            "backgroundColor": "rgb(239, 239, 239)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(239, 239, 239)",
+            "fits": true,
+            "contrast": 18.26
+          },
+          {
+            "selector": "button",
+            "index": 1,
+            "backgroundColor": "rgb(239, 239, 239)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(239, 239, 239)",
+            "fits": true,
+            "contrast": 18.26
+          },
+          {
+            "selector": "button",
+            "index": 2,
+            "backgroundColor": "rgb(239, 239, 239)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(239, 239, 239)",
+            "fits": true,
+            "contrast": 18.26
+          },
+          {
+            "selector": "button",
+            "index": 3,
+            "backgroundColor": "rgb(239, 239, 239)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(239, 239, 239)",
+            "fits": true,
+            "contrast": 18.26
+          },
+          {
+            "selector": "button",
+            "index": 4,
+            "backgroundColor": "rgb(239, 239, 239)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(239, 239, 239)",
+            "fits": true,
+            "contrast": 18.26
+          }
+        ],
+        "shapes": {
+          "s": {
+            "bbox": [
+              2.5361459255218506,
+              2.564000129699707
+            ],
+            "rect": [
+              300,
+              300
+            ],
+            "visible": true
+          },
+          "a": {
+            "bbox": [
+              0.13500002026557922,
+              0.2338268756866455
+            ],
+            "rect": [
+              14.46429443359375,
+              25.052886962890625
+            ],
+            "visible": true
+          },
+          "g": {
+            "bbox": [
+              0.5,
+              0.866025447845459
+            ],
+            "rect": [
+              53.5714111328125,
+              92.78843688964844
+            ],
+            "visible": true
+          },
+          "hx": {
+            "bbox": [
+              0.5,
+              0
+            ],
+            "rect": [
+              53.5714111328125,
+              0
+            ],
+            "visible": true
+          },
+          "hy": {
+            "bbox": [
+              0,
+              0.8660253882408142
+            ],
+            "rect": [
+              0,
+              92.78843688964844
+            ],
+            "visible": true
+          },
+          "pg": {
+            "bbox": [
+              1.0750000476837158,
+              0.15000000596046448
+            ],
+            "rect": [
+              71.50753784179688,
+              107.78327941894531
+            ],
+            "visible": true
+          }
+        }
+      },
+      "trig": {
+        "html": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "color": "rgb(255, 255, 255)"
+        },
+        "body": {
+          "backgroundColor": "rgb(17, 17, 17)",
+          "backgroundImage": "none",
+          "color": "rgb(238, 238, 238)"
+        },
+        "scheme": "dark",
+        "innerWidth": 696,
+        "innerHeight": 360,
+        "scrollWidth": 696,
+        "scrollHeight": 360,
+        "items": [
+          {
+            "selector": "body",
+            "index": 0,
+            "backgroundColor": "rgb(17, 17, 17)",
+            "backgroundImage": "none",
+            "color": "rgb(238, 238, 238)",
+            "effectiveBg": "rgb(17, 17, 17)",
+            "fits": true
+          },
+          {
+            "selector": "#send",
+            "index": 0,
+            "backgroundColor": "rgb(85, 170, 255)",
+            "backgroundImage": "none",
+            "color": "rgb(17, 17, 17)",
+            "effectiveBg": "rgb(85, 170, 255)",
+            "fits": true
+          }
+        ],
+        "shapes": {
+          "p": {
+            "bbox": [
+              16,
+              16
+            ],
+            "rect": [
+              11.71429443359375,
+              11.714279174804688
+            ],
+            "visible": true
+          },
+          "ra": {
+            "bbox": [
+              90,
+              3
+            ],
+            "rect": [
+              65.89285278320312,
+              2.1964263916015625
+            ],
+            "visible": true
+          },
+          "si": {
+            "bbox": [
+              4,
+              4
+            ],
+            "rect": [
+              2.928558349609375,
+              2.9285736083984375
+            ],
+            "visible": true
+          },
+          "co": {
+            "bbox": [
+              90,
+              4
+            ],
+            "rect": [
+              65.89285278320312,
+              2.9285736083984375
+            ],
+            "visible": true
+          },
+          "ta": {
+            "bbox": [
+              4,
+              4
+            ],
+            "rect": [
+              2.928558349609375,
+              2.9285736083984375
+            ],
+            "visible": true
+          }
+        },
+        "contrast": 16.28
+      }
+    },
+    "720-light": {
+      "consoleErrors": [],
+      "pageErrors": [],
+      "externalRequests": [],
+      "host": {
+        "bg": "rgb(255, 255, 255)",
+        "meta": false,
+        "night": false
+      },
+      "activePlugins": 300,
+      "q1": {
+        "html": {
+          "backgroundColor": "rgb(255, 255, 255)",
+          "backgroundImage": "none",
+          "color": "rgb(0, 0, 0)"
+        },
+        "body": {
+          "backgroundColor": "rgb(255, 255, 255)",
+          "backgroundImage": "none",
+          "color": "rgb(0, 0, 0)"
+        },
+        "scheme": "normal",
+        "innerWidth": 696,
+        "innerHeight": 520,
+        "scrollWidth": 696,
+        "scrollHeight": 520,
+        "items": [
+          {
+            "selector": "body",
+            "index": 0,
+            "backgroundColor": "rgb(255, 255, 255)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(255, 255, 255)",
+            "fits": true,
+            "contrast": 21
+          },
+          {
+            "selector": "h3",
+            "index": 0,
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(255, 255, 255)",
+            "fits": true,
+            "contrast": 21
+          },
+          {
+            "selector": ".c",
+            "index": 0,
+            "backgroundColor": "rgb(238, 238, 238)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(238, 238, 238)",
+            "fits": true,
+            "contrast": 18.1
+          },
+          {
+            "selector": ".c",
+            "index": 1,
+            "backgroundColor": "rgb(238, 238, 238)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(238, 238, 238)",
+            "fits": true,
+            "contrast": 18.1
+          },
+          {
+            "selector": ".c",
+            "index": 2,
+            "backgroundColor": "rgb(238, 238, 238)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(238, 238, 238)",
+            "fits": true,
+            "contrast": 18.1
+          },
+          {
+            "selector": ".c",
+            "index": 3,
+            "backgroundColor": "rgb(238, 238, 238)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(238, 238, 238)",
+            "fits": true,
+            "contrast": 18.1
+          },
+          {
+            "selector": ".c .v",
+            "index": 0,
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "color": "rgb(187, 68, 0)",
+            "effectiveBg": "rgb(238, 238, 238)",
+            "fits": true,
+            "contrast": 4.59
+          },
+          {
+            "selector": ".c .v",
+            "index": 1,
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 85, 170)",
+            "effectiveBg": "rgb(238, 238, 238)",
+            "fits": true,
+            "contrast": 6.28
+          },
+          {
+            "selector": ".c .v",
+            "index": 2,
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 119, 102)",
+            "effectiveBg": "rgb(238, 238, 238)",
+            "fits": true,
+            "contrast": 4.73
+          },
+          {
+            "selector": ".c .v",
+            "index": 3,
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(238, 238, 238)",
+            "fits": true,
+            "contrast": 18.1
+          },
+          {
+            "selector": "#nt",
+            "index": 0,
+            "backgroundColor": "rgb(221, 255, 238)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(221, 255, 238)",
+            "fits": true,
+            "contrast": 19.61
+          },
+          {
+            "selector": "button",
+            "index": 0,
+            "backgroundColor": "rgb(239, 239, 239)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(239, 239, 239)",
+            "fits": true,
+            "contrast": 18.26
+          },
+          {
+            "selector": "button",
+            "index": 1,
+            "backgroundColor": "rgb(239, 239, 239)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(239, 239, 239)",
+            "fits": true,
+            "contrast": 18.26
+          },
+          {
+            "selector": "button",
+            "index": 2,
+            "backgroundColor": "rgb(239, 239, 239)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(239, 239, 239)",
+            "fits": true,
+            "contrast": 18.26
+          },
+          {
+            "selector": "button",
+            "index": 3,
+            "backgroundColor": "rgb(239, 239, 239)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(239, 239, 239)",
+            "fits": true,
+            "contrast": 18.26
+          },
+          {
+            "selector": "button",
+            "index": 4,
+            "backgroundColor": "rgb(239, 239, 239)",
+            "backgroundImage": "none",
+            "color": "rgb(0, 0, 0)",
+            "effectiveBg": "rgb(239, 239, 239)",
+            "fits": true,
+            "contrast": 18.26
+          }
+        ],
+        "shapes": {
+          "s": {
+            "bbox": [
+              2.5361459255218506,
+              2.564000129699707
+            ],
+            "rect": [
+              300,
+              300
+            ],
+            "visible": true
+          },
+          "a": {
+            "bbox": [
+              0.13500002026557922,
+              0.2338268756866455
+            ],
+            "rect": [
+              14.46429443359375,
+              25.052886962890625
+            ],
+            "visible": true
+          },
+          "g": {
+            "bbox": [
+              0.5,
+              0.866025447845459
+            ],
+            "rect": [
+              53.5714111328125,
+              92.78843688964844
+            ],
+            "visible": true
+          },
+          "hx": {
+            "bbox": [
+              0.5,
+              0
+            ],
+            "rect": [
+              53.5714111328125,
+              0
+            ],
+            "visible": true
+          },
+          "hy": {
+            "bbox": [
+              0,
+              0.8660253882408142
+            ],
+            "rect": [
+              0,
+              92.78843688964844
+            ],
+            "visible": true
+          },
+          "pg": {
+            "bbox": [
+              1.0750000476837158,
+              0.15000000596046448
+            ],
+            "rect": [
+              71.50753784179688,
+              107.78327941894531
+            ],
+            "visible": true
+          }
+        }
+      },
+      "trig": {
+        "html": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "color": "rgb(0, 0, 0)"
+        },
+        "body": {
+          "backgroundColor": "rgb(255, 255, 255)",
+          "backgroundImage": "none",
+          "color": "rgb(17, 17, 17)"
+        },
+        "scheme": "light",
+        "innerWidth": 696,
+        "innerHeight": 360,
+        "scrollWidth": 696,
+        "scrollHeight": 360,
+        "items": [
+          {
+            "selector": "body",
+            "index": 0,
+            "backgroundColor": "rgb(255, 255, 255)",
+            "backgroundImage": "none",
+            "color": "rgb(17, 17, 17)",
+            "effectiveBg": "rgb(255, 255, 255)",
+            "fits": true
+          },
+          {
+            "selector": "#send",
+            "index": 0,
+            "backgroundColor": "rgb(0, 102, 204)",
+            "backgroundImage": "none",
+            "color": "rgb(255, 255, 255)",
+            "effectiveBg": "rgb(0, 102, 204)",
+            "fits": true
+          }
+        ],
+        "shapes": {
+          "p": {
+            "bbox": [
+              16,
+              16
+            ],
+            "rect": [
+              11.71429443359375,
+              11.714279174804688
+            ],
+            "visible": true
+          },
+          "ra": {
+            "bbox": [
+              90,
+              3
+            ],
+            "rect": [
+              65.89285278320312,
+              2.1964263916015625
+            ],
+            "visible": true
+          },
+          "si": {
+            "bbox": [
+              4,
+              4
+            ],
+            "rect": [
+              2.928558349609375,
+              2.9285736083984375
+            ],
+            "visible": true
+          },
+          "co": {
+            "bbox": [
+              90,
+              4
+            ],
+            "rect": [
+              65.89285278320312,
+              2.9285736083984375
+            ],
+            "visible": true
+          },
+          "ta": {
+            "bbox": [
+              4,
+              4
+            ],
+            "rect": [
+              2.928558349609375,
+              2.9285736083984375
+            ],
+            "visible": true
+          }
+        },
+        "contrast": 18.88
+      }
+    }
+  },
+  "browserVersion": "160.0.8195.19",
+  "ok": true
+}
