@@ -91,7 +91,7 @@
   - 真实 `/internal/commit` rev2→3（仅 dataModelOps `/cpu`=8）→ 真实 SSE `updateDataModel` → 客户端 `CPU 8` 更新、baseDataModel.cpu=8、本地草稿 name 保持。
   - 真实 `GET /v1/ui` 验证根级 `botMessageId:"1000"`、revision=3、dataModels.cpu=8、含 analysis 块；同一 submissionId/相同 body 再次 POST 真实返回 `duplicate:true` 且 dry-run wake 仍 1 次。
   - 全程无 `[A2UI:…]` 机器文本发到聊天（scope.sent=0），无 m2-error 诊断；未发送任何真实 Telegram 消息/未唤醒模型/未联网。
-- 未执行真实浏览器 Chromium M2 回放、真实 Telegram 发送/编辑、真实 Pots `/call`/`/wake` 与真实模型推理（等授权/测试 Bot 链路）；`readonly-server`/m2-bot 样例由 adapter 仓库自带测试覆盖。
+- 真实 Chromium 回放 + 独立 adapter dry-run 后续已通过四组完整链路，见 [Chromium E2E 实测](plugin-intelligentui-m2-e2e.md)。仍未执行真实 Telegram 发送/编辑、真实 Pots `/call`/`/wake` 与真实模型推理；`readonly-server`/m2-bot 样例由 adapter 仓库自带测试覆盖。
 
 ## 5. 遗留与未做
 

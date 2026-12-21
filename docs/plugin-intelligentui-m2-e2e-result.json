@@ -1,0 +1,4335 @@
+{
+  "at": "2026-12-21T00:21:19.581Z",
+  "testRevision": "214c27481e5f6e7fd5e9bfe3bca30683fac593d2",
+  "adapterSourceSha256": "b1d8510f68aad993370b105be86d3a04269db5539867bb492705afb38d5f056d",
+  "chain": "TwebPluginHost → createSolidMessageText → PluginMessageMount → a2ui → envelopeView",
+  "identity": {
+    "accountId": "100000001",
+    "botId": "9089737807",
+    "conversationId": "tg:9089737807:0",
+    "localMid": 9001,
+    "expectedBotMessageId": "1000"
+  },
+  "boundary": "independent loopback adapter; SQLite and signing/internal secrets in fresh /tmp per run; dry-run ports; no Telegram/Pots",
+  "runs": {
+    "360-light": {
+      "stages": [
+        "published",
+        "layout / source / sandbox / local resize",
+        "A2UI silent submission",
+        "HTML confirm / cancel / silent submission / local copy",
+        "real SSE updateBlocks / dry-run edit / retained iframe and focus",
+        "stale/latest reopen / storage across page reload / missed-revision catch-up"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "externalRequests": [],
+      "loopbackRequests": 1837,
+      "actions": [
+        {
+          "phase": "rev1",
+          "body": {
+            "accountId": "100000001",
+            "botId": "9089737807",
+            "conversationId": "tg:9089737807:0",
+            "messageId": "1000",
+            "uiId": "ui_m2_chromium",
+            "blockId": "config",
+            "surfaceId": "m2-configurator",
+            "revision": 1,
+            "submissionId": "sub_6859eb5d-bd3a-4832-a286-9162dadbf7e2",
+            "event": "apply_config",
+            "values": {
+              "cpu": 4,
+              "name": "草稿名",
+              "status": "rev1-ready"
+            },
+            "snapshot": {
+              "cpu": 4,
+              "name": "草稿名",
+              "status": "rev1-ready"
+            }
+          },
+          "method": "POST",
+          "path": "/v1/actions",
+          "validBearer": true,
+          "content-type": "application/json",
+          "accept": "application/json",
+          "status": 200,
+          "responseType": "application/json; charset=utf-8",
+          "ack": {
+            "ok": true,
+            "submissionId": "sub_6859eb5d-bd3a-4832-a286-9162dadbf7e2",
+            "uiId": "ui_m2_chromium",
+            "blockId": "config",
+            "revision": 1,
+            "status": "accepted",
+            "delivery": "model",
+            "duplicate": false,
+            "summary": "已收到「apply_config」，正在依据当前选择处理。"
+          },
+          "domSummary": "已收到「apply_config」，正在依据当前选择处理。",
+          "elapsedMs": 120.1,
+          "wake": {
+            "id": "iui:sub_6859eb5d-bd3a-4832-a286-9162dadbf7e2",
+            "count": 1
+          }
+        },
+        {
+          "phase": "rev1",
+          "body": {
+            "accountId": "100000001",
+            "botId": "9089737807",
+            "conversationId": "tg:9089737807:0",
+            "messageId": "1000",
+            "uiId": "ui_m2_chromium",
+            "blockId": "wave",
+            "surfaceId": "",
+            "revision": 1,
+            "submissionId": "sub_9eb1e2ac-110c-495b-814e-781de584f456",
+            "event": "submit",
+            "values": {
+              "angle": 45,
+              "shape": "wave"
+            },
+            "snapshot": {
+              "cpu": 4,
+              "name": "草稿名",
+              "status": "rev1-ready"
+            }
+          },
+          "method": "POST",
+          "path": "/v1/actions",
+          "validBearer": true,
+          "content-type": "application/json",
+          "accept": "application/json",
+          "status": 200,
+          "responseType": "application/json; charset=utf-8",
+          "ack": {
+            "ok": true,
+            "submissionId": "sub_9eb1e2ac-110c-495b-814e-781de584f456",
+            "uiId": "ui_m2_chromium",
+            "blockId": "wave",
+            "revision": 1,
+            "status": "accepted",
+            "delivery": "model",
+            "duplicate": false,
+            "summary": "已收到「submit」，正在依据当前选择处理。"
+          },
+          "domSummary": "已收到「submit」，正在依据当前选择处理。",
+          "elapsedMs": 96.3,
+          "wake": {
+            "id": "iui:sub_9eb1e2ac-110c-495b-814e-781de584f456",
+            "count": 1
+          }
+        },
+        {
+          "phase": "reopen-stale",
+          "body": {
+            "accountId": "100000001",
+            "botId": "9089737807",
+            "conversationId": "tg:9089737807:0",
+            "messageId": "1000",
+            "uiId": "ui_m2_chromium",
+            "blockId": "config",
+            "surfaceId": "m2-configurator",
+            "revision": 2,
+            "submissionId": "sub_40f102fb-4c83-4eb7-bd8d-419e9fb9743e",
+            "event": "apply_config",
+            "values": {
+              "cpu": 6,
+              "name": "重开草稿",
+              "status": "rev2-updated"
+            },
+            "snapshot": {
+              "cpu": 6,
+              "name": "重开草稿",
+              "status": "rev2-updated"
+            }
+          },
+          "method": "POST",
+          "path": "/v1/actions",
+          "validBearer": true,
+          "content-type": "application/json",
+          "accept": "application/json",
+          "status": 200,
+          "responseType": "application/json; charset=utf-8",
+          "ack": {
+            "ok": true,
+            "submissionId": "sub_40f102fb-4c83-4eb7-bd8d-419e9fb9743e",
+            "uiId": "ui_m2_chromium",
+            "blockId": "config",
+            "revision": 2,
+            "status": "accepted",
+            "delivery": "model",
+            "duplicate": false,
+            "summary": "已收到「apply_config」，正在依据当前选择处理。"
+          },
+          "domSummary": "已收到「apply_config」，正在依据当前选择处理。",
+          "elapsedMs": 88.7,
+          "wake": {
+            "id": "iui:sub_40f102fb-4c83-4eb7-bd8d-419e9fb9743e",
+            "count": 1
+          }
+        }
+      ],
+      "snapshots": [
+        {
+          "phase": "rev1",
+          "method": "GET",
+          "path": "/v1/ui/ui_m2_chromium",
+          "validBearer": true,
+          "accept": "application/json",
+          "status": 200,
+          "responseType": "application/json; charset=utf-8",
+          "snapshot": {
+            "hasRootBotMessageId": true,
+            "botMessageId": "1000",
+            "revision": 1,
+            "models": {
+              "config": {
+                "cpu": 2,
+                "name": "初始配置",
+                "status": "rev1-ready"
+              }
+            },
+            "blocks": [
+              "intro",
+              "config",
+              "wave",
+              "defaults",
+              "tail"
+            ]
+          }
+        },
+        {
+          "phase": "reopen-stale",
+          "method": "GET",
+          "path": "/v1/ui/ui_m2_chromium",
+          "validBearer": true,
+          "accept": "application/json",
+          "status": 200,
+          "responseType": "application/json; charset=utf-8",
+          "snapshot": {
+            "hasRootBotMessageId": true,
+            "botMessageId": "1000",
+            "revision": 2,
+            "models": {
+              "config": {
+                "cpu": 6,
+                "name": "初始配置",
+                "status": "rev2-updated"
+              }
+            },
+            "blocks": [
+              "intro",
+              "config",
+              "wave",
+              "defaults",
+              "tail",
+              "note"
+            ]
+          }
+        },
+        {
+          "phase": "reopen-latest",
+          "method": "GET",
+          "path": "/v1/ui/ui_m2_chromium",
+          "validBearer": true,
+          "accept": "application/json",
+          "status": 200,
+          "responseType": "application/json; charset=utf-8",
+          "snapshot": {
+            "hasRootBotMessageId": true,
+            "botMessageId": "1000",
+            "revision": 2,
+            "models": {
+              "config": {
+                "cpu": 6,
+                "name": "初始配置",
+                "status": "rev2-updated"
+              }
+            },
+            "blocks": [
+              "intro",
+              "config",
+              "wave",
+              "defaults",
+              "tail",
+              "note"
+            ]
+          }
+        },
+        {
+          "phase": "reopen-after-rev3",
+          "method": "GET",
+          "path": "/v1/ui/ui_m2_chromium",
+          "validBearer": true,
+          "accept": "application/json",
+          "status": 200,
+          "responseType": "application/json; charset=utf-8",
+          "snapshot": {
+            "hasRootBotMessageId": true,
+            "botMessageId": "1000",
+            "revision": 3,
+            "models": {
+              "config": {
+                "cpu": 7,
+                "name": "初始配置",
+                "status": "rev3-caught-up"
+              }
+            },
+            "blocks": [
+              "intro",
+              "config",
+              "wave",
+              "defaults",
+              "tail",
+              "note"
+            ]
+          }
+        }
+      ],
+      "sse": [
+        {
+          "phase": "rev1",
+          "since": "1",
+          "method": "GET",
+          "path": "/v1/ui/ui_m2_chromium/events",
+          "validBearer": true,
+          "accept": "text/event-stream",
+          "last-event-id": "1",
+          "status": 200,
+          "responseType": "text/event-stream; charset=utf-8"
+        },
+        {
+          "phase": "reopen-stale",
+          "since": "2",
+          "method": "GET",
+          "path": "/v1/ui/ui_m2_chromium/events",
+          "validBearer": true,
+          "accept": "text/event-stream",
+          "last-event-id": "2",
+          "status": 200,
+          "responseType": "text/event-stream; charset=utf-8"
+        },
+        {
+          "phase": "reopen-latest",
+          "since": "2",
+          "method": "GET",
+          "path": "/v1/ui/ui_m2_chromium/events",
+          "validBearer": true,
+          "accept": "text/event-stream",
+          "last-event-id": "2",
+          "status": 200,
+          "responseType": "text/event-stream; charset=utf-8"
+        },
+        {
+          "phase": "reopen-after-rev3",
+          "since": "3",
+          "method": "GET",
+          "path": "/v1/ui/ui_m2_chromium/events",
+          "validBearer": true,
+          "accept": "text/event-stream",
+          "last-event-id": "3",
+          "status": 200,
+          "responseType": "text/event-stream; charset=utf-8"
+        }
+      ],
+      "sources": [
+        {
+          "phase": "rev1",
+          "method": "GET",
+          "path": "/v1/blocks/ba570e1834b5529386cd22b3e99233d68b8024e131282ecdfcb9c239f063d02f",
+          "validBearer": true,
+          "accept": "*/*",
+          "status": 200,
+          "responseType": "application/json",
+          "validation": {
+            "sameOrigin": true,
+            "mime": "application/json",
+            "bytes": 911,
+            "sha256": "ba570e1834b5529386cd22b3e99233d68b8024e131282ecdfcb9c239f063d02f"
+          }
+        },
+        {
+          "phase": "rev1",
+          "method": "GET",
+          "path": "/v1/blocks/d52d96196d64b03e50ca0bf4172b8bc6c439f60e58b27bb88978d38ab89ed25c",
+          "validBearer": true,
+          "accept": "*/*",
+          "status": 200,
+          "responseType": "text/html; charset=utf-8",
+          "validation": {
+            "sameOrigin": true,
+            "mime": "text/html; charset=utf-8",
+            "bytes": 1395,
+            "sha256": "d52d96196d64b03e50ca0bf4172b8bc6c439f60e58b27bb88978d38ab89ed25c"
+          }
+        },
+        {
+          "phase": "rev1",
+          "method": "GET",
+          "path": "/v1/blocks/53fcfcc23f10a8c71f72a211f214f8be09c1b56df49e96382338b9f36dd1c6a8",
+          "validBearer": true,
+          "accept": "*/*",
+          "status": 200,
+          "responseType": "text/html; charset=utf-8",
+          "validation": {
+            "sameOrigin": true,
+            "mime": "text/html; charset=utf-8",
+            "bytes": 186,
+            "sha256": "53fcfcc23f10a8c71f72a211f214f8be09c1b56df49e96382338b9f36dd1c6a8"
+          }
+        },
+        {
+          "phase": "reopen-latest",
+          "method": "GET",
+          "path": "/v1/blocks/ba570e1834b5529386cd22b3e99233d68b8024e131282ecdfcb9c239f063d02f",
+          "validBearer": true,
+          "accept": "*/*",
+          "status": 200,
+          "responseType": "application/json",
+          "validation": {
+            "sameOrigin": true,
+            "mime": "application/json",
+            "bytes": 911,
+            "sha256": "ba570e1834b5529386cd22b3e99233d68b8024e131282ecdfcb9c239f063d02f"
+          }
+        },
+        {
+          "phase": "reopen-latest",
+          "method": "GET",
+          "path": "/v1/blocks/d52d96196d64b03e50ca0bf4172b8bc6c439f60e58b27bb88978d38ab89ed25c",
+          "validBearer": true,
+          "accept": "*/*",
+          "status": 200,
+          "responseType": "text/html; charset=utf-8",
+          "validation": {
+            "sameOrigin": true,
+            "mime": "text/html; charset=utf-8",
+            "bytes": 1395,
+            "sha256": "d52d96196d64b03e50ca0bf4172b8bc6c439f60e58b27bb88978d38ab89ed25c"
+          }
+        },
+        {
+          "phase": "reopen-latest",
+          "method": "GET",
+          "path": "/v1/blocks/53fcfcc23f10a8c71f72a211f214f8be09c1b56df49e96382338b9f36dd1c6a8",
+          "validBearer": true,
+          "accept": "*/*",
+          "status": 200,
+          "responseType": "text/html; charset=utf-8",
+          "validation": {
+            "sameOrigin": true,
+            "mime": "text/html; charset=utf-8",
+            "bytes": 186,
+            "sha256": "53fcfcc23f10a8c71f72a211f214f8be09c1b56df49e96382338b9f36dd1c6a8"
+          }
+        }
+      ],
+      "adapterOrigin": "http://127.0.0.1:43781",
+      "publish": {
+        "ok": true,
+        "requestId": "pub:chromium",
+        "uiId": "ui_m2_chromium",
+        "accountId": "100000001",
+        "conversationId": "tg:9089737807:0",
+        "messageId": "1000",
+        "chatId": "100000001",
+        "revision": 1,
+        "telegram": "telegram:#100000001/1000",
+        "envelopeUtf16Units": 1369,
+        "envelopeUtf8Bytes": 1533
+      },
+      "host": {
+        "bg": "rgb(255, 255, 255)",
+        "meta": false,
+        "night": false,
+        "browserDark": false
+      },
+      "activePlugins": 300,
+      "order": [
+        [
+          "intro",
+          "markdown"
+        ],
+        [
+          "config",
+          "a2ui"
+        ],
+        [
+          "wave",
+          "html"
+        ],
+        [
+          "defaults",
+          "html"
+        ],
+        [
+          "tail",
+          "markdown"
+        ]
+      ],
+      "frames": {
+        "wave": {
+          "sandbox": "allow-scripts",
+          "csp": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; media-src data: blob:; form-action 'none'; frame-src 'none'; base-uri 'none'",
+          "origin": "null"
+        },
+        "defaults": {
+          "sandbox": "allow-scripts",
+          "csp": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; media-src data: blob:; form-action 'none'; frame-src 'none'; base-uri 'none'",
+          "origin": "null"
+        }
+      },
+      "hostLayout": {
+        "innerWidth": 360,
+        "innerHeight": 1200,
+        "scrollWidth": 360,
+        "scrollHeight": 1200,
+        "scheme": "normal",
+        "bodyBackground": "rgb(255, 255, 255)",
+        "bodyColor": "rgb(0, 0, 0)",
+        "boxes": {
+          ".iui-block__markdown .tweb-md-heading": {
+            "rect": [
+              18,
+              22,
+              324,
+              25.3125
+            ],
+            "color": "rgb(23, 38, 60)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(243, 248, 255)",
+              "rgb(255, 255, 255)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 14.27
+          },
+          ".iui-block__markdown .tweb-md-paragraph": {
+            "rect": [
+              18,
+              49.3125,
+              324,
+              20.25
+            ],
+            "color": "rgb(23, 38, 60)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(243, 248, 255)",
+              "rgb(255, 255, 255)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 14.27
+          },
+          "[data-node-id=\"title\"]": {
+            "rect": [
+              18,
+              77.5625,
+              324,
+              21.75
+            ],
+            "color": "rgb(23, 38, 60)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(243, 248, 255)",
+              "rgb(255, 255, 255)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 14.27
+          },
+          "[data-node-id=\"status\"]": {
+            "rect": [
+              18,
+              106.3125,
+              324,
+              20.25
+            ],
+            "color": "rgb(23, 38, 60)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(243, 248, 255)",
+              "rgb(255, 255, 255)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 14.27
+          },
+          "[data-field=\"cpu\"]": {
+            "rect": [
+              18,
+              154.65625,
+              244,
+              36
+            ],
+            "color": "rgb(23, 38, 60)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(243, 248, 255)",
+              "rgb(255, 255, 255)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 14.27
+          },
+          "[data-field=\"name\"]": {
+            "rect": [
+              18,
+              218.75,
+              324,
+              38
+            ],
+            "color": "rgb(23, 38, 60)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(243, 248, 255)",
+              "rgb(255, 255, 255)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 14.27
+          },
+          "button[data-node-id=\"apply\"]": {
+            "rect": [
+              18,
+              263.75,
+              324,
+              34
+            ],
+            "color": "rgb(23, 38, 60)",
+            "backgrounds": [
+              "rgba(127, 127, 127, 0.16)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(243, 248, 255)",
+              "rgb(255, 255, 255)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 12
+          },
+          ".iui-number__btn": {
+            "rect": [
+              268,
+              155.65625,
+              34,
+              34
+            ],
+            "color": "rgb(23, 38, 60)",
+            "backgrounds": [
+              "rgba(127, 127, 127, 0.16)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(243, 248, 255)",
+              "rgb(255, 255, 255)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 12
+          }
+        },
+        "svg": {}
+      },
+      "wave": {
+        "innerWidth": 324,
+        "innerHeight": 360,
+        "scrollWidth": 324,
+        "scrollHeight": 360,
+        "scheme": "light",
+        "bodyBackground": "rgb(243, 248, 255)",
+        "bodyColor": "rgb(18, 33, 59)",
+        "boxes": {
+          "h2": {
+            "rect": [
+              12,
+              12,
+              300,
+              21.59375
+            ],
+            "color": "rgb(18, 33, 59)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgb(243, 248, 255)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 15.07
+          },
+          "#wave-text": {
+            "rect": [
+              12,
+              39.59375,
+              300,
+              18.890625
+            ],
+            "color": "rgb(18, 33, 59)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgb(243, 248, 255)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 15.07
+          },
+          "#submit": {
+            "rect": [
+              12,
+              167.484375,
+              75.265625,
+              30.890625
+            ],
+            "color": "rgb(21, 51, 86)",
+            "backgrounds": [
+              "rgb(214, 232, 252)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(243, 248, 255)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 10.25
+          },
+          "#copy": {
+            "rect": [
+              92.265625,
+              167.484375,
+              74,
+              30.890625
+            ],
+            "color": "rgb(21, 51, 86)",
+            "backgrounds": [
+              "rgb(214, 232, 252)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(243, 248, 255)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 10.25
+          },
+          "#grow": {
+            "rect": [
+              171.265625,
+              167.484375,
+              74,
+              30.890625
+            ],
+            "color": "rgb(21, 51, 86)",
+            "backgrounds": [
+              "rgb(214, 232, 252)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(243, 248, 255)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 10.25
+          }
+        },
+        "svg": {
+          "plot": {
+            "bbox": [
+              4,
+              24,
+              292,
+              48
+            ],
+            "rect": [
+              12,
+              64.484375,
+              300,
+              96
+            ],
+            "visible": true,
+            "fits": true
+          },
+          "curve": {
+            "bbox": [
+              4,
+              24,
+              292,
+              48
+            ],
+            "rect": [
+              16,
+              88.484375,
+              292,
+              48
+            ],
+            "visible": true,
+            "fits": true
+          },
+          "point": {
+            "bbox": [
+              70,
+              41,
+              14,
+              14
+            ],
+            "rect": [
+              82,
+              105.484375,
+              14,
+              14
+            ],
+            "visible": true,
+            "fits": true
+          }
+        }
+      },
+      "defaults": {
+        "innerWidth": 324,
+        "innerHeight": 360,
+        "scrollWidth": 324,
+        "scrollHeight": 360,
+        "scheme": "normal",
+        "bodyBackground": "rgb(255, 255, 255)",
+        "bodyColor": "rgb(0, 0, 0)",
+        "boxes": {
+          "#default-text": {
+            "rect": [
+              8,
+              16,
+              308,
+              21
+            ],
+            "color": "rgb(0, 0, 0)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgb(255, 255, 255)",
+              "rgb(255, 255, 255)"
+            ],
+            "fits": true,
+            "contrast": 21
+          },
+          "#default-button": {
+            "rect": [
+              8,
+              53,
+              69.3125,
+              24
+            ],
+            "color": "rgb(0, 0, 0)",
+            "backgrounds": [
+              "rgb(239, 239, 239)",
+              "rgb(255, 255, 255)",
+              "rgb(255, 255, 255)"
+            ],
+            "fits": true,
+            "contrast": 18.26
+          }
+        },
+        "svg": {}
+      },
+      "resize": {
+        "before": 360,
+        "after": 388,
+        "contentScroll": 388,
+        "posts": 0
+      },
+      "clipboard": {
+        "copied": "波形 45°",
+        "cancelDidNotPost": true,
+        "copyDidNotPost": true,
+        "postsAfterCopy": 2
+      },
+      "update": {
+        "commit": {
+          "ok": true,
+          "uiId": "ui_m2_chromium",
+          "revision": 2,
+          "telegram": "telegram:#100000001/1000",
+          "telegramEdit": "ok"
+        },
+        "edit": {
+          "method": "editMessageText",
+          "chatId": "100000001",
+          "messageId": 1000,
+          "envelopeRevision": 2,
+          "envelopeUtf16Units": 1466
+        },
+        "sse": {
+          "event": "updateBlocks",
+          "revision": 2,
+          "model": {
+            "cpu": 6,
+            "name": "初始配置",
+            "status": "rev2-updated"
+          },
+          "elapsedMs": 132.4
+        },
+        "dom": {
+          "revision": 2,
+          "intro": "M2 混排 · rev2服务端对原卡确认：CPU 已更新。",
+          "name": "未提交的原卡草稿",
+          "cpu": 6,
+          "status": "rev2-updated",
+          "activeName": true
+        },
+        "draftAfterTyping": "未提交的原卡草稿·可续写",
+        "reuse": {
+          "selectors": [
+            ".intelligent-ui-envelope",
+            "[data-block-kind][data-block-id=\"config\"] .a2ui-surface",
+            "[data-field=\"name\"]",
+            "[data-field=\"cpu\"]",
+            "iframe[data-block-id=\"wave\"]",
+            "iframe[data-block-id=\"defaults\"]"
+          ],
+          "same": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "frameLoads": 0,
+          "focusEvents": [],
+          "loading": 0
+        }
+      },
+      "storage": [
+        {
+          "key": "tweb:intelligent-ui:v1:100000001:9089737807:9089737807:9001:9089737807%3A9001:m2-configurator",
+          "state": {
+            "schema": 1,
+            "surfaceId": "m2-configurator",
+            "messageId": "9089737807:9001#config",
+            "draftModel": {
+              "cpu": 6,
+              "name": "重开草稿",
+              "status": "rev2-updated"
+            },
+            "dirtyPaths": [
+              "/name"
+            ],
+            "numericFields": [],
+            "submittedModel": {
+              "cpu": 4,
+              "name": "草稿名",
+              "status": "rev1-ready"
+            },
+            "lastSubmission": {
+              "submissionId": "sub_6859eb5d-bd3a-4832-a286-9162dadbf7e2",
+              "surfaceId": "m2-configurator",
+              "catalogId": "intelligent.ui.v1",
+              "messageId": "9089737807:9001#config",
+              "action": "apply_config",
+              "context": {
+                "cpu": 4,
+                "name": "草稿名",
+                "status": "rev1-ready"
+              },
+              "snapshot": {
+                "cpu": 4,
+                "name": "草稿名",
+                "status": "rev1-ready"
+              },
+              "version": 1,
+              "origin": "user",
+              "at": 1797812497320,
+              "dirtyPaths": [
+                "/cpu",
+                "/name"
+              ]
+            },
+            "updatedAt": 1797812498409
+          }
+        }
+      ],
+      "reopen": {
+        "oldEnvelopeToRev2": {
+          "revision": 2,
+          "intro": "M2 混排 · rev2服务端对原卡确认：CPU 已更新。",
+          "name": "重开草稿",
+          "cpu": 6,
+          "status": "rev2-updated",
+          "activeName": false
+        },
+        "newEnvelopeAfterReload": {
+          "revision": 2,
+          "intro": "M2 混排 · rev2服务端对原卡确认：CPU 已更新。",
+          "name": "跨页面草稿",
+          "cpu": 6,
+          "status": "rev2-updated",
+          "activeName": false
+        },
+        "oldEnvelopeToRev3": {
+          "revision": 3,
+          "intro": "M2 混排 · rev2服务端对原卡确认：CPU 已更新。",
+          "name": "跨页面草稿",
+          "cpu": 7,
+          "status": "rev3-caught-up",
+          "activeName": false
+        },
+        "rev3Commit": {
+          "ok": true,
+          "uiId": "ui_m2_chromium",
+          "revision": 3,
+          "telegram": "telegram:#100000001/1000",
+          "telegramEdit": "ok"
+        }
+      },
+      "diagnostics": [],
+      "dryRun": {
+        "telegram": [
+          {
+            "method": "sendMessage",
+            "chatId": "100000001",
+            "messageId": 1000,
+            "revision": 1
+          },
+          {
+            "method": "editMessageText",
+            "chatId": "100000001",
+            "messageId": 1000,
+            "revision": 2
+          },
+          {
+            "method": "editMessageText",
+            "chatId": "100000001",
+            "messageId": 1000,
+            "revision": 3
+          }
+        ],
+        "wakeIds": [
+          "iui:sub_6859eb5d-bd3a-4832-a286-9162dadbf7e2",
+          "iui:sub_9eb1e2ac-110c-495b-814e-781de584f456",
+          "iui:sub_40f102fb-4c83-4eb7-bd8d-419e9fb9743e"
+        ],
+        "scopeSendText": 0
+      },
+      "pass": true
+    },
+    "720-dark": {
+      "stages": [
+        "published",
+        "layout / source / sandbox / local resize",
+        "A2UI silent submission",
+        "HTML confirm / cancel / silent submission / local copy",
+        "real SSE updateBlocks / dry-run edit / retained iframe and focus",
+        "stale/latest reopen / storage across page reload / missed-revision catch-up"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "externalRequests": [],
+      "loopbackRequests": 1837,
+      "actions": [
+        {
+          "phase": "rev1",
+          "body": {
+            "accountId": "100000001",
+            "botId": "9089737807",
+            "conversationId": "tg:9089737807:0",
+            "messageId": "1000",
+            "uiId": "ui_m2_chromium",
+            "blockId": "config",
+            "surfaceId": "m2-configurator",
+            "revision": 1,
+            "submissionId": "sub_aefec23b-afc8-4467-97ea-8d31bb02c1b2",
+            "event": "apply_config",
+            "values": {
+              "cpu": 4,
+              "name": "草稿名",
+              "status": "rev1-ready"
+            },
+            "snapshot": {
+              "cpu": 4,
+              "name": "草稿名",
+              "status": "rev1-ready"
+            }
+          },
+          "method": "POST",
+          "path": "/v1/actions",
+          "validBearer": true,
+          "content-type": "application/json",
+          "accept": "application/json",
+          "status": 200,
+          "responseType": "application/json; charset=utf-8",
+          "ack": {
+            "ok": true,
+            "submissionId": "sub_aefec23b-afc8-4467-97ea-8d31bb02c1b2",
+            "uiId": "ui_m2_chromium",
+            "blockId": "config",
+            "revision": 1,
+            "status": "accepted",
+            "delivery": "model",
+            "duplicate": false,
+            "summary": "已收到「apply_config」，正在依据当前选择处理。"
+          },
+          "domSummary": "已收到「apply_config」，正在依据当前选择处理。",
+          "elapsedMs": 106.6,
+          "wake": {
+            "id": "iui:sub_aefec23b-afc8-4467-97ea-8d31bb02c1b2",
+            "count": 1
+          }
+        },
+        {
+          "phase": "rev1",
+          "body": {
+            "accountId": "100000001",
+            "botId": "9089737807",
+            "conversationId": "tg:9089737807:0",
+            "messageId": "1000",
+            "uiId": "ui_m2_chromium",
+            "blockId": "wave",
+            "surfaceId": "",
+            "revision": 1,
+            "submissionId": "sub_ed3f033c-d13a-437e-aa7e-815eb7d5cc27",
+            "event": "submit",
+            "values": {
+              "angle": 45,
+              "shape": "wave"
+            },
+            "snapshot": {
+              "cpu": 4,
+              "name": "草稿名",
+              "status": "rev1-ready"
+            }
+          },
+          "method": "POST",
+          "path": "/v1/actions",
+          "validBearer": true,
+          "content-type": "application/json",
+          "accept": "application/json",
+          "status": 200,
+          "responseType": "application/json; charset=utf-8",
+          "ack": {
+            "ok": true,
+            "submissionId": "sub_ed3f033c-d13a-437e-aa7e-815eb7d5cc27",
+            "uiId": "ui_m2_chromium",
+            "blockId": "wave",
+            "revision": 1,
+            "status": "accepted",
+            "delivery": "model",
+            "duplicate": false,
+            "summary": "已收到「submit」，正在依据当前选择处理。"
+          },
+          "domSummary": "已收到「submit」，正在依据当前选择处理。",
+          "elapsedMs": 65.8,
+          "wake": {
+            "id": "iui:sub_ed3f033c-d13a-437e-aa7e-815eb7d5cc27",
+            "count": 1
+          }
+        },
+        {
+          "phase": "reopen-stale",
+          "body": {
+            "accountId": "100000001",
+            "botId": "9089737807",
+            "conversationId": "tg:9089737807:0",
+            "messageId": "1000",
+            "uiId": "ui_m2_chromium",
+            "blockId": "config",
+            "surfaceId": "m2-configurator",
+            "revision": 2,
+            "submissionId": "sub_1eaf9700-9e3e-4eb9-adf6-d996f7d6f7e1",
+            "event": "apply_config",
+            "values": {
+              "cpu": 6,
+              "name": "重开草稿",
+              "status": "rev2-updated"
+            },
+            "snapshot": {
+              "cpu": 6,
+              "name": "重开草稿",
+              "status": "rev2-updated"
+            }
+          },
+          "method": "POST",
+          "path": "/v1/actions",
+          "validBearer": true,
+          "content-type": "application/json",
+          "accept": "application/json",
+          "status": 200,
+          "responseType": "application/json; charset=utf-8",
+          "ack": {
+            "ok": true,
+            "submissionId": "sub_1eaf9700-9e3e-4eb9-adf6-d996f7d6f7e1",
+            "uiId": "ui_m2_chromium",
+            "blockId": "config",
+            "revision": 2,
+            "status": "accepted",
+            "delivery": "model",
+            "duplicate": false,
+            "summary": "已收到「apply_config」，正在依据当前选择处理。"
+          },
+          "domSummary": "已收到「apply_config」，正在依据当前选择处理。",
+          "elapsedMs": 91.7,
+          "wake": {
+            "id": "iui:sub_1eaf9700-9e3e-4eb9-adf6-d996f7d6f7e1",
+            "count": 1
+          }
+        }
+      ],
+      "snapshots": [
+        {
+          "phase": "rev1",
+          "method": "GET",
+          "path": "/v1/ui/ui_m2_chromium",
+          "validBearer": true,
+          "accept": "application/json",
+          "status": 200,
+          "responseType": "application/json; charset=utf-8",
+          "snapshot": {
+            "hasRootBotMessageId": true,
+            "botMessageId": "1000",
+            "revision": 1,
+            "models": {
+              "config": {
+                "cpu": 2,
+                "name": "初始配置",
+                "status": "rev1-ready"
+              }
+            },
+            "blocks": [
+              "intro",
+              "config",
+              "wave",
+              "defaults",
+              "tail"
+            ]
+          }
+        },
+        {
+          "phase": "reopen-stale",
+          "method": "GET",
+          "path": "/v1/ui/ui_m2_chromium",
+          "validBearer": true,
+          "accept": "application/json",
+          "status": 200,
+          "responseType": "application/json; charset=utf-8",
+          "snapshot": {
+            "hasRootBotMessageId": true,
+            "botMessageId": "1000",
+            "revision": 2,
+            "models": {
+              "config": {
+                "cpu": 6,
+                "name": "初始配置",
+                "status": "rev2-updated"
+              }
+            },
+            "blocks": [
+              "intro",
+              "config",
+              "wave",
+              "defaults",
+              "tail",
+              "note"
+            ]
+          }
+        },
+        {
+          "phase": "reopen-latest",
+          "method": "GET",
+          "path": "/v1/ui/ui_m2_chromium",
+          "validBearer": true,
+          "accept": "application/json",
+          "status": 200,
+          "responseType": "application/json; charset=utf-8",
+          "snapshot": {
+            "hasRootBotMessageId": true,
+            "botMessageId": "1000",
+            "revision": 2,
+            "models": {
+              "config": {
+                "cpu": 6,
+                "name": "初始配置",
+                "status": "rev2-updated"
+              }
+            },
+            "blocks": [
+              "intro",
+              "config",
+              "wave",
+              "defaults",
+              "tail",
+              "note"
+            ]
+          }
+        },
+        {
+          "phase": "reopen-after-rev3",
+          "method": "GET",
+          "path": "/v1/ui/ui_m2_chromium",
+          "validBearer": true,
+          "accept": "application/json",
+          "status": 200,
+          "responseType": "application/json; charset=utf-8",
+          "snapshot": {
+            "hasRootBotMessageId": true,
+            "botMessageId": "1000",
+            "revision": 3,
+            "models": {
+              "config": {
+                "cpu": 7,
+                "name": "初始配置",
+                "status": "rev3-caught-up"
+              }
+            },
+            "blocks": [
+              "intro",
+              "config",
+              "wave",
+              "defaults",
+              "tail",
+              "note"
+            ]
+          }
+        }
+      ],
+      "sse": [
+        {
+          "phase": "rev1",
+          "since": "1",
+          "method": "GET",
+          "path": "/v1/ui/ui_m2_chromium/events",
+          "validBearer": true,
+          "accept": "text/event-stream",
+          "last-event-id": "1",
+          "status": 200,
+          "responseType": "text/event-stream; charset=utf-8"
+        },
+        {
+          "phase": "reopen-stale",
+          "since": "2",
+          "method": "GET",
+          "path": "/v1/ui/ui_m2_chromium/events",
+          "validBearer": true,
+          "accept": "text/event-stream",
+          "last-event-id": "2",
+          "status": 200,
+          "responseType": "text/event-stream; charset=utf-8"
+        },
+        {
+          "phase": "reopen-latest",
+          "since": "2",
+          "method": "GET",
+          "path": "/v1/ui/ui_m2_chromium/events",
+          "validBearer": true,
+          "accept": "text/event-stream",
+          "last-event-id": "2",
+          "status": 200,
+          "responseType": "text/event-stream; charset=utf-8"
+        },
+        {
+          "phase": "reopen-after-rev3",
+          "since": "3",
+          "method": "GET",
+          "path": "/v1/ui/ui_m2_chromium/events",
+          "validBearer": true,
+          "accept": "text/event-stream",
+          "last-event-id": "3",
+          "status": 200,
+          "responseType": "text/event-stream; charset=utf-8"
+        }
+      ],
+      "sources": [
+        {
+          "phase": "rev1",
+          "method": "GET",
+          "path": "/v1/blocks/ba570e1834b5529386cd22b3e99233d68b8024e131282ecdfcb9c239f063d02f",
+          "validBearer": true,
+          "accept": "*/*",
+          "status": 200,
+          "responseType": "application/json",
+          "validation": {
+            "sameOrigin": true,
+            "mime": "application/json",
+            "bytes": 911,
+            "sha256": "ba570e1834b5529386cd22b3e99233d68b8024e131282ecdfcb9c239f063d02f"
+          }
+        },
+        {
+          "phase": "rev1",
+          "method": "GET",
+          "path": "/v1/blocks/d52d96196d64b03e50ca0bf4172b8bc6c439f60e58b27bb88978d38ab89ed25c",
+          "validBearer": true,
+          "accept": "*/*",
+          "status": 200,
+          "responseType": "text/html; charset=utf-8",
+          "validation": {
+            "sameOrigin": true,
+            "mime": "text/html; charset=utf-8",
+            "bytes": 1395,
+            "sha256": "d52d96196d64b03e50ca0bf4172b8bc6c439f60e58b27bb88978d38ab89ed25c"
+          }
+        },
+        {
+          "phase": "rev1",
+          "method": "GET",
+          "path": "/v1/blocks/53fcfcc23f10a8c71f72a211f214f8be09c1b56df49e96382338b9f36dd1c6a8",
+          "validBearer": true,
+          "accept": "*/*",
+          "status": 200,
+          "responseType": "text/html; charset=utf-8",
+          "validation": {
+            "sameOrigin": true,
+            "mime": "text/html; charset=utf-8",
+            "bytes": 186,
+            "sha256": "53fcfcc23f10a8c71f72a211f214f8be09c1b56df49e96382338b9f36dd1c6a8"
+          }
+        },
+        {
+          "phase": "reopen-latest",
+          "method": "GET",
+          "path": "/v1/blocks/ba570e1834b5529386cd22b3e99233d68b8024e131282ecdfcb9c239f063d02f",
+          "validBearer": true,
+          "accept": "*/*",
+          "status": 200,
+          "responseType": "application/json",
+          "validation": {
+            "sameOrigin": true,
+            "mime": "application/json",
+            "bytes": 911,
+            "sha256": "ba570e1834b5529386cd22b3e99233d68b8024e131282ecdfcb9c239f063d02f"
+          }
+        },
+        {
+          "phase": "reopen-latest",
+          "method": "GET",
+          "path": "/v1/blocks/d52d96196d64b03e50ca0bf4172b8bc6c439f60e58b27bb88978d38ab89ed25c",
+          "validBearer": true,
+          "accept": "*/*",
+          "status": 200,
+          "responseType": "text/html; charset=utf-8",
+          "validation": {
+            "sameOrigin": true,
+            "mime": "text/html; charset=utf-8",
+            "bytes": 1395,
+            "sha256": "d52d96196d64b03e50ca0bf4172b8bc6c439f60e58b27bb88978d38ab89ed25c"
+          }
+        },
+        {
+          "phase": "reopen-latest",
+          "method": "GET",
+          "path": "/v1/blocks/53fcfcc23f10a8c71f72a211f214f8be09c1b56df49e96382338b9f36dd1c6a8",
+          "validBearer": true,
+          "accept": "*/*",
+          "status": 200,
+          "responseType": "text/html; charset=utf-8",
+          "validation": {
+            "sameOrigin": true,
+            "mime": "text/html; charset=utf-8",
+            "bytes": 186,
+            "sha256": "53fcfcc23f10a8c71f72a211f214f8be09c1b56df49e96382338b9f36dd1c6a8"
+          }
+        }
+      ],
+      "adapterOrigin": "http://127.0.0.1:41205",
+      "publish": {
+        "ok": true,
+        "requestId": "pub:chromium",
+        "uiId": "ui_m2_chromium",
+        "accountId": "100000001",
+        "conversationId": "tg:9089737807:0",
+        "messageId": "1000",
+        "chatId": "100000001",
+        "revision": 1,
+        "telegram": "telegram:#100000001/1000",
+        "envelopeUtf16Units": 1369,
+        "envelopeUtf8Bytes": 1533
+      },
+      "host": {
+        "bg": "rgb(11, 18, 32)",
+        "meta": false,
+        "night": false,
+        "browserDark": false
+      },
+      "activePlugins": 300,
+      "order": [
+        [
+          "intro",
+          "markdown"
+        ],
+        [
+          "config",
+          "a2ui"
+        ],
+        [
+          "wave",
+          "html"
+        ],
+        [
+          "defaults",
+          "html"
+        ],
+        [
+          "tail",
+          "markdown"
+        ]
+      ],
+      "frames": {
+        "wave": {
+          "sandbox": "allow-scripts",
+          "csp": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; media-src data: blob:; form-action 'none'; frame-src 'none'; base-uri 'none'",
+          "origin": "null"
+        },
+        "defaults": {
+          "sandbox": "allow-scripts",
+          "csp": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; media-src data: blob:; form-action 'none'; frame-src 'none'; base-uri 'none'",
+          "origin": "null"
+        }
+      },
+      "hostLayout": {
+        "innerWidth": 720,
+        "innerHeight": 1200,
+        "scrollWidth": 720,
+        "scrollHeight": 1200,
+        "scheme": "normal",
+        "bodyBackground": "rgb(11, 18, 32)",
+        "bodyColor": "rgb(0, 0, 0)",
+        "boxes": {
+          ".iui-block__markdown .tweb-md-heading": {
+            "rect": [
+              18,
+              22,
+              684,
+              25.3125
+            ],
+            "color": "rgb(231, 241, 251)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(20, 32, 51)",
+              "rgb(11, 18, 32)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 14.31
+          },
+          ".iui-block__markdown .tweb-md-paragraph": {
+            "rect": [
+              18,
+              49.3125,
+              684,
+              20.25
+            ],
+            "color": "rgb(231, 241, 251)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(20, 32, 51)",
+              "rgb(11, 18, 32)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 14.31
+          },
+          "[data-node-id=\"title\"]": {
+            "rect": [
+              18,
+              77.5625,
+              684,
+              21.75
+            ],
+            "color": "rgb(231, 241, 251)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(20, 32, 51)",
+              "rgb(11, 18, 32)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 14.31
+          },
+          "[data-node-id=\"status\"]": {
+            "rect": [
+              18,
+              106.3125,
+              684,
+              20.25
+            ],
+            "color": "rgb(231, 241, 251)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(20, 32, 51)",
+              "rgb(11, 18, 32)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 14.31
+          },
+          "[data-field=\"cpu\"]": {
+            "rect": [
+              18,
+              154.65625,
+              604,
+              36
+            ],
+            "color": "rgb(231, 241, 251)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(20, 32, 51)",
+              "rgb(11, 18, 32)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 14.31
+          },
+          "[data-field=\"name\"]": {
+            "rect": [
+              18,
+              218.75,
+              684,
+              38
+            ],
+            "color": "rgb(231, 241, 251)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(20, 32, 51)",
+              "rgb(11, 18, 32)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 14.31
+          },
+          "button[data-node-id=\"apply\"]": {
+            "rect": [
+              18,
+              263.75,
+              684,
+              34
+            ],
+            "color": "rgb(231, 241, 251)",
+            "backgrounds": [
+              "rgba(127, 127, 127, 0.16)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(20, 32, 51)",
+              "rgb(11, 18, 32)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 11.77
+          },
+          ".iui-number__btn": {
+            "rect": [
+              628,
+              155.65625,
+              34,
+              34
+            ],
+            "color": "rgb(231, 241, 251)",
+            "backgrounds": [
+              "rgba(127, 127, 127, 0.16)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(20, 32, 51)",
+              "rgb(11, 18, 32)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 11.77
+          }
+        },
+        "svg": {}
+      },
+      "wave": {
+        "innerWidth": 684,
+        "innerHeight": 360,
+        "scrollWidth": 684,
+        "scrollHeight": 360,
+        "scheme": "dark",
+        "bodyBackground": "rgb(16, 28, 44)",
+        "bodyColor": "rgb(231, 241, 251)",
+        "boxes": {
+          "h2": {
+            "rect": [
+              12,
+              12,
+              660,
+              21.59375
+            ],
+            "color": "rgb(231, 241, 251)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgb(16, 28, 44)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 15
+          },
+          "#wave-text": {
+            "rect": [
+              12,
+              39.59375,
+              660,
+              18.890625
+            ],
+            "color": "rgb(231, 241, 251)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgb(16, 28, 44)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 15
+          },
+          "#submit": {
+            "rect": [
+              12,
+              167.484375,
+              75.265625,
+              30.890625
+            ],
+            "color": "rgb(233, 245, 255)",
+            "backgrounds": [
+              "rgb(37, 68, 95)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(16, 28, 44)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 9.16
+          },
+          "#copy": {
+            "rect": [
+              92.265625,
+              167.484375,
+              74,
+              30.890625
+            ],
+            "color": "rgb(233, 245, 255)",
+            "backgrounds": [
+              "rgb(37, 68, 95)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(16, 28, 44)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 9.16
+          },
+          "#grow": {
+            "rect": [
+              171.265625,
+              167.484375,
+              74,
+              30.890625
+            ],
+            "color": "rgb(233, 245, 255)",
+            "backgrounds": [
+              "rgb(37, 68, 95)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(16, 28, 44)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 9.16
+          }
+        },
+        "svg": {
+          "plot": {
+            "bbox": [
+              4,
+              24,
+              292,
+              48
+            ],
+            "rect": [
+              12,
+              64.484375,
+              660,
+              96
+            ],
+            "visible": true,
+            "fits": true
+          },
+          "curve": {
+            "bbox": [
+              4,
+              24,
+              292,
+              48
+            ],
+            "rect": [
+              20.799999237060547,
+              88.484375,
+              642.4000244140625,
+              48
+            ],
+            "visible": true,
+            "fits": true
+          },
+          "point": {
+            "bbox": [
+              70,
+              41,
+              14,
+              14
+            ],
+            "rect": [
+              166,
+              105.484375,
+              30.800003051757812,
+              14
+            ],
+            "visible": true,
+            "fits": true
+          }
+        }
+      },
+      "defaults": {
+        "innerWidth": 684,
+        "innerHeight": 360,
+        "scrollWidth": 684,
+        "scrollHeight": 360,
+        "scheme": "normal",
+        "bodyBackground": "rgb(255, 255, 255)",
+        "bodyColor": "rgb(0, 0, 0)",
+        "boxes": {
+          "#default-text": {
+            "rect": [
+              8,
+              16,
+              668,
+              21
+            ],
+            "color": "rgb(0, 0, 0)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgb(255, 255, 255)",
+              "rgb(255, 255, 255)"
+            ],
+            "fits": true,
+            "contrast": 21
+          },
+          "#default-button": {
+            "rect": [
+              8,
+              53,
+              69.3125,
+              24
+            ],
+            "color": "rgb(0, 0, 0)",
+            "backgrounds": [
+              "rgb(239, 239, 239)",
+              "rgb(255, 255, 255)",
+              "rgb(255, 255, 255)"
+            ],
+            "fits": true,
+            "contrast": 18.26
+          }
+        },
+        "svg": {}
+      },
+      "resize": {
+        "before": 360,
+        "after": 388,
+        "contentScroll": 388,
+        "posts": 0
+      },
+      "clipboard": {
+        "copied": "波形 45°",
+        "cancelDidNotPost": true,
+        "copyDidNotPost": true,
+        "postsAfterCopy": 2
+      },
+      "update": {
+        "commit": {
+          "ok": true,
+          "uiId": "ui_m2_chromium",
+          "revision": 2,
+          "telegram": "telegram:#100000001/1000",
+          "telegramEdit": "ok"
+        },
+        "edit": {
+          "method": "editMessageText",
+          "chatId": "100000001",
+          "messageId": 1000,
+          "envelopeRevision": 2,
+          "envelopeUtf16Units": 1466
+        },
+        "sse": {
+          "event": "updateBlocks",
+          "revision": 2,
+          "model": {
+            "cpu": 6,
+            "name": "初始配置",
+            "status": "rev2-updated"
+          },
+          "elapsedMs": 69
+        },
+        "dom": {
+          "revision": 2,
+          "intro": "M2 混排 · rev2服务端对原卡确认：CPU 已更新。",
+          "name": "未提交的原卡草稿",
+          "cpu": 6,
+          "status": "rev2-updated",
+          "activeName": true
+        },
+        "draftAfterTyping": "未提交的原卡草稿·可续写",
+        "reuse": {
+          "selectors": [
+            ".intelligent-ui-envelope",
+            "[data-block-kind][data-block-id=\"config\"] .a2ui-surface",
+            "[data-field=\"name\"]",
+            "[data-field=\"cpu\"]",
+            "iframe[data-block-id=\"wave\"]",
+            "iframe[data-block-id=\"defaults\"]"
+          ],
+          "same": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "frameLoads": 0,
+          "focusEvents": [],
+          "loading": 0
+        }
+      },
+      "storage": [
+        {
+          "key": "tweb:intelligent-ui:v1:100000001:9089737807:9089737807:9001:9089737807%3A9001:m2-configurator",
+          "state": {
+            "schema": 1,
+            "surfaceId": "m2-configurator",
+            "messageId": "9089737807:9001#config",
+            "draftModel": {
+              "cpu": 6,
+              "name": "重开草稿",
+              "status": "rev2-updated"
+            },
+            "dirtyPaths": [
+              "/name"
+            ],
+            "numericFields": [],
+            "submittedModel": {
+              "cpu": 4,
+              "name": "草稿名",
+              "status": "rev1-ready"
+            },
+            "lastSubmission": {
+              "submissionId": "sub_aefec23b-afc8-4467-97ea-8d31bb02c1b2",
+              "surfaceId": "m2-configurator",
+              "catalogId": "intelligent.ui.v1",
+              "messageId": "9089737807:9001#config",
+              "action": "apply_config",
+              "context": {
+                "cpu": 4,
+                "name": "草稿名",
+                "status": "rev1-ready"
+              },
+              "snapshot": {
+                "cpu": 4,
+                "name": "草稿名",
+                "status": "rev1-ready"
+              },
+              "version": 1,
+              "origin": "user",
+              "at": 1797812515367,
+              "dirtyPaths": [
+                "/cpu",
+                "/name"
+              ]
+            },
+            "updatedAt": 1797812516268
+          }
+        }
+      ],
+      "reopen": {
+        "oldEnvelopeToRev2": {
+          "revision": 2,
+          "intro": "M2 混排 · rev2服务端对原卡确认：CPU 已更新。",
+          "name": "重开草稿",
+          "cpu": 6,
+          "status": "rev2-updated",
+          "activeName": false
+        },
+        "newEnvelopeAfterReload": {
+          "revision": 2,
+          "intro": "M2 混排 · rev2服务端对原卡确认：CPU 已更新。",
+          "name": "跨页面草稿",
+          "cpu": 6,
+          "status": "rev2-updated",
+          "activeName": false
+        },
+        "oldEnvelopeToRev3": {
+          "revision": 3,
+          "intro": "M2 混排 · rev2服务端对原卡确认：CPU 已更新。",
+          "name": "跨页面草稿",
+          "cpu": 7,
+          "status": "rev3-caught-up",
+          "activeName": false
+        },
+        "rev3Commit": {
+          "ok": true,
+          "uiId": "ui_m2_chromium",
+          "revision": 3,
+          "telegram": "telegram:#100000001/1000",
+          "telegramEdit": "ok"
+        }
+      },
+      "diagnostics": [],
+      "dryRun": {
+        "telegram": [
+          {
+            "method": "sendMessage",
+            "chatId": "100000001",
+            "messageId": 1000,
+            "revision": 1
+          },
+          {
+            "method": "editMessageText",
+            "chatId": "100000001",
+            "messageId": 1000,
+            "revision": 2
+          },
+          {
+            "method": "editMessageText",
+            "chatId": "100000001",
+            "messageId": 1000,
+            "revision": 3
+          }
+        ],
+        "wakeIds": [
+          "iui:sub_aefec23b-afc8-4467-97ea-8d31bb02c1b2",
+          "iui:sub_ed3f033c-d13a-437e-aa7e-815eb7d5cc27",
+          "iui:sub_1eaf9700-9e3e-4eb9-adf6-d996f7d6f7e1"
+        ],
+        "scopeSendText": 0
+      },
+      "pass": true
+    },
+    "360-dark": {
+      "stages": [
+        "published",
+        "layout / source / sandbox / local resize",
+        "A2UI silent submission",
+        "HTML confirm / cancel / silent submission / local copy",
+        "real SSE updateBlocks / dry-run edit / retained iframe and focus",
+        "stale/latest reopen / storage across page reload / missed-revision catch-up"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "externalRequests": [],
+      "loopbackRequests": 1837,
+      "actions": [
+        {
+          "phase": "rev1",
+          "body": {
+            "accountId": "100000001",
+            "botId": "9089737807",
+            "conversationId": "tg:9089737807:0",
+            "messageId": "1000",
+            "uiId": "ui_m2_chromium",
+            "blockId": "config",
+            "surfaceId": "m2-configurator",
+            "revision": 1,
+            "submissionId": "sub_52bd8f64-bb15-499f-bbf0-af0f74166b35",
+            "event": "apply_config",
+            "values": {
+              "cpu": 4,
+              "name": "草稿名",
+              "status": "rev1-ready"
+            },
+            "snapshot": {
+              "cpu": 4,
+              "name": "草稿名",
+              "status": "rev1-ready"
+            }
+          },
+          "method": "POST",
+          "path": "/v1/actions",
+          "validBearer": true,
+          "content-type": "application/json",
+          "accept": "application/json",
+          "status": 200,
+          "responseType": "application/json; charset=utf-8",
+          "ack": {
+            "ok": true,
+            "submissionId": "sub_52bd8f64-bb15-499f-bbf0-af0f74166b35",
+            "uiId": "ui_m2_chromium",
+            "blockId": "config",
+            "revision": 1,
+            "status": "accepted",
+            "delivery": "model",
+            "duplicate": false,
+            "summary": "已收到「apply_config」，正在依据当前选择处理。"
+          },
+          "domSummary": "已收到「apply_config」，正在依据当前选择处理。",
+          "elapsedMs": 99.2,
+          "wake": {
+            "id": "iui:sub_52bd8f64-bb15-499f-bbf0-af0f74166b35",
+            "count": 1
+          }
+        },
+        {
+          "phase": "rev1",
+          "body": {
+            "accountId": "100000001",
+            "botId": "9089737807",
+            "conversationId": "tg:9089737807:0",
+            "messageId": "1000",
+            "uiId": "ui_m2_chromium",
+            "blockId": "wave",
+            "surfaceId": "",
+            "revision": 1,
+            "submissionId": "sub_d80b5391-6bda-4c22-a76f-530d30dc2cbd",
+            "event": "submit",
+            "values": {
+              "angle": 45,
+              "shape": "wave"
+            },
+            "snapshot": {
+              "cpu": 4,
+              "name": "草稿名",
+              "status": "rev1-ready"
+            }
+          },
+          "method": "POST",
+          "path": "/v1/actions",
+          "validBearer": true,
+          "content-type": "application/json",
+          "accept": "application/json",
+          "status": 200,
+          "responseType": "application/json; charset=utf-8",
+          "ack": {
+            "ok": true,
+            "submissionId": "sub_d80b5391-6bda-4c22-a76f-530d30dc2cbd",
+            "uiId": "ui_m2_chromium",
+            "blockId": "wave",
+            "revision": 1,
+            "status": "accepted",
+            "delivery": "model",
+            "duplicate": false,
+            "summary": "已收到「submit」，正在依据当前选择处理。"
+          },
+          "domSummary": "已收到「submit」，正在依据当前选择处理。",
+          "elapsedMs": 105.3,
+          "wake": {
+            "id": "iui:sub_d80b5391-6bda-4c22-a76f-530d30dc2cbd",
+            "count": 1
+          }
+        },
+        {
+          "phase": "reopen-stale",
+          "body": {
+            "accountId": "100000001",
+            "botId": "9089737807",
+            "conversationId": "tg:9089737807:0",
+            "messageId": "1000",
+            "uiId": "ui_m2_chromium",
+            "blockId": "config",
+            "surfaceId": "m2-configurator",
+            "revision": 2,
+            "submissionId": "sub_8bf7ec34-3806-431c-b1b8-dfdb63beaa4f",
+            "event": "apply_config",
+            "values": {
+              "cpu": 6,
+              "name": "重开草稿",
+              "status": "rev2-updated"
+            },
+            "snapshot": {
+              "cpu": 6,
+              "name": "重开草稿",
+              "status": "rev2-updated"
+            }
+          },
+          "method": "POST",
+          "path": "/v1/actions",
+          "validBearer": true,
+          "content-type": "application/json",
+          "accept": "application/json",
+          "status": 200,
+          "responseType": "application/json; charset=utf-8",
+          "ack": {
+            "ok": true,
+            "submissionId": "sub_8bf7ec34-3806-431c-b1b8-dfdb63beaa4f",
+            "uiId": "ui_m2_chromium",
+            "blockId": "config",
+            "revision": 2,
+            "status": "accepted",
+            "delivery": "model",
+            "duplicate": false,
+            "summary": "已收到「apply_config」，正在依据当前选择处理。"
+          },
+          "domSummary": "已收到「apply_config」，正在依据当前选择处理。",
+          "elapsedMs": 94.8,
+          "wake": {
+            "id": "iui:sub_8bf7ec34-3806-431c-b1b8-dfdb63beaa4f",
+            "count": 1
+          }
+        }
+      ],
+      "snapshots": [
+        {
+          "phase": "rev1",
+          "method": "GET",
+          "path": "/v1/ui/ui_m2_chromium",
+          "validBearer": true,
+          "accept": "application/json",
+          "status": 200,
+          "responseType": "application/json; charset=utf-8",
+          "snapshot": {
+            "hasRootBotMessageId": true,
+            "botMessageId": "1000",
+            "revision": 1,
+            "models": {
+              "config": {
+                "cpu": 2,
+                "name": "初始配置",
+                "status": "rev1-ready"
+              }
+            },
+            "blocks": [
+              "intro",
+              "config",
+              "wave",
+              "defaults",
+              "tail"
+            ]
+          }
+        },
+        {
+          "phase": "reopen-stale",
+          "method": "GET",
+          "path": "/v1/ui/ui_m2_chromium",
+          "validBearer": true,
+          "accept": "application/json",
+          "status": 200,
+          "responseType": "application/json; charset=utf-8",
+          "snapshot": {
+            "hasRootBotMessageId": true,
+            "botMessageId": "1000",
+            "revision": 2,
+            "models": {
+              "config": {
+                "cpu": 6,
+                "name": "初始配置",
+                "status": "rev2-updated"
+              }
+            },
+            "blocks": [
+              "intro",
+              "config",
+              "wave",
+              "defaults",
+              "tail",
+              "note"
+            ]
+          }
+        },
+        {
+          "phase": "reopen-latest",
+          "method": "GET",
+          "path": "/v1/ui/ui_m2_chromium",
+          "validBearer": true,
+          "accept": "application/json",
+          "status": 200,
+          "responseType": "application/json; charset=utf-8",
+          "snapshot": {
+            "hasRootBotMessageId": true,
+            "botMessageId": "1000",
+            "revision": 2,
+            "models": {
+              "config": {
+                "cpu": 6,
+                "name": "初始配置",
+                "status": "rev2-updated"
+              }
+            },
+            "blocks": [
+              "intro",
+              "config",
+              "wave",
+              "defaults",
+              "tail",
+              "note"
+            ]
+          }
+        },
+        {
+          "phase": "reopen-after-rev3",
+          "method": "GET",
+          "path": "/v1/ui/ui_m2_chromium",
+          "validBearer": true,
+          "accept": "application/json",
+          "status": 200,
+          "responseType": "application/json; charset=utf-8",
+          "snapshot": {
+            "hasRootBotMessageId": true,
+            "botMessageId": "1000",
+            "revision": 3,
+            "models": {
+              "config": {
+                "cpu": 7,
+                "name": "初始配置",
+                "status": "rev3-caught-up"
+              }
+            },
+            "blocks": [
+              "intro",
+              "config",
+              "wave",
+              "defaults",
+              "tail",
+              "note"
+            ]
+          }
+        }
+      ],
+      "sse": [
+        {
+          "phase": "rev1",
+          "since": "1",
+          "method": "GET",
+          "path": "/v1/ui/ui_m2_chromium/events",
+          "validBearer": true,
+          "accept": "text/event-stream",
+          "last-event-id": "1",
+          "status": 200,
+          "responseType": "text/event-stream; charset=utf-8"
+        },
+        {
+          "phase": "reopen-stale",
+          "since": "2",
+          "method": "GET",
+          "path": "/v1/ui/ui_m2_chromium/events",
+          "validBearer": true,
+          "accept": "text/event-stream",
+          "last-event-id": "2",
+          "status": 200,
+          "responseType": "text/event-stream; charset=utf-8"
+        },
+        {
+          "phase": "reopen-latest",
+          "since": "2",
+          "method": "GET",
+          "path": "/v1/ui/ui_m2_chromium/events",
+          "validBearer": true,
+          "accept": "text/event-stream",
+          "last-event-id": "2",
+          "status": 200,
+          "responseType": "text/event-stream; charset=utf-8"
+        },
+        {
+          "phase": "reopen-after-rev3",
+          "since": "3",
+          "method": "GET",
+          "path": "/v1/ui/ui_m2_chromium/events",
+          "validBearer": true,
+          "accept": "text/event-stream",
+          "last-event-id": "3",
+          "status": 200,
+          "responseType": "text/event-stream; charset=utf-8"
+        }
+      ],
+      "sources": [
+        {
+          "phase": "rev1",
+          "method": "GET",
+          "path": "/v1/blocks/ba570e1834b5529386cd22b3e99233d68b8024e131282ecdfcb9c239f063d02f",
+          "validBearer": true,
+          "accept": "*/*",
+          "status": 200,
+          "responseType": "application/json",
+          "validation": {
+            "sameOrigin": true,
+            "mime": "application/json",
+            "bytes": 911,
+            "sha256": "ba570e1834b5529386cd22b3e99233d68b8024e131282ecdfcb9c239f063d02f"
+          }
+        },
+        {
+          "phase": "rev1",
+          "method": "GET",
+          "path": "/v1/blocks/d52d96196d64b03e50ca0bf4172b8bc6c439f60e58b27bb88978d38ab89ed25c",
+          "validBearer": true,
+          "accept": "*/*",
+          "status": 200,
+          "responseType": "text/html; charset=utf-8",
+          "validation": {
+            "sameOrigin": true,
+            "mime": "text/html; charset=utf-8",
+            "bytes": 1395,
+            "sha256": "d52d96196d64b03e50ca0bf4172b8bc6c439f60e58b27bb88978d38ab89ed25c"
+          }
+        },
+        {
+          "phase": "rev1",
+          "method": "GET",
+          "path": "/v1/blocks/53fcfcc23f10a8c71f72a211f214f8be09c1b56df49e96382338b9f36dd1c6a8",
+          "validBearer": true,
+          "accept": "*/*",
+          "status": 200,
+          "responseType": "text/html; charset=utf-8",
+          "validation": {
+            "sameOrigin": true,
+            "mime": "text/html; charset=utf-8",
+            "bytes": 186,
+            "sha256": "53fcfcc23f10a8c71f72a211f214f8be09c1b56df49e96382338b9f36dd1c6a8"
+          }
+        },
+        {
+          "phase": "reopen-latest",
+          "method": "GET",
+          "path": "/v1/blocks/ba570e1834b5529386cd22b3e99233d68b8024e131282ecdfcb9c239f063d02f",
+          "validBearer": true,
+          "accept": "*/*",
+          "status": 200,
+          "responseType": "application/json",
+          "validation": {
+            "sameOrigin": true,
+            "mime": "application/json",
+            "bytes": 911,
+            "sha256": "ba570e1834b5529386cd22b3e99233d68b8024e131282ecdfcb9c239f063d02f"
+          }
+        },
+        {
+          "phase": "reopen-latest",
+          "method": "GET",
+          "path": "/v1/blocks/d52d96196d64b03e50ca0bf4172b8bc6c439f60e58b27bb88978d38ab89ed25c",
+          "validBearer": true,
+          "accept": "*/*",
+          "status": 200,
+          "responseType": "text/html; charset=utf-8",
+          "validation": {
+            "sameOrigin": true,
+            "mime": "text/html; charset=utf-8",
+            "bytes": 1395,
+            "sha256": "d52d96196d64b03e50ca0bf4172b8bc6c439f60e58b27bb88978d38ab89ed25c"
+          }
+        },
+        {
+          "phase": "reopen-latest",
+          "method": "GET",
+          "path": "/v1/blocks/53fcfcc23f10a8c71f72a211f214f8be09c1b56df49e96382338b9f36dd1c6a8",
+          "validBearer": true,
+          "accept": "*/*",
+          "status": 200,
+          "responseType": "text/html; charset=utf-8",
+          "validation": {
+            "sameOrigin": true,
+            "mime": "text/html; charset=utf-8",
+            "bytes": 186,
+            "sha256": "53fcfcc23f10a8c71f72a211f214f8be09c1b56df49e96382338b9f36dd1c6a8"
+          }
+        }
+      ],
+      "adapterOrigin": "http://127.0.0.1:44065",
+      "publish": {
+        "ok": true,
+        "requestId": "pub:chromium",
+        "uiId": "ui_m2_chromium",
+        "accountId": "100000001",
+        "conversationId": "tg:9089737807:0",
+        "messageId": "1000",
+        "chatId": "100000001",
+        "revision": 1,
+        "telegram": "telegram:#100000001/1000",
+        "envelopeUtf16Units": 1369,
+        "envelopeUtf8Bytes": 1533
+      },
+      "host": {
+        "bg": "rgb(11, 18, 32)",
+        "meta": false,
+        "night": false,
+        "browserDark": false
+      },
+      "activePlugins": 300,
+      "order": [
+        [
+          "intro",
+          "markdown"
+        ],
+        [
+          "config",
+          "a2ui"
+        ],
+        [
+          "wave",
+          "html"
+        ],
+        [
+          "defaults",
+          "html"
+        ],
+        [
+          "tail",
+          "markdown"
+        ]
+      ],
+      "frames": {
+        "wave": {
+          "sandbox": "allow-scripts",
+          "csp": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; media-src data: blob:; form-action 'none'; frame-src 'none'; base-uri 'none'",
+          "origin": "null"
+        },
+        "defaults": {
+          "sandbox": "allow-scripts",
+          "csp": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; media-src data: blob:; form-action 'none'; frame-src 'none'; base-uri 'none'",
+          "origin": "null"
+        }
+      },
+      "hostLayout": {
+        "innerWidth": 360,
+        "innerHeight": 1200,
+        "scrollWidth": 360,
+        "scrollHeight": 1200,
+        "scheme": "normal",
+        "bodyBackground": "rgb(11, 18, 32)",
+        "bodyColor": "rgb(0, 0, 0)",
+        "boxes": {
+          ".iui-block__markdown .tweb-md-heading": {
+            "rect": [
+              18,
+              22,
+              324,
+              25.3125
+            ],
+            "color": "rgb(231, 241, 251)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(20, 32, 51)",
+              "rgb(11, 18, 32)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 14.31
+          },
+          ".iui-block__markdown .tweb-md-paragraph": {
+            "rect": [
+              18,
+              49.3125,
+              324,
+              20.25
+            ],
+            "color": "rgb(231, 241, 251)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(20, 32, 51)",
+              "rgb(11, 18, 32)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 14.31
+          },
+          "[data-node-id=\"title\"]": {
+            "rect": [
+              18,
+              77.5625,
+              324,
+              21.75
+            ],
+            "color": "rgb(231, 241, 251)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(20, 32, 51)",
+              "rgb(11, 18, 32)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 14.31
+          },
+          "[data-node-id=\"status\"]": {
+            "rect": [
+              18,
+              106.3125,
+              324,
+              20.25
+            ],
+            "color": "rgb(231, 241, 251)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(20, 32, 51)",
+              "rgb(11, 18, 32)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 14.31
+          },
+          "[data-field=\"cpu\"]": {
+            "rect": [
+              18,
+              154.65625,
+              244,
+              36
+            ],
+            "color": "rgb(231, 241, 251)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(20, 32, 51)",
+              "rgb(11, 18, 32)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 14.31
+          },
+          "[data-field=\"name\"]": {
+            "rect": [
+              18,
+              218.75,
+              324,
+              38
+            ],
+            "color": "rgb(231, 241, 251)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(20, 32, 51)",
+              "rgb(11, 18, 32)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 14.31
+          },
+          "button[data-node-id=\"apply\"]": {
+            "rect": [
+              18,
+              263.75,
+              324,
+              34
+            ],
+            "color": "rgb(231, 241, 251)",
+            "backgrounds": [
+              "rgba(127, 127, 127, 0.16)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(20, 32, 51)",
+              "rgb(11, 18, 32)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 11.77
+          },
+          ".iui-number__btn": {
+            "rect": [
+              268,
+              155.65625,
+              34,
+              34
+            ],
+            "color": "rgb(231, 241, 251)",
+            "backgrounds": [
+              "rgba(127, 127, 127, 0.16)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(20, 32, 51)",
+              "rgb(11, 18, 32)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 11.77
+          }
+        },
+        "svg": {}
+      },
+      "wave": {
+        "innerWidth": 324,
+        "innerHeight": 360,
+        "scrollWidth": 324,
+        "scrollHeight": 360,
+        "scheme": "dark",
+        "bodyBackground": "rgb(16, 28, 44)",
+        "bodyColor": "rgb(231, 241, 251)",
+        "boxes": {
+          "h2": {
+            "rect": [
+              12,
+              12,
+              300,
+              21.59375
+            ],
+            "color": "rgb(231, 241, 251)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgb(16, 28, 44)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 15
+          },
+          "#wave-text": {
+            "rect": [
+              12,
+              39.59375,
+              300,
+              18.890625
+            ],
+            "color": "rgb(231, 241, 251)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgb(16, 28, 44)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 15
+          },
+          "#submit": {
+            "rect": [
+              12,
+              167.484375,
+              75.265625,
+              30.890625
+            ],
+            "color": "rgb(233, 245, 255)",
+            "backgrounds": [
+              "rgb(37, 68, 95)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(16, 28, 44)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 9.16
+          },
+          "#copy": {
+            "rect": [
+              92.265625,
+              167.484375,
+              74,
+              30.890625
+            ],
+            "color": "rgb(233, 245, 255)",
+            "backgrounds": [
+              "rgb(37, 68, 95)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(16, 28, 44)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 9.16
+          },
+          "#grow": {
+            "rect": [
+              171.265625,
+              167.484375,
+              74,
+              30.890625
+            ],
+            "color": "rgb(233, 245, 255)",
+            "backgrounds": [
+              "rgb(37, 68, 95)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(16, 28, 44)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 9.16
+          }
+        },
+        "svg": {
+          "plot": {
+            "bbox": [
+              4,
+              24,
+              292,
+              48
+            ],
+            "rect": [
+              12,
+              64.484375,
+              300,
+              96
+            ],
+            "visible": true,
+            "fits": true
+          },
+          "curve": {
+            "bbox": [
+              4,
+              24,
+              292,
+              48
+            ],
+            "rect": [
+              16,
+              88.484375,
+              292,
+              48
+            ],
+            "visible": true,
+            "fits": true
+          },
+          "point": {
+            "bbox": [
+              70,
+              41,
+              14,
+              14
+            ],
+            "rect": [
+              82,
+              105.484375,
+              14,
+              14
+            ],
+            "visible": true,
+            "fits": true
+          }
+        }
+      },
+      "defaults": {
+        "innerWidth": 324,
+        "innerHeight": 360,
+        "scrollWidth": 324,
+        "scrollHeight": 360,
+        "scheme": "normal",
+        "bodyBackground": "rgb(255, 255, 255)",
+        "bodyColor": "rgb(0, 0, 0)",
+        "boxes": {
+          "#default-text": {
+            "rect": [
+              8,
+              16,
+              308,
+              21
+            ],
+            "color": "rgb(0, 0, 0)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgb(255, 255, 255)",
+              "rgb(255, 255, 255)"
+            ],
+            "fits": true,
+            "contrast": 21
+          },
+          "#default-button": {
+            "rect": [
+              8,
+              53,
+              69.3125,
+              24
+            ],
+            "color": "rgb(0, 0, 0)",
+            "backgrounds": [
+              "rgb(239, 239, 239)",
+              "rgb(255, 255, 255)",
+              "rgb(255, 255, 255)"
+            ],
+            "fits": true,
+            "contrast": 18.26
+          }
+        },
+        "svg": {}
+      },
+      "resize": {
+        "before": 360,
+        "after": 388,
+        "contentScroll": 388,
+        "posts": 0
+      },
+      "clipboard": {
+        "copied": "波形 45°",
+        "cancelDidNotPost": true,
+        "copyDidNotPost": true,
+        "postsAfterCopy": 2
+      },
+      "update": {
+        "commit": {
+          "ok": true,
+          "uiId": "ui_m2_chromium",
+          "revision": 2,
+          "telegram": "telegram:#100000001/1000",
+          "telegramEdit": "ok"
+        },
+        "edit": {
+          "method": "editMessageText",
+          "chatId": "100000001",
+          "messageId": 1000,
+          "envelopeRevision": 2,
+          "envelopeUtf16Units": 1466
+        },
+        "sse": {
+          "event": "updateBlocks",
+          "revision": 2,
+          "model": {
+            "cpu": 6,
+            "name": "初始配置",
+            "status": "rev2-updated"
+          },
+          "elapsedMs": 73.5
+        },
+        "dom": {
+          "revision": 2,
+          "intro": "M2 混排 · rev2服务端对原卡确认：CPU 已更新。",
+          "name": "未提交的原卡草稿",
+          "cpu": 6,
+          "status": "rev2-updated",
+          "activeName": true
+        },
+        "draftAfterTyping": "未提交的原卡草稿·可续写",
+        "reuse": {
+          "selectors": [
+            ".intelligent-ui-envelope",
+            "[data-block-kind][data-block-id=\"config\"] .a2ui-surface",
+            "[data-field=\"name\"]",
+            "[data-field=\"cpu\"]",
+            "iframe[data-block-id=\"wave\"]",
+            "iframe[data-block-id=\"defaults\"]"
+          ],
+          "same": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "frameLoads": 0,
+          "focusEvents": [],
+          "loading": 0
+        }
+      },
+      "storage": [
+        {
+          "key": "tweb:intelligent-ui:v1:100000001:9089737807:9089737807:9001:9089737807%3A9001:m2-configurator",
+          "state": {
+            "schema": 1,
+            "surfaceId": "m2-configurator",
+            "messageId": "9089737807:9001#config",
+            "draftModel": {
+              "cpu": 6,
+              "name": "重开草稿",
+              "status": "rev2-updated"
+            },
+            "dirtyPaths": [
+              "/name"
+            ],
+            "numericFields": [],
+            "submittedModel": {
+              "cpu": 4,
+              "name": "草稿名",
+              "status": "rev1-ready"
+            },
+            "lastSubmission": {
+              "submissionId": "sub_52bd8f64-bb15-499f-bbf0-af0f74166b35",
+              "surfaceId": "m2-configurator",
+              "catalogId": "intelligent.ui.v1",
+              "messageId": "9089737807:9001#config",
+              "action": "apply_config",
+              "context": {
+                "cpu": 4,
+                "name": "草稿名",
+                "status": "rev1-ready"
+              },
+              "snapshot": {
+                "cpu": 4,
+                "name": "草稿名",
+                "status": "rev1-ready"
+              },
+              "version": 1,
+              "origin": "user",
+              "at": 1797812531397,
+              "dirtyPaths": [
+                "/cpu",
+                "/name"
+              ]
+            },
+            "updatedAt": 1797812532460
+          }
+        }
+      ],
+      "reopen": {
+        "oldEnvelopeToRev2": {
+          "revision": 2,
+          "intro": "M2 混排 · rev2服务端对原卡确认：CPU 已更新。",
+          "name": "重开草稿",
+          "cpu": 6,
+          "status": "rev2-updated",
+          "activeName": false
+        },
+        "newEnvelopeAfterReload": {
+          "revision": 2,
+          "intro": "M2 混排 · rev2服务端对原卡确认：CPU 已更新。",
+          "name": "跨页面草稿",
+          "cpu": 6,
+          "status": "rev2-updated",
+          "activeName": false
+        },
+        "oldEnvelopeToRev3": {
+          "revision": 3,
+          "intro": "M2 混排 · rev2服务端对原卡确认：CPU 已更新。",
+          "name": "跨页面草稿",
+          "cpu": 7,
+          "status": "rev3-caught-up",
+          "activeName": false
+        },
+        "rev3Commit": {
+          "ok": true,
+          "uiId": "ui_m2_chromium",
+          "revision": 3,
+          "telegram": "telegram:#100000001/1000",
+          "telegramEdit": "ok"
+        }
+      },
+      "diagnostics": [],
+      "dryRun": {
+        "telegram": [
+          {
+            "method": "sendMessage",
+            "chatId": "100000001",
+            "messageId": 1000,
+            "revision": 1
+          },
+          {
+            "method": "editMessageText",
+            "chatId": "100000001",
+            "messageId": 1000,
+            "revision": 2
+          },
+          {
+            "method": "editMessageText",
+            "chatId": "100000001",
+            "messageId": 1000,
+            "revision": 3
+          }
+        ],
+        "wakeIds": [
+          "iui:sub_52bd8f64-bb15-499f-bbf0-af0f74166b35",
+          "iui:sub_d80b5391-6bda-4c22-a76f-530d30dc2cbd",
+          "iui:sub_8bf7ec34-3806-431c-b1b8-dfdb63beaa4f"
+        ],
+        "scopeSendText": 0
+      },
+      "pass": true
+    },
+    "720-light": {
+      "stages": [
+        "published",
+        "layout / source / sandbox / local resize",
+        "A2UI silent submission",
+        "HTML confirm / cancel / silent submission / local copy",
+        "real SSE updateBlocks / dry-run edit / retained iframe and focus",
+        "stale/latest reopen / storage across page reload / missed-revision catch-up"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "externalRequests": [],
+      "loopbackRequests": 1837,
+      "actions": [
+        {
+          "phase": "rev1",
+          "body": {
+            "accountId": "100000001",
+            "botId": "9089737807",
+            "conversationId": "tg:9089737807:0",
+            "messageId": "1000",
+            "uiId": "ui_m2_chromium",
+            "blockId": "config",
+            "surfaceId": "m2-configurator",
+            "revision": 1,
+            "submissionId": "sub_ddb2f7ad-db58-4cdc-9804-7f46cfc9f117",
+            "event": "apply_config",
+            "values": {
+              "cpu": 4,
+              "name": "草稿名",
+              "status": "rev1-ready"
+            },
+            "snapshot": {
+              "cpu": 4,
+              "name": "草稿名",
+              "status": "rev1-ready"
+            }
+          },
+          "method": "POST",
+          "path": "/v1/actions",
+          "validBearer": true,
+          "content-type": "application/json",
+          "accept": "application/json",
+          "status": 200,
+          "responseType": "application/json; charset=utf-8",
+          "ack": {
+            "ok": true,
+            "submissionId": "sub_ddb2f7ad-db58-4cdc-9804-7f46cfc9f117",
+            "uiId": "ui_m2_chromium",
+            "blockId": "config",
+            "revision": 1,
+            "status": "accepted",
+            "delivery": "model",
+            "duplicate": false,
+            "summary": "已收到「apply_config」，正在依据当前选择处理。"
+          },
+          "domSummary": "已收到「apply_config」，正在依据当前选择处理。",
+          "elapsedMs": 106.1,
+          "wake": {
+            "id": "iui:sub_ddb2f7ad-db58-4cdc-9804-7f46cfc9f117",
+            "count": 1
+          }
+        },
+        {
+          "phase": "rev1",
+          "body": {
+            "accountId": "100000001",
+            "botId": "9089737807",
+            "conversationId": "tg:9089737807:0",
+            "messageId": "1000",
+            "uiId": "ui_m2_chromium",
+            "blockId": "wave",
+            "surfaceId": "",
+            "revision": 1,
+            "submissionId": "sub_0916d7b1-3d06-4085-aa9d-e87c1332677e",
+            "event": "submit",
+            "values": {
+              "angle": 45,
+              "shape": "wave"
+            },
+            "snapshot": {
+              "cpu": 4,
+              "name": "草稿名",
+              "status": "rev1-ready"
+            }
+          },
+          "method": "POST",
+          "path": "/v1/actions",
+          "validBearer": true,
+          "content-type": "application/json",
+          "accept": "application/json",
+          "status": 200,
+          "responseType": "application/json; charset=utf-8",
+          "ack": {
+            "ok": true,
+            "submissionId": "sub_0916d7b1-3d06-4085-aa9d-e87c1332677e",
+            "uiId": "ui_m2_chromium",
+            "blockId": "wave",
+            "revision": 1,
+            "status": "accepted",
+            "delivery": "model",
+            "duplicate": false,
+            "summary": "已收到「submit」，正在依据当前选择处理。"
+          },
+          "domSummary": "已收到「submit」，正在依据当前选择处理。",
+          "elapsedMs": 79.5,
+          "wake": {
+            "id": "iui:sub_0916d7b1-3d06-4085-aa9d-e87c1332677e",
+            "count": 1
+          }
+        },
+        {
+          "phase": "reopen-stale",
+          "body": {
+            "accountId": "100000001",
+            "botId": "9089737807",
+            "conversationId": "tg:9089737807:0",
+            "messageId": "1000",
+            "uiId": "ui_m2_chromium",
+            "blockId": "config",
+            "surfaceId": "m2-configurator",
+            "revision": 2,
+            "submissionId": "sub_13571aff-c0bd-4f6c-bd1b-711ae3012ec7",
+            "event": "apply_config",
+            "values": {
+              "cpu": 6,
+              "name": "重开草稿",
+              "status": "rev2-updated"
+            },
+            "snapshot": {
+              "cpu": 6,
+              "name": "重开草稿",
+              "status": "rev2-updated"
+            }
+          },
+          "method": "POST",
+          "path": "/v1/actions",
+          "validBearer": true,
+          "content-type": "application/json",
+          "accept": "application/json",
+          "status": 200,
+          "responseType": "application/json; charset=utf-8",
+          "ack": {
+            "ok": true,
+            "submissionId": "sub_13571aff-c0bd-4f6c-bd1b-711ae3012ec7",
+            "uiId": "ui_m2_chromium",
+            "blockId": "config",
+            "revision": 2,
+            "status": "accepted",
+            "delivery": "model",
+            "duplicate": false,
+            "summary": "已收到「apply_config」，正在依据当前选择处理。"
+          },
+          "domSummary": "已收到「apply_config」，正在依据当前选择处理。",
+          "elapsedMs": 87.9,
+          "wake": {
+            "id": "iui:sub_13571aff-c0bd-4f6c-bd1b-711ae3012ec7",
+            "count": 1
+          }
+        }
+      ],
+      "snapshots": [
+        {
+          "phase": "rev1",
+          "method": "GET",
+          "path": "/v1/ui/ui_m2_chromium",
+          "validBearer": true,
+          "accept": "application/json",
+          "status": 200,
+          "responseType": "application/json; charset=utf-8",
+          "snapshot": {
+            "hasRootBotMessageId": true,
+            "botMessageId": "1000",
+            "revision": 1,
+            "models": {
+              "config": {
+                "cpu": 2,
+                "name": "初始配置",
+                "status": "rev1-ready"
+              }
+            },
+            "blocks": [
+              "intro",
+              "config",
+              "wave",
+              "defaults",
+              "tail"
+            ]
+          }
+        },
+        {
+          "phase": "reopen-stale",
+          "method": "GET",
+          "path": "/v1/ui/ui_m2_chromium",
+          "validBearer": true,
+          "accept": "application/json",
+          "status": 200,
+          "responseType": "application/json; charset=utf-8",
+          "snapshot": {
+            "hasRootBotMessageId": true,
+            "botMessageId": "1000",
+            "revision": 2,
+            "models": {
+              "config": {
+                "cpu": 6,
+                "name": "初始配置",
+                "status": "rev2-updated"
+              }
+            },
+            "blocks": [
+              "intro",
+              "config",
+              "wave",
+              "defaults",
+              "tail",
+              "note"
+            ]
+          }
+        },
+        {
+          "phase": "reopen-latest",
+          "method": "GET",
+          "path": "/v1/ui/ui_m2_chromium",
+          "validBearer": true,
+          "accept": "application/json",
+          "status": 200,
+          "responseType": "application/json; charset=utf-8",
+          "snapshot": {
+            "hasRootBotMessageId": true,
+            "botMessageId": "1000",
+            "revision": 2,
+            "models": {
+              "config": {
+                "cpu": 6,
+                "name": "初始配置",
+                "status": "rev2-updated"
+              }
+            },
+            "blocks": [
+              "intro",
+              "config",
+              "wave",
+              "defaults",
+              "tail",
+              "note"
+            ]
+          }
+        },
+        {
+          "phase": "reopen-after-rev3",
+          "method": "GET",
+          "path": "/v1/ui/ui_m2_chromium",
+          "validBearer": true,
+          "accept": "application/json",
+          "status": 200,
+          "responseType": "application/json; charset=utf-8",
+          "snapshot": {
+            "hasRootBotMessageId": true,
+            "botMessageId": "1000",
+            "revision": 3,
+            "models": {
+              "config": {
+                "cpu": 7,
+                "name": "初始配置",
+                "status": "rev3-caught-up"
+              }
+            },
+            "blocks": [
+              "intro",
+              "config",
+              "wave",
+              "defaults",
+              "tail",
+              "note"
+            ]
+          }
+        }
+      ],
+      "sse": [
+        {
+          "phase": "rev1",
+          "since": "1",
+          "method": "GET",
+          "path": "/v1/ui/ui_m2_chromium/events",
+          "validBearer": true,
+          "accept": "text/event-stream",
+          "last-event-id": "1",
+          "status": 200,
+          "responseType": "text/event-stream; charset=utf-8"
+        },
+        {
+          "phase": "reopen-stale",
+          "since": "2",
+          "method": "GET",
+          "path": "/v1/ui/ui_m2_chromium/events",
+          "validBearer": true,
+          "accept": "text/event-stream",
+          "last-event-id": "2",
+          "status": 200,
+          "responseType": "text/event-stream; charset=utf-8"
+        },
+        {
+          "phase": "reopen-latest",
+          "since": "2",
+          "method": "GET",
+          "path": "/v1/ui/ui_m2_chromium/events",
+          "validBearer": true,
+          "accept": "text/event-stream",
+          "last-event-id": "2",
+          "status": 200,
+          "responseType": "text/event-stream; charset=utf-8"
+        },
+        {
+          "phase": "reopen-after-rev3",
+          "since": "3",
+          "method": "GET",
+          "path": "/v1/ui/ui_m2_chromium/events",
+          "validBearer": true,
+          "accept": "text/event-stream",
+          "last-event-id": "3",
+          "status": 200,
+          "responseType": "text/event-stream; charset=utf-8"
+        }
+      ],
+      "sources": [
+        {
+          "phase": "rev1",
+          "method": "GET",
+          "path": "/v1/blocks/ba570e1834b5529386cd22b3e99233d68b8024e131282ecdfcb9c239f063d02f",
+          "validBearer": true,
+          "accept": "*/*",
+          "status": 200,
+          "responseType": "application/json",
+          "validation": {
+            "sameOrigin": true,
+            "mime": "application/json",
+            "bytes": 911,
+            "sha256": "ba570e1834b5529386cd22b3e99233d68b8024e131282ecdfcb9c239f063d02f"
+          }
+        },
+        {
+          "phase": "rev1",
+          "method": "GET",
+          "path": "/v1/blocks/d52d96196d64b03e50ca0bf4172b8bc6c439f60e58b27bb88978d38ab89ed25c",
+          "validBearer": true,
+          "accept": "*/*",
+          "status": 200,
+          "responseType": "text/html; charset=utf-8",
+          "validation": {
+            "sameOrigin": true,
+            "mime": "text/html; charset=utf-8",
+            "bytes": 1395,
+            "sha256": "d52d96196d64b03e50ca0bf4172b8bc6c439f60e58b27bb88978d38ab89ed25c"
+          }
+        },
+        {
+          "phase": "rev1",
+          "method": "GET",
+          "path": "/v1/blocks/53fcfcc23f10a8c71f72a211f214f8be09c1b56df49e96382338b9f36dd1c6a8",
+          "validBearer": true,
+          "accept": "*/*",
+          "status": 200,
+          "responseType": "text/html; charset=utf-8",
+          "validation": {
+            "sameOrigin": true,
+            "mime": "text/html; charset=utf-8",
+            "bytes": 186,
+            "sha256": "53fcfcc23f10a8c71f72a211f214f8be09c1b56df49e96382338b9f36dd1c6a8"
+          }
+        },
+        {
+          "phase": "reopen-latest",
+          "method": "GET",
+          "path": "/v1/blocks/ba570e1834b5529386cd22b3e99233d68b8024e131282ecdfcb9c239f063d02f",
+          "validBearer": true,
+          "accept": "*/*",
+          "status": 200,
+          "responseType": "application/json",
+          "validation": {
+            "sameOrigin": true,
+            "mime": "application/json",
+            "bytes": 911,
+            "sha256": "ba570e1834b5529386cd22b3e99233d68b8024e131282ecdfcb9c239f063d02f"
+          }
+        },
+        {
+          "phase": "reopen-latest",
+          "method": "GET",
+          "path": "/v1/blocks/d52d96196d64b03e50ca0bf4172b8bc6c439f60e58b27bb88978d38ab89ed25c",
+          "validBearer": true,
+          "accept": "*/*",
+          "status": 200,
+          "responseType": "text/html; charset=utf-8",
+          "validation": {
+            "sameOrigin": true,
+            "mime": "text/html; charset=utf-8",
+            "bytes": 1395,
+            "sha256": "d52d96196d64b03e50ca0bf4172b8bc6c439f60e58b27bb88978d38ab89ed25c"
+          }
+        },
+        {
+          "phase": "reopen-latest",
+          "method": "GET",
+          "path": "/v1/blocks/53fcfcc23f10a8c71f72a211f214f8be09c1b56df49e96382338b9f36dd1c6a8",
+          "validBearer": true,
+          "accept": "*/*",
+          "status": 200,
+          "responseType": "text/html; charset=utf-8",
+          "validation": {
+            "sameOrigin": true,
+            "mime": "text/html; charset=utf-8",
+            "bytes": 186,
+            "sha256": "53fcfcc23f10a8c71f72a211f214f8be09c1b56df49e96382338b9f36dd1c6a8"
+          }
+        }
+      ],
+      "adapterOrigin": "http://127.0.0.1:43445",
+      "publish": {
+        "ok": true,
+        "requestId": "pub:chromium",
+        "uiId": "ui_m2_chromium",
+        "accountId": "100000001",
+        "conversationId": "tg:9089737807:0",
+        "messageId": "1000",
+        "chatId": "100000001",
+        "revision": 1,
+        "telegram": "telegram:#100000001/1000",
+        "envelopeUtf16Units": 1369,
+        "envelopeUtf8Bytes": 1533
+      },
+      "host": {
+        "bg": "rgb(255, 255, 255)",
+        "meta": false,
+        "night": false,
+        "browserDark": false
+      },
+      "activePlugins": 300,
+      "order": [
+        [
+          "intro",
+          "markdown"
+        ],
+        [
+          "config",
+          "a2ui"
+        ],
+        [
+          "wave",
+          "html"
+        ],
+        [
+          "defaults",
+          "html"
+        ],
+        [
+          "tail",
+          "markdown"
+        ]
+      ],
+      "frames": {
+        "wave": {
+          "sandbox": "allow-scripts",
+          "csp": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; media-src data: blob:; form-action 'none'; frame-src 'none'; base-uri 'none'",
+          "origin": "null"
+        },
+        "defaults": {
+          "sandbox": "allow-scripts",
+          "csp": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; media-src data: blob:; form-action 'none'; frame-src 'none'; base-uri 'none'",
+          "origin": "null"
+        }
+      },
+      "hostLayout": {
+        "innerWidth": 720,
+        "innerHeight": 1200,
+        "scrollWidth": 720,
+        "scrollHeight": 1200,
+        "scheme": "normal",
+        "bodyBackground": "rgb(255, 255, 255)",
+        "bodyColor": "rgb(0, 0, 0)",
+        "boxes": {
+          ".iui-block__markdown .tweb-md-heading": {
+            "rect": [
+              18,
+              22,
+              684,
+              25.3125
+            ],
+            "color": "rgb(23, 38, 60)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(243, 248, 255)",
+              "rgb(255, 255, 255)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 14.27
+          },
+          ".iui-block__markdown .tweb-md-paragraph": {
+            "rect": [
+              18,
+              49.3125,
+              684,
+              20.25
+            ],
+            "color": "rgb(23, 38, 60)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(243, 248, 255)",
+              "rgb(255, 255, 255)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 14.27
+          },
+          "[data-node-id=\"title\"]": {
+            "rect": [
+              18,
+              77.5625,
+              684,
+              21.75
+            ],
+            "color": "rgb(23, 38, 60)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(243, 248, 255)",
+              "rgb(255, 255, 255)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 14.27
+          },
+          "[data-node-id=\"status\"]": {
+            "rect": [
+              18,
+              106.3125,
+              684,
+              20.25
+            ],
+            "color": "rgb(23, 38, 60)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(243, 248, 255)",
+              "rgb(255, 255, 255)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 14.27
+          },
+          "[data-field=\"cpu\"]": {
+            "rect": [
+              18,
+              154.65625,
+              604,
+              36
+            ],
+            "color": "rgb(23, 38, 60)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(243, 248, 255)",
+              "rgb(255, 255, 255)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 14.27
+          },
+          "[data-field=\"name\"]": {
+            "rect": [
+              18,
+              218.75,
+              684,
+              38
+            ],
+            "color": "rgb(23, 38, 60)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(243, 248, 255)",
+              "rgb(255, 255, 255)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 14.27
+          },
+          "button[data-node-id=\"apply\"]": {
+            "rect": [
+              18,
+              263.75,
+              684,
+              34
+            ],
+            "color": "rgb(23, 38, 60)",
+            "backgrounds": [
+              "rgba(127, 127, 127, 0.16)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(243, 248, 255)",
+              "rgb(255, 255, 255)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 12
+          },
+          ".iui-number__btn": {
+            "rect": [
+              628,
+              155.65625,
+              34,
+              34
+            ],
+            "color": "rgb(23, 38, 60)",
+            "backgrounds": [
+              "rgba(127, 127, 127, 0.16)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(243, 248, 255)",
+              "rgb(255, 255, 255)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 12
+          }
+        },
+        "svg": {}
+      },
+      "wave": {
+        "innerWidth": 684,
+        "innerHeight": 360,
+        "scrollWidth": 684,
+        "scrollHeight": 360,
+        "scheme": "light",
+        "bodyBackground": "rgb(243, 248, 255)",
+        "bodyColor": "rgb(18, 33, 59)",
+        "boxes": {
+          "h2": {
+            "rect": [
+              12,
+              12,
+              660,
+              21.59375
+            ],
+            "color": "rgb(18, 33, 59)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgb(243, 248, 255)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 15.07
+          },
+          "#wave-text": {
+            "rect": [
+              12,
+              39.59375,
+              660,
+              18.890625
+            ],
+            "color": "rgb(18, 33, 59)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgb(243, 248, 255)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 15.07
+          },
+          "#submit": {
+            "rect": [
+              12,
+              167.484375,
+              75.265625,
+              30.890625
+            ],
+            "color": "rgb(21, 51, 86)",
+            "backgrounds": [
+              "rgb(214, 232, 252)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(243, 248, 255)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 10.25
+          },
+          "#copy": {
+            "rect": [
+              92.265625,
+              167.484375,
+              74,
+              30.890625
+            ],
+            "color": "rgb(21, 51, 86)",
+            "backgrounds": [
+              "rgb(214, 232, 252)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(243, 248, 255)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 10.25
+          },
+          "#grow": {
+            "rect": [
+              171.265625,
+              167.484375,
+              74,
+              30.890625
+            ],
+            "color": "rgb(21, 51, 86)",
+            "backgrounds": [
+              "rgb(214, 232, 252)",
+              "rgba(0, 0, 0, 0)",
+              "rgb(243, 248, 255)",
+              "rgba(0, 0, 0, 0)"
+            ],
+            "fits": true,
+            "contrast": 10.25
+          }
+        },
+        "svg": {
+          "plot": {
+            "bbox": [
+              4,
+              24,
+              292,
+              48
+            ],
+            "rect": [
+              12,
+              64.484375,
+              660,
+              96
+            ],
+            "visible": true,
+            "fits": true
+          },
+          "curve": {
+            "bbox": [
+              4,
+              24,
+              292,
+              48
+            ],
+            "rect": [
+              20.799999237060547,
+              88.484375,
+              642.4000244140625,
+              48
+            ],
+            "visible": true,
+            "fits": true
+          },
+          "point": {
+            "bbox": [
+              70,
+              41,
+              14,
+              14
+            ],
+            "rect": [
+              166,
+              105.484375,
+              30.800003051757812,
+              14
+            ],
+            "visible": true,
+            "fits": true
+          }
+        }
+      },
+      "defaults": {
+        "innerWidth": 684,
+        "innerHeight": 360,
+        "scrollWidth": 684,
+        "scrollHeight": 360,
+        "scheme": "normal",
+        "bodyBackground": "rgb(255, 255, 255)",
+        "bodyColor": "rgb(0, 0, 0)",
+        "boxes": {
+          "#default-text": {
+            "rect": [
+              8,
+              16,
+              668,
+              21
+            ],
+            "color": "rgb(0, 0, 0)",
+            "backgrounds": [
+              "rgba(0, 0, 0, 0)",
+              "rgb(255, 255, 255)",
+              "rgb(255, 255, 255)"
+            ],
+            "fits": true,
+            "contrast": 21
+          },
+          "#default-button": {
+            "rect": [
+              8,
+              53,
+              69.3125,
+              24
+            ],
+            "color": "rgb(0, 0, 0)",
+            "backgrounds": [
+              "rgb(239, 239, 239)",
+              "rgb(255, 255, 255)",
+              "rgb(255, 255, 255)"
+            ],
+            "fits": true,
+            "contrast": 18.26
+          }
+        },
+        "svg": {}
+      },
+      "resize": {
+        "before": 360,
+        "after": 388,
+        "contentScroll": 388,
+        "posts": 0
+      },
+      "clipboard": {
+        "copied": "波形 45°",
+        "cancelDidNotPost": true,
+        "copyDidNotPost": true,
+        "postsAfterCopy": 2
+      },
+      "update": {
+        "commit": {
+          "ok": true,
+          "uiId": "ui_m2_chromium",
+          "revision": 2,
+          "telegram": "telegram:#100000001/1000",
+          "telegramEdit": "ok"
+        },
+        "edit": {
+          "method": "editMessageText",
+          "chatId": "100000001",
+          "messageId": 1000,
+          "envelopeRevision": 2,
+          "envelopeUtf16Units": 1466
+        },
+        "sse": {
+          "event": "updateBlocks",
+          "revision": 2,
+          "model": {
+            "cpu": 6,
+            "name": "初始配置",
+            "status": "rev2-updated"
+          },
+          "elapsedMs": 71.3
+        },
+        "dom": {
+          "revision": 2,
+          "intro": "M2 混排 · rev2服务端对原卡确认：CPU 已更新。",
+          "name": "未提交的原卡草稿",
+          "cpu": 6,
+          "status": "rev2-updated",
+          "activeName": true
+        },
+        "draftAfterTyping": "未提交的原卡草稿·可续写",
+        "reuse": {
+          "selectors": [
+            ".intelligent-ui-envelope",
+            "[data-block-kind][data-block-id=\"config\"] .a2ui-surface",
+            "[data-field=\"name\"]",
+            "[data-field=\"cpu\"]",
+            "iframe[data-block-id=\"wave\"]",
+            "iframe[data-block-id=\"defaults\"]"
+          ],
+          "same": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "frameLoads": 0,
+          "focusEvents": [],
+          "loading": 0
+        }
+      },
+      "storage": [
+        {
+          "key": "tweb:intelligent-ui:v1:100000001:9089737807:9089737807:9001:9089737807%3A9001:m2-configurator",
+          "state": {
+            "schema": 1,
+            "surfaceId": "m2-configurator",
+            "messageId": "9089737807:9001#config",
+            "draftModel": {
+              "cpu": 6,
+              "name": "重开草稿",
+              "status": "rev2-updated"
+            },
+            "dirtyPaths": [
+              "/name"
+            ],
+            "numericFields": [],
+            "submittedModel": {
+              "cpu": 4,
+              "name": "草稿名",
+              "status": "rev1-ready"
+            },
+            "lastSubmission": {
+              "submissionId": "sub_ddb2f7ad-db58-4cdc-9804-7f46cfc9f117",
+              "surfaceId": "m2-configurator",
+              "catalogId": "intelligent.ui.v1",
+              "messageId": "9089737807:9001#config",
+              "action": "apply_config",
+              "context": {
+                "cpu": 4,
+                "name": "草稿名",
+                "status": "rev1-ready"
+              },
+              "snapshot": {
+                "cpu": 4,
+                "name": "草稿名",
+                "status": "rev1-ready"
+              },
+              "version": 1,
+              "origin": "user",
+              "at": 1797812549718,
+              "dirtyPaths": [
+                "/cpu",
+                "/name"
+              ]
+            },
+            "updatedAt": 1797812550667
+          }
+        }
+      ],
+      "reopen": {
+        "oldEnvelopeToRev2": {
+          "revision": 2,
+          "intro": "M2 混排 · rev2服务端对原卡确认：CPU 已更新。",
+          "name": "重开草稿",
+          "cpu": 6,
+          "status": "rev2-updated",
+          "activeName": false
+        },
+        "newEnvelopeAfterReload": {
+          "revision": 2,
+          "intro": "M2 混排 · rev2服务端对原卡确认：CPU 已更新。",
+          "name": "跨页面草稿",
+          "cpu": 6,
+          "status": "rev2-updated",
+          "activeName": false
+        },
+        "oldEnvelopeToRev3": {
+          "revision": 3,
+          "intro": "M2 混排 · rev2服务端对原卡确认：CPU 已更新。",
+          "name": "跨页面草稿",
+          "cpu": 7,
+          "status": "rev3-caught-up",
+          "activeName": false
+        },
+        "rev3Commit": {
+          "ok": true,
+          "uiId": "ui_m2_chromium",
+          "revision": 3,
+          "telegram": "telegram:#100000001/1000",
+          "telegramEdit": "ok"
+        }
+      },
+      "diagnostics": [],
+      "dryRun": {
+        "telegram": [
+          {
+            "method": "sendMessage",
+            "chatId": "100000001",
+            "messageId": 1000,
+            "revision": 1
+          },
+          {
+            "method": "editMessageText",
+            "chatId": "100000001",
+            "messageId": 1000,
+            "revision": 2
+          },
+          {
+            "method": "editMessageText",
+            "chatId": "100000001",
+            "messageId": 1000,
+            "revision": 3
+          }
+        ],
+        "wakeIds": [
+          "iui:sub_ddb2f7ad-db58-4cdc-9804-7f46cfc9f117",
+          "iui:sub_0916d7b1-3d06-4085-aa9d-e87c1332677e",
+          "iui:sub_13571aff-c0bd-4f6c-bd1b-711ae3012ec7"
+        ],
+        "scopeSendText": 0
+      },
+      "pass": true
+    }
+  },
+  "chromium": "160.0.8195.19",
+  "viteOrigin": "http://127.0.0.1:40225",
+  "ok": true
+}
